@@ -1,11 +1,13 @@
 {
  "v": 1,
- "n": 9,
+ "n": 10,
  "shell": 1,
  "notes": [
-  "This version installs by itself again. Only playing with a friend needs the newer download."
+  "A third hero: Lyra Sable, the Threadbinder. Her needles leave threads on whatever they hit, and she pulls them all tight at once.",
+  "Her knot ties a whole group together. Her ward, held up at the last moment, ties the attacker to it or sends a bolt back.",
+  "With three heroes, two companions can come along again."
  ],
- "at": "e269184bf3d355822e5c67f4c9542039825814a8",
+ "at": "e2a47b18f7d55d50f3bcf9b7de4cbab9a18108d0",
  "files": {
   "fonts/OFL.txt": {
    "bytes": 4583,
@@ -60,8 +62,8 @@
    "sha256": "36a60b0120335f89a80a0dab70292292b0ec414b3d05e83cd09a3ea428c6712a"
   },
   "js/main.js": {
-   "bytes": 44190,
-   "sha256": "3c653168c8ff7f06d96c701c1548175385e9383c07cacefcf0dae3d3149e1f6b"
+   "bytes": 44994,
+   "sha256": "2446467a4a716c0e700cebc01d686fe7a36179b7649238e7ae9f2f2f5f14c0d3"
   },
   "js/net/link.js": {
    "bytes": 8777,
@@ -76,16 +78,16 @@
    "sha256": "b591affd67a835f4e6ef33d512db8b531985d2659111104614cb7adc398c4a88"
   },
   "js/sim/ai.js": {
-   "bytes": 15504,
-   "sha256": "81e55cf49ee5f9feee701c9bc3f07d2eb2a6e465831bf79ae2d2b3591748cce7"
+   "bytes": 15812,
+   "sha256": "9dcbb2f0c27be2f966bbb35a7c1a365208d6698118c7caa7f00682907be134f3"
   },
   "js/sim/bot.js": {
-   "bytes": 9090,
-   "sha256": "f5b21dc99c6872d195e3d86360308b79aaeb2e9e57ee09774465e257821ce0c0"
+   "bytes": 9852,
+   "sha256": "947f7cc8c6e6e0b11296713f6ffeb28f31504bc8143a3e248611f916407be131"
   },
   "js/sim/data.js": {
-   "bytes": 10470,
-   "sha256": "290c51a6f1d471e2e4a46c16d97d98f5541393a23e715c9c82cb09408f98dd36"
+   "bytes": 11985,
+   "sha256": "9f649a9c1774e22d56bdd55a64b603c7593490a9900890498356d69d8f0b0481"
   },
   "js/sim/geo.js": {
    "bytes": 8846,
@@ -96,24 +98,24 @@
    "sha256": "a4edad492c9304f9b4a45d8bf1012985ff1585218bed0eef95baf475de65d576"
   },
   "js/sim/sim.js": {
-   "bytes": 21748,
-   "sha256": "090ac39c4b4c93f2ca483f95c718ee25fbf544cf391c53a324d9372f03c46776"
+   "bytes": 26936,
+   "sha256": "2384be9f6b014dd819a7576e1d0dbfe0f5ac573dd9aebb8720ddba38d29a4a39"
   },
   "js/sim/story.js": {
    "bytes": 20113,
    "sha256": "4d6217ee10ed1c4114164a0cda85ca4477fe22cb346adc2cf5cecbe204a2bcde"
   },
   "js/ui/audio.js": {
-   "bytes": 7423,
-   "sha256": "b97ffebb8e3e7c20b0df1e1ba8fdf6184c677ac6bd1ec64ef2efd25d48337479"
+   "bytes": 8284,
+   "sha256": "f23108d13b3d5af2f8a6bb18124ce24e7188876b4562e0b30c94acba0167b892"
   },
   "js/ui/hud.js": {
-   "bytes": 7520,
-   "sha256": "c3c08ebc48eed3c19301ba20e7516f2aeaf86b877f1da4bb560046f4ff3f8896"
+   "bytes": 7784,
+   "sha256": "80eb824260ac466de485baec774d096b6dccd6d69cde3ca9009809e890841b45"
   },
   "js/ui/input.js": {
-   "bytes": 6671,
-   "sha256": "b0c2f398c2b2c03e7ecd6109adfe959b124f94673b599c52c1366da4022cc1be"
+   "bytes": 6812,
+   "sha256": "eff6cce52eb8fa66e2b5db475df61a32567d41c4386709edcd4f537c2e6ea941"
   },
   "js/ui/pads.js": {
    "bytes": 3427,
@@ -124,28 +126,28 @@
    "sha256": "38bb89f22933bd2c794a677a9cb746b9fba1349ab610942cbce75b629a5b41ca"
   },
   "js/version.js": {
-   "bytes": 1862,
-   "sha256": "45fe0dbe056e9596d81c6b601c2085b855ba8a553eb8fb31270089c7708115e1"
+   "bytes": 2188,
+   "sha256": "663684cec37d011b8327bc96aa29a30e73d79e849ae0213e13268853ae9a7181"
   },
   "js/view/fx.js": {
-   "bytes": 10995,
-   "sha256": "037856f30470f4dc85d41d8f4ca797b661eab3eb4a1e360f07dd3f1462fca4c3"
+   "bytes": 14873,
+   "sha256": "4bc962b95caa47512a6906c8df079c5c98ed3c564d644cce4771331f1d105e16"
   },
   "js/view/kit.js": {
    "bytes": 6291,
    "sha256": "715711f6ca806e5d751a9daa383883d9211ad1f285ca3250428ab0b65663ae08"
   },
   "js/view/models.js": {
-   "bytes": 29990,
-   "sha256": "da1b08e0bf4e695a477125772dcb7efc99d54c07b61c8802a7a86d6cb8d48df6"
+   "bytes": 37545,
+   "sha256": "9a844310c961b07bb6d4e2c5453aed580424e971ce2c4485d56dd4fbf9364dff"
   },
   "js/view/rig.js": {
-   "bytes": 17679,
-   "sha256": "d58e7aa61253f2762875f2a667b4a3744907346f24aab581205db04c3513e3de"
+   "bytes": 19364,
+   "sha256": "a2e977e4cd3557fbdd8c45217f2076b4b83eae7155d9e7d2bcc1cad13711d99e"
   },
   "js/view/show.js": {
-   "bytes": 25083,
-   "sha256": "a833ef26a3c46f20e3ff1390c8901e519e735b2f8c77105fed347d08a8d7c261"
+   "bytes": 26853,
+   "sha256": "66fb3a19398a424aa8c9b096e5eb1caab3c9d8588d3f9f04544e15780adc69c2"
   },
   "js/view/world.js": {
    "bytes": 24557,
