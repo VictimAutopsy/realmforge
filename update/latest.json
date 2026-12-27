@@ -1,13 +1,13 @@
 {
  "v": 1,
- "n": 4,
+ "n": 5,
  "shell": 1,
  "notes": [
-  "Every enemy has new attacks: strings of blows, feints, and blows that wait for you to dodge too soon.",
-  "The guardian fights in three stages, and presses harder when more of you come.",
-  "No more freezes when something new appears or you walk away from a campfire. The controller shakes with the blows."
+  "The settings are new: six pages, and each line says what it does. Left and right change it, and it is true at once.",
+  "Give every button and key the task you want. How hard it is can be changed in the middle of an adventure.",
+  "A frame limit set on the Deck no longer makes the picture soft."
  ],
- "at": "ae5abd92273e162f0be4a09c0328a361418b5ebb",
+ "at": "25ee0a0999ff05c0d885ae6177f4bc2bf6f0d15c",
  "files": {
   "fonts/OFL.txt": {
    "bytes": 4583,
@@ -38,8 +38,8 @@
    "sha256": "a6577a2089eb3a1adad14b57087f815352a4ad907977a667ffc08769ac9a286b"
   },
   "game.css": {
-   "bytes": 8360,
-   "sha256": "4e0d6f32ddd157d809917c91f1be8661a95cfdff2ade6045681a6f0e824adeb1"
+   "bytes": 10463,
+   "sha256": "3c37c0e1c1c9aa2ebbdb776a0b922351678e738fca6cf73713e02c9268651ce1"
   },
   "icon.png": {
    "bytes": 268891,
@@ -62,8 +62,8 @@
    "sha256": "36a60b0120335f89a80a0dab70292292b0ec414b3d05e83cd09a3ea428c6712a"
   },
   "js/main.js": {
-   "bytes": 25977,
-   "sha256": "f88a49fa629ba4220d568e93dda104771d916337c9c51287c65a02b0b8959bc6"
+   "bytes": 31002,
+   "sha256": "816c78fa1842bb1facd66b775c78e0955f2223cf55cdb61c6dfba13256a8cbc5"
   },
   "js/sim/ai.js": {
    "bytes": 15545,
@@ -94,28 +94,32 @@
    "sha256": "919fb06bfe33cfb8d839444c82610f7456cbce510273a685b2aed56c816b1e0a"
   },
   "js/ui/audio.js": {
-   "bytes": 6284,
-   "sha256": "14649b9cf012e92c9cd2cd005d095534ebd429b5ca2346ff0defd495fe7450cb"
+   "bytes": 7423,
+   "sha256": "b97ffebb8e3e7c20b0df1e1ba8fdf6184c677ac6bd1ec64ef2efd25d48337479"
   },
   "js/ui/hud.js": {
    "bytes": 6763,
    "sha256": "635e95d8e656ce6ef5a0eb807ac5dadcc18a487e16376e8361e43787709868c0"
   },
   "js/ui/input.js": {
-   "bytes": 4929,
-   "sha256": "5fc1b8007d922a0022c3c5642f1b9ec813058823317ac6112ee1d0066284960d"
+   "bytes": 6671,
+   "sha256": "b0c2f398c2b2c03e7ecd6109adfe959b124f94673b599c52c1366da4022cc1be"
   },
   "js/ui/pads.js": {
-   "bytes": 3338,
-   "sha256": "8947f750235de42c7b726ef171519283bf650eebd5778c7b9489c7df801c4aeb"
+   "bytes": 3427,
+   "sha256": "97bf6cbb2a5ceed51b80c83821fa85add100566ac2035a8cb95ce2df41d501be"
+  },
+  "js/ui/settings.js": {
+   "bytes": 9831,
+   "sha256": "38bb89f22933bd2c794a677a9cb746b9fba1349ab610942cbce75b629a5b41ca"
   },
   "js/version.js": {
-   "bytes": 851,
-   "sha256": "30611a2e982a0862b523b40439987afa7c3693ef55f0f714afc62b29536d2436"
+   "bytes": 1153,
+   "sha256": "f9eef0a7b6f65e0de45ca3fe5e4a1bd5f36771a72e338911ae9bffb42d13ed78"
   },
   "js/view/fx.js": {
-   "bytes": 10982,
-   "sha256": "6949c96e33ff5fd5ece69805ac9aae879f13e1b326e5e0c328564bcc8dc91a52"
+   "bytes": 10995,
+   "sha256": "037856f30470f4dc85d41d8f4ca797b661eab3eb4a1e360f07dd3f1462fca4c3"
   },
   "js/view/kit.js": {
    "bytes": 6291,
@@ -130,8 +134,8 @@
    "sha256": "d58e7aa61253f2762875f2a667b4a3744907346f24aab581205db04c3513e3de"
   },
   "js/view/show.js": {
-   "bytes": 22467,
-   "sha256": "f7a824f6f0707b9120de9480b96e8aa0464b752cacdea280d1833cd0943a00c0"
+   "bytes": 24188,
+   "sha256": "c63eab4d46b488a36062aa44b33b86ff1d820b5fefb5a8ec62b4dbf855a9d6aa"
   },
   "js/view/world.js": {
    "bytes": 24557,
