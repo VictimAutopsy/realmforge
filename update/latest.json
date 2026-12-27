@@ -1,11 +1,13 @@
 {
  "v": 1,
- "n": 7,
- "shell": 1,
+ "n": 8,
+ "shell": 2,
  "notes": [
-  "Losing never makes the game easier any more. It hits as hard on the tenth try as on the first."
+  "Play with a friend in the same house: one opens a game, the other finds it by itself. Over the internet comes next.",
+  "A friend can come and go in the middle of an adventure. A companion takes the empty place.",
+  "Every hero is there only once. Two heroes, so two can play; with the next hero it will be three."
  ],
- "at": "3eccaec1dfbd31bc81101a8f212d9197bf6a8dc5",
+ "at": "bf493f5b7804c8240aad0c6c78d8f889661aa656",
  "files": {
   "fonts/OFL.txt": {
    "bytes": 4583,
@@ -36,8 +38,8 @@
    "sha256": "a6577a2089eb3a1adad14b57087f815352a4ad907977a667ffc08769ac9a286b"
   },
   "game.css": {
-   "bytes": 10463,
-   "sha256": "3c37c0e1c1c9aa2ebbdb776a0b922351678e738fca6cf73713e02c9268651ce1"
+   "bytes": 11164,
+   "sha256": "b5c73fe32967c3b9a03ba46cf37635f168e0bc11c89c5bf85f000595a69880ce"
   },
   "icon.png": {
    "bytes": 268891,
@@ -60,8 +62,20 @@
    "sha256": "36a60b0120335f89a80a0dab70292292b0ec414b3d05e83cd09a3ea428c6712a"
   },
   "js/main.js": {
-   "bytes": 31002,
-   "sha256": "816c78fa1842bb1facd66b775c78e0955f2223cf55cdb61c6dfba13256a8cbc5"
+   "bytes": 44190,
+   "sha256": "3c653168c8ff7f06d96c701c1548175385e9383c07cacefcf0dae3d3149e1f6b"
+  },
+  "js/net/link.js": {
+   "bytes": 8777,
+   "sha256": "a7bf76974a6ab59f52157aa32d26a638c8a845422df95ab8cb57652c0b303c98"
+  },
+  "js/net/together.js": {
+   "bytes": 7489,
+   "sha256": "7fcc6fc0d810ca9fe8714195e60473e5b8c8610393d8329e334941d0d5e0f296"
+  },
+  "js/net/where.json": {
+   "bytes": 91,
+   "sha256": "b591affd67a835f4e6ef33d512db8b531985d2659111104614cb7adc398c4a88"
   },
   "js/sim/ai.js": {
    "bytes": 15504,
@@ -80,8 +94,8 @@
    "sha256": "6c76c617e49c2ea45f825a5d2b69a02a76c474e77f9b6297ebcfbb20843efa16"
   },
   "js/sim/net.js": {
-   "bytes": 9018,
-   "sha256": "86a1085d10e7cd9635b9c84d067ad04c368924dc63c04faa2f60257a1c36f1a8"
+   "bytes": 9155,
+   "sha256": "a4edad492c9304f9b4a45d8bf1012985ff1585218bed0eef95baf475de65d576"
   },
   "js/sim/sim.js": {
    "bytes": 21748,
@@ -96,8 +110,8 @@
    "sha256": "b97ffebb8e3e7c20b0df1e1ba8fdf6184c677ac6bd1ec64ef2efd25d48337479"
   },
   "js/ui/hud.js": {
-   "bytes": 6763,
-   "sha256": "635e95d8e656ce6ef5a0eb807ac5dadcc18a487e16376e8361e43787709868c0"
+   "bytes": 7520,
+   "sha256": "c3c08ebc48eed3c19301ba20e7516f2aeaf86b877f1da4bb560046f4ff3f8896"
   },
   "js/ui/input.js": {
    "bytes": 6671,
@@ -112,8 +126,8 @@
    "sha256": "38bb89f22933bd2c794a677a9cb746b9fba1349ab610942cbce75b629a5b41ca"
   },
   "js/version.js": {
-   "bytes": 1440,
-   "sha256": "b5289e9693d1e518dec08f11d29196b8ebd44c67c3c66c55e4f09b2699f915bb"
+   "bytes": 1760,
+   "sha256": "86691a892c2e215df5976914fee404e94ba4e87ea77c4ec5082c22f40d3055b7"
   },
   "js/view/fx.js": {
    "bytes": 10995,
@@ -132,8 +146,8 @@
    "sha256": "d58e7aa61253f2762875f2a667b4a3744907346f24aab581205db04c3513e3de"
   },
   "js/view/show.js": {
-   "bytes": 24188,
-   "sha256": "c63eab4d46b488a36062aa44b33b86ff1d820b5fefb5a8ec62b4dbf855a9d6aa"
+   "bytes": 25083,
+   "sha256": "a833ef26a3c46f20e3ff1390c8901e519e735b2f8c77105fed347d08a8d7c261"
   },
   "js/view/world.js": {
    "bytes": 24557,
