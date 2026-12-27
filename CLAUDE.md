@@ -27,6 +27,8 @@ A co-op fantasy action game after the owner's Game Bible (not in this repository
   Buttons and keys are asked for through `set.pad` and `set.keys`, never by number; only Menu (9), Escape and the menus themselves are fixed.
 
 ## Playing together
+**On hold** (the owner, 27 December: no way to test it yet). It is built and works in the same house. Still to do: the owner sets up the room (`server/README.md`), its address goes into `js/net/where.json`, then two real machines try it.
+`SHELL` stays 1 in `js/version.js`, so that older programs keep updating: without `desktop.near` and without an address the menu entry is simply not there. The newer program is SHELL 2.
 - `js/sim/net.js` keeps the worlds in step: the host's is the truth, a guest runs the same one a little ahead and is corrected (`settle`, once a picture; `Show.mend` turns the jump into a slide).
   What the story says and who falls is only shown when the host has said so (`TOLD`): put a new event of that kind in there.
 - `js/net/link.js` carries messages (straight, or through the room), `js/net/together.js` keeps the seats, `js/main.js` has the menus (`NET`). A guest may leave or come at any moment; a companion has the seat meanwhile.
