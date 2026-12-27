@@ -41,5 +41,5 @@ Before and after: a person plays both ways. If they are hit more often without k
 Read as search summaries only: the articles themselves could not be opened from here. Open them before building.
 - A warning is animation, sound, voice, effects and rumble together: https://gamedeveloper.com/design/enemy-attacks-and-telegraphing
 - Players complain that marks teach them to watch the floor and not the enemy (one forum thread, about Last Epoch): https://forum.lastepoch.com/t/you-have-gone-overboard-with-the-telegraphing/26464
-- What is drawn must match what hits, in shape and size: https://cobomakesgames.com/blog/telegraphing-attacks/ and the League of Legends effects guide, https://nexus.leagueoflegends.com/wp-content/uploads/2017/10/VFX_Styleguide_final_public_hidpjqwx7lqyx0pjj3ss.pdf
+- What is drawn must match what hits, in shape and size: the League of Legends effects guide, https://nexus.leagueoflegends.com/wp-content/uploads/2017/10/VFX_Styleguide_final_public_hidpjqwx7lqyx0pjj3ss.pdf
 - Nothing important by a fixed colour alone: https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-a-fixed-colour-alone/ and https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/102
