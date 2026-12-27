@@ -3,6 +3,7 @@
 A co-op fantasy action game after the owner's Game Bible (not in this repository). This is its core: fighting, companions, choices that come back. README says how it is built and why.
 
 ## What the owner wants
+- **A long campaign, planned as a whole before it is built.** A chapter is a place to live in for an hour or two, never a corridor with some fights and a boss at its end. The plan is the owner's Game Bible v0.4 (a private document, not in here: it gives the whole story away). Read it before building any chapter, and start with the opening it fixes.
 - **The core has to work before anything is built on it.** Bigger ideas are proposed first and built once picked; bug fixes, just do.
 - Tested on a **Steam Deck** (1280 × 800). A controller must do everything, in every menu, and prompts show the buttons in use.
 - **Not every attack announced by a red mark on the ground**: warnings should come from the world itself. For the visual phase, not before: plan and concept pictures in `docs/attack-warnings.md`.
