@@ -1,0 +1,28 @@
+# Realmforge: notes for working on it
+
+A co-op fantasy action game after the owner's Game Bible (not in this repository). This is its core: fighting, companions, choices that come back. README says how it is built and why.
+
+## What the owner wants
+- **The core has to work before anything is built on it.** Bigger ideas are proposed first and built once picked; bug fixes, just do.
+- Tested on a **Steam Deck** (1280 × 800). A controller must do everything, in every menu, and prompts show the buttons in use.
+- Words on screen are short and plain. After a change: a brief report, honest about what no person has tried.
+
+## Rules of the code
+- `js/sim` never touches pictures, input, `Math.random` or the clock. The same start and buttons must give the same end (`tests/net.mjs`, `tests/rules.mjs`).
+- Everything in the world is plain data. A change that makes old saves wrong raises `VERSION` in `js/sim/sim.js`: an old adventure is then not offered.
+- `js/version.js` has the number and news of the game. No build step: the files here are what is played.
+- `RF` in the page hands the insides to the tests; `RFSKIP` runs without drawing.
+- three.js is served from `js/lib`, letters from `fonts`: the desktop program lets the game reach nothing outside.
+
+## Checks
+`node tests/all.mjs` (15 s) · `node tests/page.mjs keys|pad|run rift 2|run way 2` · `xvfb-run -a node tests/desk.mjs <folder>/Realmforge` · pictures: `tests/look.mjs`
+
+## Sending a version to installed games
+1. Raise `VERSION` in `js/version.js`, say what is new in `NEWS`. Commit.
+2. `RF_APP=<folder>/Realmforge bash tools/send.sh` (`bash desktop/build.sh <folder>` makes that program).
+
+Installed games look when they open and every five minutes, fetch only what changed, check each file, and go back by themselves if the new one does not start.
+Only the game is replaced, never the program. If a version needs a newer program, raise `SHELL` in `js/version.js` and `desktop/update.js`: everybody then downloads once more.
+`desktop/main.js` and `update.js` came from ERODE, where they are tested harder; carry fixes both ways.
+
+This repository can be read by anyone: installed games fetch from it without a key. No names, addresses, keys or passwords, and not the Bible itself.

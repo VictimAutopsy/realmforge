@@ -9,6 +9,14 @@ and a boss. Runs in a browser. Three.js is the only library, kept in `js/lib`; e
     node tests/look.mjs shots title,arena,rift-l1-15-enforcer-side      # pictures of set moments
     node tests/fights.mjs .6 12 adventurer      # how long fights take and how often one falls
 
+## On a Steam Deck
+
+1. In Desktop Mode download `Realmforge-SteamDeck.tar.xz` from this repository's Releases, right-click it and extract it, for example to your home folder.
+2. Steam: Add a Game, Add a Non-Steam Game, Browse, choose `Realmforge.sh` in that folder.
+3. Back in Gaming Mode, in the game's controller settings, choose a Gamepad layout.
+
+It keeps itself up to date from then on. Settings has "Frames a second" for telling how it runs. Saves are in `~/.config/Realmforge`.
+
 ## How it is made
 
 - `js/sim` is the game. It knows nothing of pictures, keys or cameras, runs 60 steps a second, and the same start with the same buttons always gives the same end.

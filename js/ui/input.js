@@ -1,5 +1,5 @@
 // Keyboard and mouse, or a controller. Whichever was touched last decides what the prompts on screen say.
-import { B } from '../sim/data.js';
+import { B } from '../sim/data.js'; import { pick, named } from './pads.js';
 export const DEF = { light: 'Mouse0', heavy: 'KeyF', block: 'Mouse2', dodge: 'Space', sprint: 'ShiftLeft', skill: 'KeyQ', drink: 'KeyR', use: 'KeyE', lock: 'KeyT', view: 'KeyV' };
 export const NAMES = { light: 'Light attack / draw', heavy: 'Heavy attack (hold) / kick', block: 'Block, parry / aim', dodge: 'Dodge', sprint: 'Sprint', skill: 'Skill', drink: 'Drink a draught', use: 'Use, help up', lock: 'Lock on', view: 'First or third person' };
 const BIT = { light: B.LIGHT, heavy: B.HEAVY, block: B.BLOCK, dodge: B.DODGE, sprint: B.SPRINT, skill: B.SKILL, drink: B.DRINK, use: B.USE };
@@ -17,8 +17,8 @@ export class Input {
   grab() { try { const p = this.el.requestPointerLock(); p?.catch?.(() => { this.free = true; }); } catch { this.free = true; } }
   drop() { this.keys.clear(); if (document.pointerLockElement) { this.own = performance.now(); document.exitPointerLock(); } }
   poll() {
-    const g = [...(navigator.getGamepads?.() || [])].find(q => q && q.connected && q.buttons.length > 9); this.was = this.p; if (!g) { this.p = []; this.stick = [0, 0, 0, 0]; return; }
-    const d = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84; this.stick = g.axes.slice(0, 4).map(d); this.p = g.buttons.map(b => b.pressed || b.value > .4); if (this.p.some(Boolean) || this.stick.some(v => Math.abs(v) > .3)) this.pad = true;
+    const g = pick(); this.was = this.p; if (!g) { this.p = []; this.stick = [0, 0, 0, 0]; return; }
+    const d = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84; this.id = g.id; this.stick = g.axes.map(d); this.p = g.buttons.map(v => v > .4); if (g.fresh) this.was = this.p; if (this.p.some(Boolean) || this.stick.some(v => Math.abs(v) > .3)) this.pad = true;
   }
   hit(i) { return this.p[i] && !this.was[i]; }
   tap(c) { return this.taps.has(c); }
@@ -26,6 +26,6 @@ export class Input {
     let b = 0; const k = this.set.keys; for (const a in BIT) if (this.keys.has(k[a]) || this.taps.has(k[a])) b |= BIT[a]; const p = this.p; if (p.length) { const bow = cls === 'way'; if (p[bow ? 7 : 5]) b |= B.LIGHT; if (p[bow ? 5 : 7]) b |= B.HEAVY; if (p[4] || p[6]) b |= B.BLOCK; if (p[1]) b |= B.DODGE; if (p[3]) b |= B.SKILL; if (p[2]) b |= B.DRINK; if (p[0]) b |= B.USE; if (this.hit(10)) this.sprintOn = !this.sprintOn; if (Math.hypot(this.stick[0], this.stick[1]) < .5) this.sprintOn = false; if (this.sprintOn) b |= B.SPRINT; } return b;
   }
   move() { const k = this.keys, x = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0), y = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0); if (x || y) { const l = Math.hypot(x, y); return [x / l, y / l]; } return [this.stick[0], -this.stick[1]]; }
-  name(a, cls) { if (!this.pad) return label(this.set.keys[a]); if (cls === 'way' && (a === 'light' || a === 'heavy')) return a === 'light' ? 'RT' : 'RB'; return PADN[a]; }
+  name(a, cls) { if (!this.pad) return label(this.set.keys[a]); if (cls === 'way' && (a === 'light' || a === 'heavy')) return named(a === 'light' ? 'RT' : 'RB', this.id); return named(PADN[a], this.id); }
   end() { this.taps.clear(); this.dx = this.dy = 0; }
 }
