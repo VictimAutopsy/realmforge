@@ -4,7 +4,7 @@
 // 3. a blow from behind somebody's back is announced for longer, and every blow locks its direction before it lands.
 import { MOVES, FOES, DIFF } from './data.js';
 import { hyp, wrap, turnTo, clamp, nav, sight } from './geo.js';
-import { rnd, emit, alive, moveBy, inArc, hurtPlayer, addZone, foeOk, ease } from './sim.js';
+import { rnd, emit, alive, moveBy, inArc, hurtPlayer, addZone, foeOk } from './sim.js';
 
 export function makeFoe(w, kind, x, z, enc, o = {}) {
   const f = FOES[kind], n = w.players.length, hp = Math.round(f.hp * DIFF[w.diff].hp * (f.boss ? n * 1.08 - .08 : 1 + (n - 1) * .6));
@@ -17,7 +17,6 @@ export const mates = (w, e) => w.foes.filter(o => o.enc === e.enc && o !== e && 
 /** a blow that arrives at an enemy */
 export function foeHit(w, p, e, dmg, poise, o) {
   const f = FOES[e.kind]; if (e.st === 'stand') { emit(w, 'provoke', { id: e.id, enc: e.enc }); for (const x of w.foes) if (x.enc === e.enc && x.st === 'stand') set(x, 'move'); }
-  if (p) dmg *= 1 + ease(w) * .08;
   const facing = p ? Math.abs(wrap(Math.atan2(p.x - e.x, p.z - e.z) - e.yaw)) < 1.05 : false; if (w.tick > (e.stopW || 0)) { e.stop = f.boss ? Math.min(3, o.stop || 0) : o.stop || 0; e.stopW = w.tick + e.stop + 16; }   // many hands must not hold one enemy still
   if (p && e.st !== 'atk') e.tgt = p.id;
   if (f.guard && e.st === 'move' && facing && e.gp > 0 && !e.pin) {        // his shield is up: light blows wear it, heavy ones break it

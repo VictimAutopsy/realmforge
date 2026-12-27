@@ -28,7 +28,7 @@ Each kind has four or five attacks and seldom repeats itself: single blows, stri
 Whoever drinks in front of them is attacked, whoever only knows the light blow is answered from behind the shield. More enemies come for more people.
 
 The guardian has three stages, marked on its bar. **The watch**: sweeps, stomps, and blows from above. **The floor**: waves to dodge through, and stone that breaks open. **The heart**: all of it, faster, with its core half bare.
-Losing twice at the same place makes it a little easier there, step by step (on Veteran after four), so nobody is stuck.
+Losing never makes anything easier: how hard it is, is what was chosen, and only the settings change it.
 When the whole party falls the whole fight starts over: full health, first stage, and the ones already beaten are back.
 
 ## Settings

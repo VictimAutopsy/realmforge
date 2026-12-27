@@ -208,7 +208,7 @@ function loose(w, p, inp, k, pin) {
 /** everything that can hurt a player comes through here. a = { dmg, guard, w, zone, shot }. Returns what came of it. */
 export function hurtPlayer(w, src, p, a, dir) {
   if (!alive(p) || p.safe > 0 || p.st === 'rise') return 'none';
-  const c = CLASSES[p.cls], D = { ...DIFF[w.diff] }; D.dmg *= 1 - ease(w) * .1;
+  const c = CLASSES[p.cls], D = { ...DIFF[w.diff] };
   if (p.st === 'dodge' && p.t >= c.dodge.i0 && p.t <= c.dodge.i1) { if (!p.hit.includes('d' + p.t)) { p.stats.dodge++; p.stam = Math.min(R.stamMax, p.stam + 12); } p.safe = Math.max(p.safe, 6); emit(w, 'evade', { id: p.id, by: src?.id }); return 'evade'; }
   const from = src && !a.zone ? Math.atan2(src.x - p.x, src.z - p.z) : dir + Math.PI, front = Math.abs(wrap(from - p.yaw)) < 1.25;
   if (p.block && front && !a.zone) {
@@ -231,8 +231,6 @@ export function hurtPlayer(w, src, p, a, dir) {
 }
 function fall(w, p) { p.hp = 0; p.bleed = R.bleed; p.use = null; p.block = false; p.stats.down++; w.stress = Math.min(1, w.stress + .35); go(p, 'down'); emit(w, 'down', { id: p.id }); }
 
-/** Losing again and again at the same place makes it a little easier there, step by step, so nobody is ever stuck. On Veteran it takes longer to give way. */
-export const ease = w => { const E = w.encs?.find(e => e.st === 'live'); return E ? Math.max(0, Math.min(8, (E.falls || 0) - (w.diff === 'veteran' ? 3 : 1))) : 0; };
 export function addZone(w, z) { const o = { id: w.nid++, t: 0, ...z }; w.zones.push(o); emit(w, 'zone', { id: o.id, kind: o.kind, team: o.team }); return o; }
 /** a wave through the floor: how far it has come */
 export const waveR = z => 1.6 + Math.max(0, z.t - z.at) * z.v;

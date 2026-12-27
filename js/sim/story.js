@@ -42,7 +42,7 @@ export const STORYLETS = [
   { id: 'patrol-ahead', slot: 'approach', when: w => facts(w).wagon === 'aside', score: () => 1.4, go: w => { w.encs.push({ id: 'approach', place: 'approach', st: 'done', r: 0 }); w.npcs.push({ id: 'sold1', kind: 'soldier', x: -4, z: 113, yaw: 2.4, name: 'Crown soldier' }, { id: 'sold2', kind: 'soldier', x: -5.6, z: 111, yaw: 1.4 }); facts(w).cleared = true; } },
   { id: 'drawn-to-it', slot: 'approach', when: () => true, score: () => 1, go: w => enc(w, 'approach', 'approach', [['hound', .2, 8, .5], ['hound', 1, 8], ['rootbound', -.5, 7, .7]]) },
   { id: 'roots-awake', slot: 'approach', when: w => !facts(w).groveDone, score: () => .9, go: w => enc(w, 'approach', 'approach', [['rootbound', .5, 6, .5], ['rootbound', -.7, 8]]) },
-  { id: 'quiet-road', slot: 'approach', when: w => w.stress > .62 || w.run.setbacks > 1, score: () => 3, go: w => { enc(w, 'approach', 'approach', [['hound', .2, 8, .7]]); w.npcs.push({ id: 'herbs', kind: 'herbs', x: -5, z: 104.5, yaw: 0 }); } },
+  { id: 'quiet-road', slot: 'approach', when: w => w.stress > .62, score: () => 3, go: w => { enc(w, 'approach', 'approach', [['hound', .2, 8, .7]]); w.npcs.push({ id: 'herbs', kind: 'herbs', x: -5, z: 104.5, yaw: 0 }); } },
 ];
 /** choose one, note why, and do it at once: there is no plan that can be half true */
 export function direct(w, slot) {
@@ -154,7 +154,7 @@ function setback(w) {
   for (const E of w.encs) if (E.st === 'live' || E.roll && E.st === 'wait') {
     if (E.id === 'wagon') { E.st = 'done'; f.wagon = 'lost'; w.foes = w.foes.filter(e => e.enc !== 'wagon'); w.npcs = w.npcs.filter(k => k.id === 'marrow'); promise(w, 'wagon', 'resolved'); s = 'The patrol took the wagon and left you in the road.'; crossing(w); }
     else {   // the whole fight begins again: those who had fallen are back, with all their health, and whoever came later has not come yet
-      if (E.st === 'live') E.falls = (E.falls || 0) + 1; E.st = 'wait'; E.wave = E.wave0 ?? E.wave; const all = E.roll || roll(w, E); w.foes = w.foes.filter(e => e.enc !== E.id);
+      E.st = 'wait'; E.wave = E.wave0 ?? E.wave; const all = E.roll || roll(w, E); w.foes = w.foes.filter(e => e.enc !== E.id);
       for (const o of all) makeFoe(w, o.kind, o.x, o.z, E.id, { yaw: o.yaw }).id = o.id;   // the same numbers, so that nothing has to be built anew to show them
     }
   }

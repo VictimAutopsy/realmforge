@@ -11,8 +11,8 @@ export function botInput(w, p) {
   const o = { mx: 0, mz: 0, yaw: p.yaw, pitch: 0, b: 0 }, a = p.ai || (p.ai = { dec: '', act: '', hold: 0, tap: 0, way: null, wt: 0, side: 1 }), skill = p.bot.skill ?? .6;
   if (!alive(p)) return o;
   const lead = p.bot.lead ? null : w.players.find(q => !q.bot && alive(q)) || w.players.find(q => q !== p && alive(q) && q.bot?.lead) || w.players.find(q => alive(q) && q !== p);
-  const go = (x, z, near = .4, run) => { const d = hyp(x - p.x, z - p.z); if (d < near) return true; if (!a.way || --a.wt <= 0 || hyp(a.way[0] - p.x, a.way[1] - p.z) < .7) { a.way = nav(w.mod, p.x, p.z, x, z) || [x, z]; a.wt = 25; } const dx = a.way[0] - p.x, dz = a.way[1] - p.z, l = hyp(dx, dz) || 1; o.mx = dx / l; o.mz = dz / l; if (run && p.stam > 30) o.b |= B.SPRINT; return false; };
-  if (a.px !== undefined && hyp(a.px - p.x, a.pz - p.z) > .012) a.jam = 0; else a.jam = (a.jam || 0) + 1; a.px = p.x; a.pz = p.z;
+  const go = (x, z, near = .4, run) => { const d = hyp(x - p.x, z - p.z); if (d < near) return true; if (!a.way || --a.wt <= 0 || hyp(a.way[0] - p.x, a.way[1] - p.z) < .7) { a.way = nav(w.mod, p.x, p.z, x, z) || [x, z]; a.wt = 25; } const dx = a.way[0] - p.x, dz = a.way[1] - p.z, l = hyp(dx, dz) || 1; o.mx = dx / l; o.mz = dz / l; a.push = true; slide(w, p, o, a); if (run && p.stam > 30) o.b |= B.SPRINT; return false; };
+  if (!a.push || p.st !== 'free' || a.px === undefined || hyp(a.px - p.x, a.pz - p.z) > .012) a.jam = 0; else a.jam = (a.jam || 0) + 1; a.push = false; a.px = p.x; a.pz = p.z;
   const tap = bit => { if (!(p.prev & bit)) o.b |= bit; };
   const foes = w.foes.filter(e => foeOk(e) && e.st !== 'idle' && e.st !== 'stand'), near = foes.map(e => [hyp(e.x - p.x, e.z - p.z), e]).sort((x, y) => x[0] - y[0]);
 
@@ -23,7 +23,7 @@ export function botInput(w, p) {
   for (const z of w.zones) if (z.kind === 'wave' && !(z.hits || []).includes(p.id)) { const d = hyp(p.x - z.x, p.z - z.z), left = Math.max(0, z.at - z.t) + (d - 1.6 - Math.max(0, z.t - z.at) * z.v) / z.v; if (left > -4 && left < 26 && left < tt) { tt = left; threat = { k: 'z' + z.id, zone: z }; } }
   for (const z of w.zones) if (z.team === 'e' && z.kind !== 'wave' && z.t < z.at && inZone(z, { x: p.x, z: p.z, r: p.r + .5 })) { const left = z.at - z.t; if (left < tt + 40) { tt = left; threat = { k: 'z' + z.id, zone: z }; } }
   if (threat) {
-    if (a.dec !== threat.k) { a.dec = threat.k; const c = CLASSES[p.cls], r = rnd(w); a.act = r > skill + .12 ? 'miss' : threat.zone ? 'leave' : c.canBlock && threat.m.w && !threat.m.hard && r < skill * .3 ? 'parry' : c.canBlock && r < skill * .6 ? 'block' : 'dodge'; a.at = 4 + Math.floor(rnd(w) * 4); }
+    if (a.dec !== threat.k) { a.dec = threat.k; const c = CLASSES[p.cls], r = rnd(w); a.act = r > skill + .12 ? 'miss' : threat.zone ? 'leave' : c.canBlock && threat.m.w && r < (p.bot.parry ?? (threat.m.hard ? 0 : skill * .3)) ? 'parry' : c.canBlock && r < skill * .6 ? 'block' : 'dodge'; a.at = 4 + Math.floor(rnd(w) * 4); }
     if (threat.zone && threat.zone.kind === 'wave' && a.act === 'leave') { const z = threat.zone, l = hyp(p.x - z.x, p.z - z.z) || 1; o.mx = (z.x - p.x) / l; o.mz = (z.z - p.z) / l; if (tt < 14) tap(B.DODGE); else if (l < 4) o.mx = o.mz = 0; return o; }
     if (threat.zone && a.act === 'leave') {   // look round, and go where none of the marks will be
       const near = w.zones.filter(z => z.team === 'e' && z.kind !== 'wave' && z.t < z.at), v = (p.stam > 10 ? CLASSES[p.cls].sprint : CLASSES[p.cls].speed) / 60; let bs = 1e9;
@@ -56,7 +56,7 @@ export function botInput(w, p) {
       return o;
     }
     // the bow: keep off, let fly
-    const want = f.boss ? 9 : 7.5; if (d < 4) { o.mx = -Math.sin(to) + Math.cos(to) * a.side * .4; o.mz = -Math.cos(to) - Math.sin(to) * a.side * .4; } else if (d > want + 4 || !sight(p.x, p.z, e.x, e.z)) { if (go(e.x, e.z, d > want + 4 ? want : 1.6)) { o.mx = Math.cos(to) * a.side; o.mz = -Math.sin(to) * a.side; } if (!sight(p.x, p.z, e.x, e.z)) { slide(w, p, o, a); return o; } } else { o.mx = Math.cos(to) * a.side * .5; o.mz = -Math.sin(to) * a.side * .5; if (w.tick % 200 === 0) a.side = -a.side || 1; }
+    const want = f.boss ? 9 : 7.5; if (d < 4) { o.mx = -Math.sin(to) + Math.cos(to) * a.side * .4; o.mz = -Math.cos(to) - Math.sin(to) * a.side * .4; } else if (d > want + 4 || !sight(p.x, p.z, e.x, e.z)) { if (go(e.x, e.z, d > want + 4 ? want : 1.6)) { o.mx = Math.cos(to) * a.side; o.mz = -Math.sin(to) * a.side; a.push = true; if (!sight(p.x, p.z, e.x, e.z)) slide(w, p, o, a); } if (!sight(p.x, p.z, e.x, e.z)) return o; } else { o.mx = Math.cos(to) * a.side * .5; o.mz = -Math.sin(to) * a.side * .5; if (w.tick % 200 === 0) a.side = -a.side || 1; }
     if (d < 2.1 && p.stam > 20 && p.st !== 'draw') { tap(B.HEAVY); return o; }
     const y0 = standY(w.mod, p.x, p.z) + 1.5, y1 = standY(w.mod, e.x, e.z) + e.h * (f.boss ? .45 : .62), v = 52 / 60, n = d / v; o.pitch = Math.atan2(y1 - y0 + .00105 * n * n, d); o.yaw = Math.atan2(e.x + (e.mvS ? 0 : 0) - p.x, e.z - p.z) + (rnd(w) - .5) * (1 - skill) * .06;
     if (p.cd <= 0 && d < 12 && e.st !== 'dead') { tap(B.SKILL); return o; }
