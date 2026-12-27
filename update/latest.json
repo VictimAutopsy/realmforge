@@ -1,13 +1,14 @@
 {
  "v": 1,
- "n": 10,
+ "n": 11,
  "shell": 1,
  "notes": [
-  "A third hero: Lyra Sable, the Threadbinder. Her needles leave threads on whatever they hit, and she pulls them all tight at once.",
-  "Her knot ties a whole group together. Her ward, held up at the last moment, ties the attacker to it or sends a bolt back.",
-  "With three heroes, two companions can come along again."
+  "Things to find. A chest in the grove, once it is quiet, and what the guardian was guarding: you choose one of two, and it is yours for good.",
+  "They change how a hero fights, not how strong they are: three weapons for each, and six charms for anybody.",
+  "Mastery. Fights you win teach your hero, and fighting well teaches more. Three times it lets you choose another way to use a move. It is all under Gear and mastery.",
+  "Playing with a friend: a slow line no longer makes the friend stop, or loses what they said."
  ],
- "at": "e2a47b18f7d55d50f3bcf9b7de4cbab9a18108d0",
+ "at": "2defd68d5e486f789f7422a9e159d5d0fcc4e86d",
  "files": {
   "fonts/OFL.txt": {
    "bytes": 4583,
@@ -38,8 +39,8 @@
    "sha256": "a6577a2089eb3a1adad14b57087f815352a4ad907977a667ffc08769ac9a286b"
   },
   "game.css": {
-   "bytes": 11164,
-   "sha256": "b5c73fe32967c3b9a03ba46cf37635f168e0bc11c89c5bf85f000595a69880ce"
+   "bytes": 11876,
+   "sha256": "dc555c834f97da2abdf0e62e42e6a5c9f0bc6e167ae3e6c000fb84b50b189fa6"
   },
   "icon.png": {
    "bytes": 268891,
@@ -62,8 +63,8 @@
    "sha256": "36a60b0120335f89a80a0dab70292292b0ec414b3d05e83cd09a3ea428c6712a"
   },
   "js/main.js": {
-   "bytes": 44994,
-   "sha256": "2446467a4a716c0e700cebc01d686fe7a36179b7649238e7ae9f2f2f5f14c0d3"
+   "bytes": 50745,
+   "sha256": "f7db98b8d958cd4a7ee7d5e7715a5c066aeea331a27fdbe068ab660545aca5c7"
   },
   "js/net/link.js": {
    "bytes": 8777,
@@ -78,44 +79,52 @@
    "sha256": "b591affd67a835f4e6ef33d512db8b531985d2659111104614cb7adc398c4a88"
   },
   "js/sim/ai.js": {
-   "bytes": 15812,
-   "sha256": "9dcbb2f0c27be2f966bbb35a7c1a365208d6698118c7caa7f00682907be134f3"
+   "bytes": 16291,
+   "sha256": "8fc3d3193b9cb33d2daced904b8de733d17e2b893ba5696de82fc817a1dbd3a1"
   },
   "js/sim/bot.js": {
-   "bytes": 9852,
-   "sha256": "947f7cc8c6e6e0b11296713f6ffeb28f31504bc8143a3e248611f916407be131"
+   "bytes": 9937,
+   "sha256": "cd1e9f07e3358179f2f17d7ffb61a9f1ab095969046a7e2e731238ad1ce29e23"
   },
   "js/sim/data.js": {
    "bytes": 11985,
    "sha256": "9f649a9c1774e22d56bdd55a64b603c7593490a9900890498356d69d8f0b0481"
   },
   "js/sim/geo.js": {
-   "bytes": 8846,
-   "sha256": "6c76c617e49c2ea45f825a5d2b69a02a76c474e77f9b6297ebcfbb20843efa16"
+   "bytes": 8879,
+   "sha256": "37f2fdcbddc025a89769f66a0913d2999188932b1b0c63383228e4136fefac35"
+  },
+  "js/sim/kit.js": {
+   "bytes": 7965,
+   "sha256": "570588825ec666b56afa6974eec8648b63004db74ddac72db18c925019f6b0bd"
   },
   "js/sim/net.js": {
-   "bytes": 9155,
-   "sha256": "a4edad492c9304f9b4a45d8bf1012985ff1585218bed0eef95baf475de65d576"
+   "bytes": 9181,
+   "sha256": "2ad36939921ca11b5bc5becb3a1d77980a2b00dbf1ee2190b3b41393219c63c2"
   },
   "js/sim/sim.js": {
-   "bytes": 26936,
-   "sha256": "2384be9f6b014dd819a7576e1d0dbfe0f5ac573dd9aebb8720ddba38d29a4a39"
+   "bytes": 32335,
+   "sha256": "16741e11a0c096faf1cdae7b340bd3564c6ad68bab651409d60c4df4fefa9fbe"
   },
   "js/sim/story.js": {
-   "bytes": 20113,
-   "sha256": "4d6217ee10ed1c4114164a0cda85ca4477fe22cb346adc2cf5cecbe204a2bcde"
+   "bytes": 21262,
+   "sha256": "48edb82c5c8b32bfc8daab3e22959bc583ef5d6d2ea7eda029d3c7868c0c6933"
   },
   "js/ui/audio.js": {
    "bytes": 8284,
    "sha256": "f23108d13b3d5af2f8a6bb18124ce24e7188876b4562e0b30c94acba0167b892"
   },
   "js/ui/hud.js": {
-   "bytes": 7784,
-   "sha256": "80eb824260ac466de485baec774d096b6dccd6d69cde3ca9009809e890841b45"
+   "bytes": 7832,
+   "sha256": "a20d46bb2e8953cb3452cc03317459e9ef6301f51450acd7a340bd449b14d3b6"
   },
   "js/ui/input.js": {
    "bytes": 6812,
    "sha256": "eff6cce52eb8fa66e2b5db475df61a32567d41c4386709edcd4f537c2e6ea941"
+  },
+  "js/ui/kits.js": {
+   "bytes": 5603,
+   "sha256": "1a9c068afa89f7022c05436f35ce1567e90663338df3b0ec628b525b4daad00a"
   },
   "js/ui/pads.js": {
    "bytes": 3427,
@@ -126,28 +135,28 @@
    "sha256": "38bb89f22933bd2c794a677a9cb746b9fba1349ab610942cbce75b629a5b41ca"
   },
   "js/version.js": {
-   "bytes": 2188,
-   "sha256": "663684cec37d011b8327bc96aa29a30e73d79e849ae0213e13268853ae9a7181"
+   "bytes": 2715,
+   "sha256": "e60f56e00110492a48d63dde00d1760fe82b07eea89719e8ece2d4b56598fa9d"
   },
   "js/view/fx.js": {
-   "bytes": 14873,
-   "sha256": "4bc962b95caa47512a6906c8df079c5c98ed3c564d644cce4771331f1d105e16"
+   "bytes": 14895,
+   "sha256": "35cb2c0fd717ad0e5c4f8dd8d7b65271097b9e3efc487072374b0e08da492f4f"
   },
   "js/view/kit.js": {
    "bytes": 6291,
    "sha256": "715711f6ca806e5d751a9daa383883d9211ad1f285ca3250428ab0b65663ae08"
   },
   "js/view/models.js": {
-   "bytes": 37545,
-   "sha256": "9a844310c961b07bb6d4e2c5453aed580424e971ce2c4485d56dd4fbf9364dff"
+   "bytes": 39035,
+   "sha256": "95a0758bde3173194245b27edb5dc08830a2ed53054c33b227fdaf2edb18af5b"
   },
   "js/view/rig.js": {
-   "bytes": 19364,
-   "sha256": "a2e977e4cd3557fbdd8c45217f2076b4b83eae7155d9e7d2bcc1cad13711d99e"
+   "bytes": 19414,
+   "sha256": "fefe29e7f521f2beaa6d41ea7ae9068948b4fc2c858eb5d7e831218972474bfe"
   },
   "js/view/show.js": {
-   "bytes": 26853,
-   "sha256": "66fb3a19398a424aa8c9b096e5eb1caab3c9d8588d3f9f04544e15780adc69c2"
+   "bytes": 28338,
+   "sha256": "f31d608d402bb4b907c1e9a7baf3cb53b3bf39ca21beb32144bdc2d2318a2283"
   },
   "js/view/world.js": {
    "bytes": 24557,
