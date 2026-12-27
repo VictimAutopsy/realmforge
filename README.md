@@ -7,6 +7,9 @@ and a boss. Runs in a browser. Three.js is the only library, kept in `js/lib`; e
     node tests/all.mjs        # the rules, whole adventures played by bots, two machines over a bad line (15 s)
     node tests/page.mjs keys  # the real page by keys and mouse; also: pad, run rift 2, run way 2 (needs Playwright)
     node tests/look.mjs shots title,arena,rift-l1-15-enforcer-side      # pictures of set moments
+    node tests/hitch.mjs      # is anything made in the middle of play that would stop the picture
+    node tests/film.mjs shots # pictures from the middle of real fights
+    node tests/lands.mjs 12 .85 2     # which attacks land, and on whom
     node tests/fights.mjs .6 12 adventurer      # how long fights take and how often one falls
 
 ## On a Steam Deck
@@ -19,6 +22,13 @@ If the game finds no controller, or X opens a keyboard, Steam is sending the but
 the game from Gaming Mode.
 
 It keeps itself up to date from then on. Settings has "Frames a second" for telling how it runs. Saves are in `~/.config/Realmforge`.
+
+## How the enemies fight
+Each kind has four or five attacks and seldom repeats itself: single blows, strings of two or three, rushes, feints, and blows it holds back for whoever dodges too soon (a glint shows when it lets go).
+Whoever drinks in front of them is attacked, whoever only knows the light blow is answered from behind the shield. More enemies come for more people.
+
+The guardian has three stages, marked on its bar. **The watch**: sweeps, stomps, and blows from above. **The floor**: waves to dodge through, and stone that breaks open. **The heart**: all of it, faster, with its core half bare.
+Losing twice at the same place makes it a little easier there, step by step (on Veteran after four), so nobody is stuck.
 
 ## How it is made
 

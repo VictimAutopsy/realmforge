@@ -20,9 +20,11 @@ export function begin(w) {
 const facts = w => w.run.facts, tell = (w, s) => { w.run.chron.push({ t: w.tick, s }); emit(w, 'chronicle', { s }); };
 const promise = (w, id, st) => { if (w.run.promises[id] !== st) w.run.promises[id] = st; };
 
+/** how many more of a kind come for the people who came along */
+const extra = (more, each = 0) => Math.floor(more * each + .5);
 function enc(w, id, place, list, o = {}) {
   const p = P[place], more = w.players.length - 1; w.encs.push({ id, place, st: 'wait', r: o.r ?? p.r - 1, wave: o.wave || null });
-  list.forEach(([k, a, r, each]) => { for (let i = 0; i <= Math.floor(more * (each || 0)); i++) { const [x, z] = at(p, a + i * .5, r); makeFoe(w, k, x, z, id, { yaw: Math.atan2(p.x - x, p.z - 6 - z) }); } });
+  list.forEach(([k, a, r, each]) => { for (let i = 0; i < 1 + extra(more, each); i++) { const [x, z] = at(p, a + i * .5, r); makeFoe(w, k, x, z, id, { yaw: Math.atan2(p.x - x, p.z - 6 - z) }); } });
 }
 // what the director may choose from. when: may it happen at all; score: how well it fits now; go: make it so.
 export const STORYLETS = [
@@ -126,7 +128,7 @@ export function tick(w) {
     if (E.st === 'wait') { const p = P[E.place]; if (up.some(q => hyp(q.x - p.x, q.z - p.z) < E.r)) { E.st = 'live'; for (const e of w.foes) if (e.enc === E.id && e.st === 'idle') { e.st = 'move'; e.t = 0; e.cd = 25 + Math.floor(rnd(w) * 70); } emit(w, 'fight', { enc: E.id }); } }
     else if (E.st === 'live') {
       const left = w.foes.filter(e => e.enc === E.id && foeOk(e));
-      if (E.wave && left.length <= 1) { const p = P[E.place]; const v = E.wave; E.wave = null; v.forEach(([k, a, rr, each]) => { for (let i = 0; i <= Math.floor((w.players.length - 1) * (each || 0)); i++) { const [x, z] = at(p, a + i * .4, rr); const e = makeFoe(w, k, x, z, E.id); e.st = 'move'; e.cd = 90; } }); emit(w, 'howl', {}); }
+      if (E.wave && left.length <= 1) { const p = P[E.place]; const v = E.wave; E.wave = null; v.forEach(([k, a, rr, each]) => { for (let i = 0; i < 1 + extra(w.players.length - 1, each); i++) { const [x, z] = at(p, a + i * .4, rr); const e = makeFoe(w, k, x, z, E.id); e.st = 'move'; e.cd = 90; } }); emit(w, 'howl', {}); }
       else if (!left.length) { E.st = 'done'; emit(w, 'clear', { enc: E.id }); after(w, E); }
       else if (!up.some(q => left.some(e => hyp(e.x - q.x, e.z - q.z) < 34)) && up.length) { E.st = 'wait'; for (const e of left) { e.st = 'idle'; e.x = e.hx; e.z = e.hz; e.hp = Math.max(e.hp, e.maxHp * .6); } emit(w, 'lost', {}); }
     }
@@ -147,7 +149,7 @@ function setback(w) {
   const f = facts(w), r = w.run; r.setbacks++; let s = 'You were carried back to ' + FIRES.find(k => k.id === r.anchor).name + '.';
   for (const E of w.encs) if (E.st === 'live') {
     if (E.id === 'wagon') { E.st = 'done'; f.wagon = 'lost'; w.foes = w.foes.filter(e => e.enc !== 'wagon'); w.npcs = w.npcs.filter(k => k.id === 'marrow'); promise(w, 'wagon', 'resolved'); s = 'The patrol took the wagon and left you in the road.'; crossing(w); }
-    else { E.st = 'wait'; for (const e of w.foes) if (e.enc === E.id && foeOk(e)) { e.st = 'idle'; e.t = 0; e.x = e.hx; e.z = e.hz; e.poise = FOES[e.kind].poise; e.open = 0; e.count = 0; e.hp = FOES[e.kind].boss ? Math.max(e.hp, e.maxHp * [0, 1, .67, .33][e.phase]) : e.maxHp; } }
+    else { E.st = 'wait'; E.falls = (E.falls || 0) + 1; for (const e of w.foes) if (e.enc === E.id && foeOk(e)) { e.st = 'idle'; e.t = 0; e.x = e.hx; e.z = e.hz; e.poise = FOES[e.kind].poise; e.open = 0; e.count = 0; e.wake = 0; e.mv = null; e.last = null; e.hp = FOES[e.kind].boss ? E.falls > 2 ? e.hp : Math.max(e.hp, e.maxHp * [0, 1, .66, .33][e.phase]) : e.maxHp; } }
   }
   w.zones = []; w.shots = []; w.stress = .3; const k = FIRES.find(o => o.id === r.anchor);
   w.players.forEach((p, i) => { p.x = k.x + Math.sin(i * 1.4 + 2.6) * 2; p.z = k.z + Math.cos(i * 1.4 + 2.6) * 2; p.yaw = 0; p.wind = 1; p.flasks = Math.max(p.flasks, 2); p.hp = p.maxHp; stand(w, p, 1); });
@@ -167,7 +169,7 @@ export function goal(w) {
   if (w.talk) return { x: w.players[0].x, z: w.players[0].z, s: 'Decide', still };
   if (r.stage === 'road') return { x: -.8, z: 74.2, near: 1.8, use: true, s: 'Find the wagon on the north road', still };
   if (r.stage === 'cross') return f.saved && !f.words && f.askAda !== false && !fighting(w) && npc(w, 'ada') ? { x: npc(w, 'ada').x, z: npc(w, 'ada').z, near: 1.7, use: true, s: 'Ada has something to say', still } : w.mod.bridge === 'whole' ? { x: 0, z: 97, s: 'Cross the river', still } : { x: 42, z: 98, s: 'The bridge is down. Find the ford to the east', still };
-  if (r.stage === 'ruin') return r.anchor !== 'fire2' && w.players.some(p => p.z > 118) && !fighting(w) ? { x: 3.2, z: 130, near: 1.9, use: true, s: 'Rest at the ruin door', still } : { x: 0, z: 150, s: 'Enter the ruin', still };
+  if (r.stage === 'ruin') return r.anchor !== 'fire2' && w.players.some(p => p.z > 118) && !fighting(w) ? { x: 3.2, z: 130, near: 1.9, use: true, s: 'Rest at the ruin door', still } : { x: 0, z: 150, s: w.encs.some(e => e.id === 'arena' && e.st === 'live') ? 'Bring down the First Guardian' : 'Enter the ruin', still };
   if (r.stage === 'fragment') return { x: 0, z: 157, near: 1.8, use: true, s: 'Something is left where it stood', still };
   return { x: 0, z: 0, s: 'It is done', still };
 }

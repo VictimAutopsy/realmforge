@@ -1,6 +1,6 @@
 // The promises a fight makes to the person playing. Each one is checked against the real rules, not a copy.
 import { newWorld, step, snapshot, restore } from '../js/sim/sim.js';
-import { makeFoe } from '../js/sim/ai.js';
+import { makeFoe, begin } from '../js/sim/ai.js';
 import { B, MOVES, CLASSES, DIFF, FOES } from '../js/sim/data.js';
 import { ok, done } from './ok.mjs';
 const N = { mx: 0, mz: 0, yaw: 0, pitch: 0, b: 0 }, yard = (o = {}) => { const w = newWorld({ mode: 'yard', seed: 5, ...o }); return w; };
@@ -21,13 +21,39 @@ const hitting = (w, kind, mv, d) => { const e = foe(w, kind, d); e.mv = mv; e.st
   const f = at => { const w = yard(); return run(w, 40, i => ({ ...N, mx: 1, b: i === 0 ? B.LIGHT : i === at ? B.DODGE : 0 })).find(x => x.k === 'dodge')?.i; };
   ok('a dodge answers at once early in a swing', f(4) === 4); ok('and waits once you are committed', f(11) > 18);
 }
-for (const [mv, kind, d] of [['bite', 'hound', 1.6], ['mace', 'enforcer', 2], ['limb', 'rootbound', 2.6], ['sweep', 'guardian', 4.4]]) {
+for (const [mv, kind, d] of [['bite', 'hound', 1.6], ['snap', 'hound', 1.6], ['mace', 'enforcer', 2], ['back', 'enforcer', 2], ['bash', 'enforcer', 1.7], ['limb', 'rootbound', 2.6], ['limb2', 'rootbound', 2.6], ['sweep', 'guardian', 4.4], ['sweep2', 'guardian', 4.4]]) {
   const m = MOVES[mv], go = f => { const w = yard(); hitting(w, kind, mv, d); w.players[0].yaw = 0; return run(w, m.su + m.ac + 12, f).map(x => x.k); };
   ok(mv + ' hurts who stands there', go(() => N).includes('hurt'));
   ok(mv + ' passes through a dodge made just before', (r => r.includes('evade') && !r.includes('hurt'))(go(i => ({ ...N, mz: 1, b: i === m.su - 4 ? B.DODGE : 0 }))) || !go(i => ({ ...N, mz: -1, b: i === m.su - 4 ? B.DODGE : 0 })).includes('hurt'));
   ok(mv + ' is held by a block', (r => r.includes('blocked') && !r.includes('hurt'))(go(i => ({ ...N, b: i > 4 ? B.BLOCK : 0 }))));
   ok(mv + ' is turned by a block at the last moment', go(i => ({ ...N, b: i >= m.su - 3 ? B.BLOCK : 0 })).includes('parry'));
-  ok(mv + ' can be read: at least 0.4 s of warning', m.su >= 24);
+  ok(mv + (m.link ? ' follows another: at least 0.26 s of warning' : ' can be read: at least 0.4 s of warning'), m.su >= (m.link ? 16 : 24));
+}
+// what comes running, or strikes all round: a dodge at the right moment gets one out of it, whichever way it goes
+for (const [mv, kind, d] of [['rake', 'hound', 3.4], ['pounce', 'hound', 5], ['ram', 'enforcer', 5], ['spin', 'guardian', 4.4]]) {
+  const m = MOVES[mv], go = (at, sd) => { const w = yard(); hitting(w, kind, mv, d); return run(w, m.su + m.ac + 10, i => ({ ...N, mx: sd, b: i === at ? B.DODGE : 0 })).map(x => x.k); }; let good = 0; for (let at = m.su - 14; at < m.su + m.ac; at++) for (const sd of [-1, 1]) if (!go(at, sd).includes('hurt')) good++;
+  ok(mv + ' hurts who stands there', go(-1, 0).includes('hurt')); ok(`${mv} can be dodged, and not only in one instant (${good} ways)`, good >= 8);
+}
+{ // marks on the ground: from the middle of them there is always a way out, at a run or with one dodge
+  for (const [mv, d] of [['stomp', 2.2], ['hammer', 6], ['slam', 4], ['drive', 7], ['sector', 7]]) for (const phase of [1, 3]) { const m = MOVES[mv]; let best = 1; for (let a = 0; a < 16 && best; a++) for (const dg of [0, 1]) { const w = yard(), e = foe(w, 'guardian', d); e.phase = phase; begin(w, e, mv, w.players[0], { link: true }); const dx = Math.sin(a * Math.PI / 8), dz = Math.cos(a * Math.PI / 8); const ev = run(w, m.su + 80, i => i < 14 ? N : { ...N, mx: dx, mz: dz, yaw: Math.atan2(dx, dz), b: dg && i === m.su - 8 ? B.DODGE : i < m.su + 4 ? B.SPRINT : 0 }); if (!ev.some(x => x.k === 'hurt')) { best = 0; break; } } if (phase === 1 || mv !== 'sector') ok(`${mv} in stage ${phase}: there is a way out after a quarter second of thinking`, !best); }
+  { const w = yard(), e = foe(w, 'guardian', 14); w.players[0].z += 4; e.phase = 3; begin(w, e, 'rain', w.players[0], { link: true }); let an = 0; const ev = run(w, 220, i => { an += .021; return { ...N, mx: Math.sin(1.57 + an), mz: Math.cos(1.57 + an), b: B.SPRINT }; }); ok('who keeps running is not hit by what falls', !ev.some(x => x.k === 'hurt')); }
+  { const f = at => { const w = yard(), e = foe(w, 'guardian', 7); begin(w, e, 'wake', w.players[0], { link: true }); return run(w, 170, i => ({ ...N, mz: 1, b: i === at ? B.DODGE : 0, ...(i < at - 1 ? { mz: 0 } : {}), ...(i > at + 30 ? { mz: 0 } : {}) })).some(x => x.k === 'hurt'); }; let n = 0; for (let t = 60; t < 130; t++) if (!f(t)) n++; ok(`the wave can be dodged through, within ${n} ticks`, n >= 10 && f(-9)); }
+}
+{ // blows that wait. Who dodges by habit is caught; who watches for the glint is not, at the speed people really react (a quarter second and a little for the screen)
+  for (const [mv, kind, d] of [['mace', 'enforcer', 2], ['pounce', 'hound', 5], ['limb', 'rootbound', 2.6], ['sweep', 'guardian', 4.4]]) { const m = MOVES[mv]; let habit = 0, slow = 0, n = 0;
+    for (const hold of [.6, .8, 1]) { const T = m.su + Math.round(m.hold * hold), go = f => { const w = yard(), e = hitting(w, kind, mv, d); e.extra = T - m.su; e.glint = T - DIFF.adventurer.glint; let g = 0; const ks = []; for (let i = 0; i < T + m.ac + 12; i++) { step(w, [{ ...N, mx: 1, ...(f(i, g) ? { b: B.DODGE } : { mx: 0 }) }]); for (const x of w.ev) { if (x.k === 'glint') g = i; ks.push(x.k); } } return ks.includes('hurt'); };
+      n++; if (go(i => i === m.su - 7)) habit++; for (const r of [15, 17, 19]) if (go((i, g) => g && i === g + r)) slow++; }
+    ok(`${mv} held: habit is caught (${habit} of ${n}), and watching is enough`, habit >= 1 && slow === 0); }
+}
+{ // whoever was hit gets his feet back before anything can hit him again
+  const w = yard(), p = w.players[0]; const e = hitting(w, 'enforcer', 'mace', 1.6); hitting(w, 'enforcer', 'mace', 1.7).t = -30; hitting(w, 'enforcer', 'mace', 1.5).t = -46; const h = run(w, 140).filter(x => x.k === 'hurt').map(x => x.i); ok('no second blow while one cannot move', h.length < 2 || h[1] - h[0] > 50);
+}
+{ // variety: in a minute with each of them, one meets most of what it can do, and no two in a row are the same for long
+  for (const [k, want] of [['hound', 4], ['enforcer', 4], ['marksman', 3], ['rootbound', 4]]) { const w = yard({ seed: 3, party: [{ cls: 'rift', bot: { skill: 1 } }] }), seen = new Set(); let l = '', same = 0, top = 0; for (let i = 0; i < 5400; i++) { if (!w.foes.some(e => e.st !== 'dead' && e.st !== 'yield')) { const e = foe(w, k, 5); e.cd = 20; } for (const p of w.players) p.hp = p.maxHp; step(w); for (const e of w.ev) if (e.k === 'tell') { seen.add(e.mv); same = e.mv === l ? same + 1 : 0; l = e.mv; top = Math.max(top, same); } } ok(`the ${k} shows ${seen.size} different attacks in a minute and a half`, seen.size >= want); ok(`and not the same one again and again (${top + 1} at most)`, top < 5); }
+}
+{ // the guardian: three stages, each with more than the last, each announced
+  const by = [0, new Set(), new Set(), new Set()]; let right = 0; for (const seed of [8, 9, 10]) { const w = yard({ seed, party: [{ cls: 'rift', bot: { skill: 1 } }, { cls: 'way', bot: { skill: 1 } }] }), e = foe(w, 'guardian', 9), ph = []; e.cd = 30; for (let i = 0; i < 60 * 240 && e.st !== 'dead'; i++) { for (const p of w.players) p.hp = p.maxHp; step(w); for (const v of w.ev) { if (v.k === 'tell') by[e.phase].add(v.mv); if (v.k === 'phase') ph.push(v.n); } } if (ph.join() === '2,3' && e.st === 'dead') right++; }
+  ok('the guardian goes through its stages in order', right === 3); ok(`with more in each: ${by.slice(1).map(q => q.size).join(', ')}`, by[1].size >= 5 && by[2].size > by[1].size && by[3].size > by[2].size && [...by[1]].every(k => (MOVES[k].stage || 1) === 1));
 }
 { // hammering the block button is not a parry
   const m = MOVES.mace, w = yard(); hitting(w, 'enforcer', 'mace', 2); ok('hammering block does not parry', !run(w, 60, i => ({ ...N, b: i % 8 < 4 ? B.BLOCK : 0 })).some(x => x.k === 'parry'));

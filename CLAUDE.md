@@ -14,8 +14,14 @@ A co-op fantasy action game after the owner's Game Bible (not in this repository
 - `RF` in the page hands the insides to the tests; `RFSKIP` runs without drawing.
 - three.js is served from `js/lib`, letters from `fonts`: the desktop program lets the game reach nothing outside.
 
+- **Nothing may be made for the first time while one plays**: a new shader stops the picture. `Show.warm` makes and draws everything once behind the loading screen; a new kind of body, mark or effect belongs in it.
+  The number of lights never changes (a light that is not needed gets intensity 0, never `visible = false`), and materials that come and go are kept, not disposed. `tests/hitch.mjs` guards it.
+- **Attacks** are lines in `MOVES` (`then`, `hold`, `step`, `stage`…, explained there). A first blow gives at least 24 ticks of warning, one that follows another 16; a held one glints 23 ticks before it lands. Marks on the ground must have
+  a way out. Whoever was hit can move again before anything else can hit. `tests/rules.mjs` guards all of it; `tests/lands.mjs` and `tests/fights.mjs` show what a change does to the difficulty. Run them before and after.
+- Difficulty as the owner wants it: the first version was far too easy, above all with two. On Adventurer a decent player should fall now and then alone, and be pressed hard as a pair.
+
 ## Checks
-`node tests/all.mjs` (15 s) · `node tests/page.mjs keys|pad|run rift 2|run way 2` · `xvfb-run -a node tests/desk.mjs <folder>/Realmforge` · pictures: `tests/look.mjs`
+`node tests/all.mjs` (15 s) · `node tests/page.mjs keys|pad|run rift 2|run way 2` · `node tests/hitch.mjs` (80 s) · `xvfb-run -a node tests/desk.mjs <folder>/Realmforge` · pictures: `tests/look.mjs`
 
 ## Sending a version to installed games
 1. Raise `VERSION` in `js/version.js`, say what is new in `NEWS`. Commit.

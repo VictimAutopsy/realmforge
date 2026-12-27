@@ -208,7 +208,7 @@ function loose(w, p, inp, k, pin) {
 /** everything that can hurt a player comes through here. a = { dmg, guard, w, zone, shot }. Returns what came of it. */
 export function hurtPlayer(w, src, p, a, dir) {
   if (!alive(p) || p.safe > 0 || p.st === 'rise') return 'none';
-  const c = CLASSES[p.cls], D = DIFF[w.diff];
+  const c = CLASSES[p.cls], D = { ...DIFF[w.diff] }; D.dmg *= 1 - ease(w) * .1;
   if (p.st === 'dodge' && p.t >= c.dodge.i0 && p.t <= c.dodge.i1) { if (!p.hit.includes('d' + p.t)) { p.stats.dodge++; p.stam = Math.min(R.stamMax, p.stam + 12); } p.safe = Math.max(p.safe, 6); emit(w, 'evade', { id: p.id, by: src?.id }); return 'evade'; }
   const from = src && !a.zone ? Math.atan2(src.x - p.x, src.z - p.z) : dir + Math.PI, front = Math.abs(wrap(from - p.yaw)) < 1.25;
   if (p.block && front && !a.zone) {
@@ -223,7 +223,7 @@ export function hurtPlayer(w, src, p, a, dir) {
     if (p.hp <= 0) fall(w, p); return 'block';
   }
   const dmg = a.dmg * D.dmg; p.hp -= dmg; p.stats.taken += dmg; p.safe = R.hurtSafe; p.block = false; p.buf = null; p.draw = 0;
-  const big = a.w === 'heavy'; p.dur = big ? 36 : 18; p.stop = big ? 8 : 5; if (a.root) p.root = a.root;
+  const big = a.w === 'heavy'; p.dur = big ? 36 : 18; p.safe = p.dur + R.hurtSafe; p.stop = big ? 8 : 5; if (a.root) p.root = a.root;
   const kb = big ? 7 : 3; p.vx = -Math.sin(from) * kb; p.vz = -Math.cos(from) * kb;
   w.stress = Math.min(1, w.stress + dmg / p.maxHp * .5);
   emit(w, 'hurt', { id: p.id, by: src?.id, dmg, big, from }); if (p.hp <= 0) fall(w, p); else { p.use = null; go(p, 'hurt'); }
@@ -231,10 +231,15 @@ export function hurtPlayer(w, src, p, a, dir) {
 }
 function fall(w, p) { p.hp = 0; p.bleed = R.bleed; p.use = null; p.block = false; p.stats.down++; w.stress = Math.min(1, w.stress + .35); go(p, 'down'); emit(w, 'down', { id: p.id }); }
 
+/** Losing again and again at the same place makes it a little easier there, step by step, so nobody is ever stuck. On Veteran it takes longer to give way. */
+export const ease = w => { const E = w.encs?.find(e => e.st === 'live'); return E ? Math.max(0, Math.min(5, (E.falls || 0) - (w.diff === 'veteran' ? 3 : 1))) : 0; };
 export function addZone(w, z) { const o = { id: w.nid++, t: 0, ...z }; w.zones.push(o); emit(w, 'zone', { id: o.id, kind: o.kind, team: o.team }); return o; }
+/** a wave through the floor: how far it has come */
+export const waveR = z => 1.6 + Math.max(0, z.t - z.at) * z.v;
 export function inZone(z, a) {
   const dx = a.x - z.x, dz = a.z - z.z, d = hyp(dx, dz);
   if (z.kind === 'circle') return d < z.r + a.r * .4;
+  if (z.kind === 'wave') return z.t >= z.at && d < z.r && Math.abs(d - waveR(z)) < .42 + a.r * .4;
   if (z.kind === 'lane') { const s = Math.sin(z.yaw), c = Math.cos(z.yaw), f = dx * s + dz * c, q = Math.abs(dx * c - dz * s); return f > -.2 && f < z.len && q < z.w + a.r * .4; }
   if (d > z.r || d < 2.2) return false; const n = 6, i = Math.floor(((Math.atan2(dx, dz) + Math.PI * 2 + z.yaw) % (Math.PI * 2)) / (Math.PI * 2) * n) % n; return z.on.includes(i);
 }
@@ -244,13 +249,14 @@ function stepZones(w) {
     if (z.team === 'e' && z.t < z.at && (!src || src.st !== 'atk')) { z.cut = true; continue; }   // break the one who calls it and it never lands
     if (src && src.stop > 0 && z.t < z.at) continue;
     z.t++;
+    if (z.kind === 'wave') { if (z.t === z.at) emit(w, 'burst', { id: z.id, kind: z.kind, x: z.x, z: z.z, team: z.team }); if (z.t >= z.at) for (const p of w.players) if (alive(p) && !(z.hits ||= []).includes(p.id) && inZone(z, p)) { const r = hurtPlayer(w, src, p, { dmg: z.dmg, w: z.w8, zone: true }, Math.atan2(p.x - z.x, p.z - z.z)); if (r !== 'none') z.hits.push(p.id); } continue; }
     if (z.t === z.at) {
       emit(w, 'burst', { id: z.id, kind: z.kind, x: z.x, z: z.z, team: z.team });
       if (z.team === 'e') { for (const p of w.players) if (inZone(z, p)) hurtPlayer(w, src, p, { dmg: z.dmg, w: z.w8 || 'light', root: z.root, zone: true }, Math.atan2(p.x - z.x, p.z - z.z)); }
       else for (const e of w.foes) if (foeOk(e) && inZone(z, e)) foeHit(w, src, e, z.dmg, z.poise, { heavy: true, push: .8, stop: 6, dir: z.yaw });
     }
   }
-  w.zones = w.zones.filter(z => !z.cut && z.t < z.at + 34);
+  w.zones = w.zones.filter(z => !z.cut && z.t < z.at + (z.kind === 'wave' ? (z.r - 1.6) / z.v : 34));
 }
 function stepShots(w) {
   for (const s of w.shots) {
