@@ -15,6 +15,9 @@ and a boss. Runs in a browser. Three.js is the only library, kept in `js/lib`; e
 2. Steam: Add a Game, Add a Non-Steam Game, Browse, choose `Realmforge.sh` in that folder.
 3. Back in Gaming Mode, in the game's controller settings, choose a Gamepad layout.
 
+If the game finds no controller, or X opens a keyboard, Steam is sending the buttons as a mouse and keyboard, as it does in Desktop Mode: hold ☰ for about three seconds, or start
+the game from Gaming Mode.
+
 It keeps itself up to date from then on. Settings has "Frames a second" for telling how it runs. Saves are in `~/.config/Realmforge`.
 
 ## How it is made

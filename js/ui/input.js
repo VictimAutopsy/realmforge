@@ -17,8 +17,8 @@ export class Input {
   grab() { try { const p = this.el.requestPointerLock(); p?.catch?.(() => { this.free = true; }); } catch { this.free = true; } }
   drop() { this.keys.clear(); if (document.pointerLockElement) { this.own = performance.now(); document.exitPointerLock(); } }
   poll() {
-    const g = pick(); this.was = this.p; if (!g) { this.p = []; this.stick = [0, 0, 0, 0]; return; }
-    const d = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84; this.id = g.id; this.stick = g.axes.map(d); this.p = g.buttons.map(v => v > .4); if (g.fresh) this.was = this.p; if (this.p.some(Boolean) || this.stick.some(v => Math.abs(v) > .3)) this.pad = true;
+    const g = pick(); this.was = this.p; if (!g) { this.found = false; this.p = []; this.stick = [0, 0, 0, 0]; return; }
+    const d = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84; this.id = g.id; this.found = true; this.stick = g.axes.map(d); this.p = g.buttons.map(v => v > .4); if (g.fresh) this.was = this.p; if (this.p.some(Boolean) || this.stick.some(v => Math.abs(v) > .3)) this.pad = true;
   }
   hit(i) { return this.p[i] && !this.was[i]; }
   tap(c) { return this.taps.has(c); }
