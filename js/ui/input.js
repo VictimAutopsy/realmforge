@@ -11,11 +11,11 @@ export class Input {
     addEventListener('keydown', e => { this.pad = false; if (this.catch) { e.preventDefault(); this.catch(e.code); return; } if (e.repeat) return; this.keys.add(e.code); this.taps.add(e.code); if (this.active && (['Space', 'Tab', 'ArrowUp', 'ArrowDown'].includes(e.code) || e.altKey)) e.preventDefault(); }); addEventListener('keyup', e => this.keys.delete(e.code)); addEventListener('blur', () => this.keys.clear());
     el.addEventListener('mousedown', e => { this.pad = false; if (!this.active) return; if (!this.locked && !this.free) { this.grab(); return; } this.keys.add('Mouse' + e.button); this.taps.add('Mouse' + e.button); e.preventDefault(); }); addEventListener('mouseup', e => this.keys.delete('Mouse' + e.button)); addEventListener('mousedown', e => { if (this.catch && !e.target.closest('.keep')) { e.preventDefault(); this.catch('Mouse' + e.button); } }); el.addEventListener('contextmenu', e => e.preventDefault());
     addEventListener('mousemove', e => { if (this.locked || (this.free && this.active)) { const k = Math.abs(e.movementX) > 300 || Math.abs(e.movementY) > 300 ? 0 : 1; this.dx += e.movementX * k; this.dy += e.movementY * k; } });
-    document.addEventListener('pointerlockchange', () => { const was = this.locked; this.locked = document.pointerLockElement === el; if (was && !this.locked && this.active) this.lost?.(); });
+    document.addEventListener('pointerlockchange', () => { const was = this.locked; this.locked = document.pointerLockElement === el; if (was && !this.locked && this.active && performance.now() - (this.own || -1e9) > 1500) this.lost?.(); });
   }
   /** take the mouse. Where the page may not, the mouse steers without being held. */
   grab() { try { const p = this.el.requestPointerLock(); p?.catch?.(() => { this.free = true; }); } catch { this.free = true; } }
-  drop() { this.keys.clear(); if (document.pointerLockElement) document.exitPointerLock(); }
+  drop() { this.keys.clear(); if (document.pointerLockElement) { this.own = performance.now(); document.exitPointerLock(); } }
   poll() {
     const g = [...(navigator.getGamepads?.() || [])].find(q => q && q.connected && q.buttons.length > 9); this.was = this.p; if (!g) { this.p = []; this.stick = [0, 0, 0, 0]; return; }
     const d = v => Math.abs(v) < .16 ? 0 : (v - Math.sign(v) * .16) / .84; this.stick = g.axes.slice(0, 4).map(d); this.p = g.buttons.map(b => b.pressed || b.value > .4); if (this.p.some(Boolean) || this.stick.some(v => Math.abs(v) > .3)) this.pad = true;

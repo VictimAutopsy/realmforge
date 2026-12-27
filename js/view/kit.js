@@ -8,22 +8,23 @@ float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
 /** paint a built-in material. world: noise by place in the world (things that never move), else by place on the thing itself */
 export function paint(m, { scale = 2.2, amt = .22, world = false, rim = .22, wind = 0, warm = 0x000000 } = {}) {
+  const bl = wind && m.side === THREE.DoubleSide;   // blades: lit like the ground they grow from, on both faces, dark at the root
   m.onBeforeCompile = s => {
     s.uniforms.uT = U.t; s.uniforms.uW = U.wind; m.userData.sh = s;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPn;uniform float uT,uW;').replace('#include <begin_vertex>', `#include <begin_vertex>
-      vec4 pw_=vec4(transformed,1.);
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPn;varying float vH;uniform float uT,uW;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      vH=position.y;vec4 pw_=vec4(transformed,1.);
       #ifdef USE_INSTANCING
       pw_=instanceMatrix*pw_;
       #endif
       pw_=modelMatrix*pw_; vPn=${world ? 'pw_.xyz' : 'position'};
       ${wind ? `float k_=max(0.,transformed.y)*${wind.toFixed(3)};transformed.x+=k_*(sin(uT*1.3+pw_.x*.35+pw_.z*.2)+.4*sin(uT*3.1+pw_.x*1.7))*uW;transformed.z+=k_*.6*cos(uT*1.1+pw_.z*.4)*uW;` : ''}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPn;' + NOISE).replace('#include <color_fragment>', `#include <color_fragment>
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPn;varying float vH;' + NOISE).replace('#include <color_fragment>', `#include <color_fragment>
       float a_=n3(vPn*${scale.toFixed(2)}),b_=n3(vPn*${(scale * 3.7).toFixed(2)}+7.);
       diffuseColor.rgb*=1.+(a_-.5)*${(amt * 2).toFixed(2)}+(b_-.5)*${amt.toFixed(2)};
-      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.09,1.,.88),smoothstep(.45,.8,a_));`)
-      .replace('#include <opaque_fragment>', `float r_=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=diffuseColor.rgb*r_*${rim.toFixed(2)}*vec3(1.,.93,.78)*(.4+.6*saturate(normal.y+.5));\n#include <opaque_fragment>`);
+      diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.09,1.,.88),smoothstep(.45,.8,a_));${bl ? 'diffuseColor.rgb*=mix(.42,1.12,smoothstep(0.,.36,vH));' : ''}`)
+      .replace('#include <normal_fragment_begin>', bl ? 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;' : '#include <normal_fragment_begin>').replace('#include <opaque_fragment>', `float r_=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=diffuseColor.rgb*r_*${rim.toFixed(2)}*vec3(1.,.93,.78)*(.4+.6*saturate(normal.y+.5));\n#include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => [scale, amt, world, rim, wind].join(); return m;
+  m.customProgramCacheKey = () => [scale, amt, world, rim, wind, bl].join(); return m;
 }
 const cache = new Map();
 export function mat(color, o = {}) {

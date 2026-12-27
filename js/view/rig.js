@@ -75,7 +75,7 @@ export class Person {
     const sc = this.chest.position, sh = t => t.multiplyScalar(1).applyQuaternion(q0).add(sc);
     // hands: given for a body of normal size, turned up or down with where he looks
     const piv = L.neck - .1, turnP = v => { if (!this.pitch) return v; const y = v.y - piv, z = v.z, c = Math.cos(this.pitch), n = Math.sin(this.pitch); v.y = piv + y * c + z * n; v.z = z * c - y * n; return v; };
-    const dy = -N.cr * k * .75 - sink * k - bob, wr = turnP(t1.set(N.h[0] * k * (s.reach || 1), N.h[1] * k, N.h[2] * k * (s.reach || 1))).clone(), wd = V(N.d[0], N.d[1], N.d[2]).normalize(); if (this.pitch) { const c = Math.cos(this.pitch), n = Math.sin(this.pitch), y = wd.y, z = wd.z; wd.y = y * c + z * n; wd.z = z * c - y * n; } wr.y += dy + br;
+    const dy = -N.cr * k * .75 - sink * k - bob, wr = turnP(t1.set(N.h[0] * k * (s.reach || 1), N.h[1] * k, N.h[2] * k * (s.reach || 1))).clone(), wd = V(N.d[0], N.d[1], N.d[2]).normalize(); if (this.first && s.two) { wr.z += .12; wr.y += .06; } if (this.pitch) { const c = Math.cos(this.pitch), n = Math.sin(this.pitch), y = wd.y, z = wd.z; wd.y = y * c + z * n; wd.z = z * c - y * n; } wr.y += dy + br;
     const wl = s.two ? wr.clone().addScaledVector(wd, -.24 * k) : turnP(t1.set(N.l[0] * k * (s.reach || 1), N.l[1] * k, N.l[2] * k * (s.reach || 1))).clone(); if (!s.two) wl.y += dy + br;
     if (s.hold !== 'bow' && !s.two && s.hold !== 'xbow' && !m) { const sw = Math.sin(this.gait) * .16 * mo; wr.z += sw; wl.z -= sw; }
     const shR = sh(V(-L.sw, .4 * k, 0)), shL = sh(V(L.sw, .4 * k, 0)); this.limb('uaR', 'faR', shR, wr, L.ua, L.fa, t2.set(-.6, -.6, -.7)); this.limb('uaL', 'faL', shL, wl, L.ua, L.fa, t2.set(.6, -.6, -.7)); this.p.hdR.position.copy(wr); this.p.hdL.position.copy(wl);
@@ -86,7 +86,7 @@ export class Person {
     if (s.shield) { this.off.position.copy(wl); this.off.quaternion.setFromEuler(new THREE.Euler(0, N.tw * .5 + (a.block || m && a.mv === 'bash' ? -.15 : .25), 0)); }
     // feet
     for (let i = 0; i < 2; i++) {
-      const R = i === 1, ph = this.gait + (R ? Math.PI : 0), sx = R ? -1 : 1, c = Math.cos(ph), up = Math.max(0, -Math.sin(ph)), amp = stride * .25 * k * mo, st = (1 - mo) * (.1 + N.cr * .5) * (R ? -1 : 1), foot = t3.set(sx * (L.hw + .03 + N.cr * .16 * k), .0, st * k);
+      const R = i === 1, ph = this.gait + (R ? Math.PI : 0), sx = R ? -1 : 1, c = Math.cos(ph), up = Math.max(0, -Math.sin(ph)), amp = stride * .25 * k * mo, st = (1 - mo) * (.17 + N.cr * .75) * (R ? -1 : 1) - (1 - mo) * .02, foot = t3.set(sx * (L.hw + .03 + N.cr * .16 * k), .0, st * k);
       foot.x += side * c * amp; foot.z += fwd * c * amp; foot.y += up * (.12 + .16 * rn) * k * mo; if (a.dodge !== undefined) { foot.y += sink * .5; foot.z *= .5; } if (N.kick > .02 && R) { foot.y += N.kick * .85 * k; foot.z += N.kick * .75 * k; }
       if (a.down) { foot.z -= .35 * k; }
       const hip = V(sx * L.hw, hipY - .03 * k, this.pel.position.z), an = foot.clone(); an.y += .09 * k; this.limb(R ? 'thR' : 'thL', R ? 'shR' : 'shL', hip, an, L.th, L.sh, t2.set(sx * .18, .1, 1)); const F = this.p[R ? 'ftR' : 'ftL']; F.position.copy(an); F.position.y -= .09 * k; F.rotation.set(up * .7 * mo * (rn + .4) - (N.kick > .02 && R ? N.kick * 1.2 : 0), hipT * .4 + sx * -.0 - sx * .12 * -1, 0);
@@ -103,5 +103,5 @@ export class Person {
     const d = V(0, 0, 0).subVectors(b, a); let l = d.length(); const mx = (l1 + l2) * .995; if (l > mx) { d.multiplyScalar(mx / l); b.copy(a).add(d); l = mx; } if (l < .08) l = .08; const u = d.clone().normalize(), c = (l1 * l1 + l * l - l2 * l2) / (2 * l1 * l), an = Math.acos(THREE.MathUtils.clamp(c, -1, 1)), po = pole.clone().addScaledVector(u, -pole.dot(u)).normalize(), e = a.clone().addScaledVector(u, Math.cos(an) * l1).addScaledVector(po, Math.sin(an) * l1);
     const put = (o, p, q) => { o.position.addVectors(p, q).multiplyScalar(.5); o.quaternion.setFromUnitVectors(Y, t0.subVectors(p, q).normalize()); }; put(this.p[n1], a, e); put(this.p[n2], e, b);
   }
-  firstPerson(on) { if (this.first === on) return; this.first = on; this.head.visible = !on; this.chest.visible = !on; this.pel.visible = !on; }
+  firstPerson(on) { if (this.first === on) return; this.first = on; this.head.visible = !on; this.chest.visible = !on; this.pel.visible = !on; if (this.s.two) this.wep.scale.set(on ? .62 : 1, on ? .88 : 1, on ? .62 : 1); }
 }
