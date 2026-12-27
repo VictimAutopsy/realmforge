@@ -1,0 +1,1 @@
+{ "name": "realmforge-core", "private": true, "type": "module", "scripts": { "test": "node tests/all.mjs", "start": "node serve.mjs" } }
