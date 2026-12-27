@@ -5,7 +5,7 @@ and a boss. Runs in a browser. Three.js is the only library, kept in `js/lib`; e
 
     node serve.mjs            # then open http://localhost:8080
     node tests/all.mjs        # the rules, whole adventures played by bots, two machines over a bad line (15 s)
-    node tests/page.mjs keys  # the real page by keys and mouse; also: pad, run rift 2, run way 2 (needs Playwright)
+    node tests/page.mjs keys  # the real page by keys and mouse; also: pad, kits, run rift 2, run way 2 (needs Playwright)
     node tests/look.mjs shots title,arena,rift-l1-15-enforcer-side      # pictures of set moments
     node tests/hitch.mjs      # is anything made in the middle of play that would stop the picture
     node tests/film.mjs shots # pictures from the middle of real fights
@@ -30,6 +30,10 @@ Whoever drinks in front of them is attacked, whoever only knows the light blow i
 The guardian has three stages, marked on its bar. **The watch**: sweeps, stomps, and blows from above. **The floor**: waves to dodge through, and stone that breaks open. **The heart**: all of it, faster, with its core half bare.
 Losing never makes anything easier: how hard it is, is what was chosen, and only the settings change it.
 When the whole party falls the whole fight starts over: full health, first stage, and the ones already beaten are back.
+
+## Gear and mastery
+A chest in the grove and the guardian each offer two things, and you take one: a charm for any hero, or a weapon for the one you are. They change how a hero fights, and each takes something away. They are kept for good.
+Fights you win teach your hero, more so when you fight well: at 40, 120 and 240 you choose between two ways to use a move, and may change your mind whenever you like. In a fight nothing changes until it is over.
 
 ## Playing with friends
 One for each hero, and no hero twice: three for now, a fourth with the next hero (`MOST` in `js/net/together.js`). One opens a game, the others come in with six digits, or without any when they are in the same house. They may come and go in the middle of an adventure: a companion has the empty place meanwhile.

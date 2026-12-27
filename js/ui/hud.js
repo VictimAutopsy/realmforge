@@ -1,5 +1,5 @@
 // What an adventurer knows, and nothing the director knows.
-import { THREE } from '../view/kit.js'; import { CLASSES, FOES, RULES, MOVES } from '../sim/data.js'; import { PLACES, standY, hyp, wrap } from '../sim/geo.js'; import { named } from './pads.js'; import { goal } from '../sim/story.js';
+import { THREE } from '../view/kit.js'; import { CLASSES, FOES, RULES, MOVES } from '../sim/data.js'; import { PLACES, standY, hyp, wrap } from '../sim/geo.js'; import { named } from './pads.js'; import { goal } from '../sim/story.js'; import { drawOf } from '../sim/kit.js';
 const $ = q => document.querySelector(q), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])), V = new THREE.Vector3();
 const PN = { refuge: 'The refuge', clearing: 'Whisperwood, the clearing', wagon: 'The south bank', grove: 'The grove', approach: 'The old road', arena: 'The ruin of the keeper' };
 const HUE = ['#ffd58a', '#8fd3ff', '#b9e08a', '#f3a6c4'];   // one colour for each place in the party, so that friends who chose the same hero can be told apart
@@ -17,7 +17,7 @@ export class Hud {
     // compass: +z is north, and east lies to the left of it in the world's own numbers turned about
     const deg = -show.yaw * 180 / Math.PI, T = [['N', 0], ['NE', 45], ['E', 90], ['SE', 135], ['S', 180], ['SW', 225], ['W', 270], ['NW', 315]].map(([s, a]) => { const d = ((a - deg + 540) % 360 + 360) % 360 - 180; return Math.abs(d) < 80 ? `<span style="left:${(50 + d * .62).toFixed(1)}%">${s}</span>` : ''; }); if (gd > 3) { const n = o.way || [g.x, g.z], d = -wrap(Math.atan2(n[0] - me.x, n[1] - me.z) - show.yaw) * 180 / Math.PI; T.push(`<span class="g" style="left:${(50 + Math.max(-75, Math.min(75, d)) * .62).toFixed(1)}%">◆</span>`); } this.set('co', $('#ctape'), T.join(''));
     let pl = 'Whisperwood'; for (const k in PLACES) if (hyp(me.x - PLACES[k].x, me.z - PLACES[k].z) < PLACES[k].r) pl = PN[k]; this.set('wh', $('#where'), pl);
-    const R = $('#ret'), bow = me.cls === 'way'; R.className = bow ? 'bow' + (me.st === 'draw' && me.draw >= 34 ? ' full' : '') : ''; if (o.hit > 0) R.className += ' hit'; R.style.display = bow || me.cls === 'thread' || o.first ? 'block' : 'none';
+    const R = $('#ret'), bow = me.cls === 'way'; R.className = bow ? 'bow' + (me.st === 'draw' && me.draw >= drawOf(me) ? ' full' : '') : ''; if (o.hit > 0) R.className += ' hit'; R.style.display = bow || me.cls === 'thread' || o.first ? 'block' : 'none';
     let pr = ''; if (me.st === 'use' && me.use) pr = `${esc(me.near?.label || '')}<div class="bar"><i style="transform:scaleX(${(me.use.t / me.use.need).toFixed(2)})"></i></div>`; else if (me.near && me.st === 'free' && !w.talk) pr = `${key('use')}${esc(me.near.label)}`; else if (me.st === 'down') pr = w.players.length > 1 ? 'Hold on. Someone is coming.' : me.wind ? 'Not yet.' : ''; this.set('pr', $('#prompt'), pr);
     // names and strength of those one is fighting
     const box = $('#tags'), seen = new Set(), W = innerWidth, Hh = innerHeight, at = (x, y, z) => { V.set(x, y, z).project(show.cam); return V.z < 1 ? [(V.x + 1) / 2 * W, (1 - V.y) / 2 * Hh] : null; }; let L = null;

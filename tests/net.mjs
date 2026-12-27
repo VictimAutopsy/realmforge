@@ -24,4 +24,8 @@ for (const [ping, jit, loss] of [[60, 10, 0], [120, 25, .03], [220, 40, .05]]) {
   for (const m of [null, {}, { i: 'x' }, { i: [null, [1], ['a', []], [w.tick + 2, ['x', NaN, null, {}, 1e99, -5, 77]], [1e12, []]], a: 'q' }]) H.hear(1, m); for (let i = 0; i < 5; i++) H.tick({ 0: N }); ok('nonsense from a guest does no harm', Number.isFinite(w.players[1].x) && w.players[1].x === w.players[1].x);
   let threw = 0; for (const m of [{ t: 1e9, b: 0, d: {} }, { t: 1e9, b: 0, d: null }]) try { G.hear(m); } catch { threw++; } ok('and a broken world from a host is noticed', threw === 2);
 }
+{ // a press that comes late: the hero goes on walking, and an answer in a talk is not lost
+  const w = newWorld({ seed: 4, party: [{ cls: 'rift' }, { cls: 'way' }] }), H = new Host(w), N = { mx: 0, mz: 0, yaw: 0, pitch: 0, b: 0 }, l = c => [0, 1, 0, 0, 0, 0, c], p = w.players[1]; for (let i = 0; i < 40; i++) { H.hear(1, { i: [[w.tick + 1, l(0)]] }); H.tick({ 0: N }); } const z = p.z; for (let i = 0; i < 12; i++) H.tick({ 0: N }); ok('when presses come late, the friend goes on walking', p.z - z > .7);
+  for (let i = 0; i < 60; i++) H.tick({ 0: N }); const z2 = p.z; for (let i = 0; i < 20; i++) H.tick({ 0: N }); ok('but not for ever', p.z - z2 < .05); H.hear(1, { i: [[w.tick - 2, l(1002)]] }); H.tick({ 0: N }); ok('and what was chosen still counts', p.want === 2);
+}
 done();

@@ -34,7 +34,16 @@ Three so far (`CLASSES` in `js/sim/data.js`), each with a different answer to th
   `knot` gathers a group, ties it and holds it; her block is a ward that ties whoever strikes it at the last moment, or sends a bolt back. A heavy blow of anybody else breaks threads for extra damage, which is what makes her good company.
   Strong against many, weakest alone against the boss. Measured with the simulated player, alone on Adventurer: she falls about as often as the other two. How her three rings stand says which spell it is before it happens (`P.rings` in `js/view/models.js`);
   gold is only for spells, and the rings' light shows how far the knot has recovered.
-A new hero needs: an entry in `CLASSES`, its moves in `MOVES`, poses in `SWING` and `HOLD` (`js/view/rig.js`), a body in `models.js`, a place in `warm()`, something for the companion's mind in `bot.js`, hints in `events()` in `main.js`, rules in `tests/rules.mjs` and parties in `tests/runs.mjs`.
+A new hero needs: an entry in `CLASSES`, its moves in `MOVES`, poses in `SWING` and `HOLD` (`js/view/rig.js`), a body in `models.js`, a place in `warm()`, something for the companion's mind in `bot.js`, hints in `events()` in `main.js`, three weapons and three steps in `kit.js`, a `tint` for the weapon in `models.js`, rules in `tests/rules.mjs` and parties in `tests/runs.mjs`.
+
+## Gear and mastery
+`js/sim/kit.js` holds every weapon, charm and step of mastery with its words, `js/ui/kits.js` what somebody owns (`realmforge.kits`), `kits()` and `giftM()` in `js/main.js` the page and the choice.
+- **They change how one fights, never how strong one is**, and each takes something away. After a new one, measure: the same adventures with and without it, some fifty each (`play({ kits })` in `tests/lib.mjs`). The Forked Bow first cut the falls to a quarter.
+- **Never by chance**: one of two is chosen. The chest in the grove has charms, the guardian leaves a weapon of that hero, and nothing comes twice. When all is found it is mastery instead.
+- **Only what is won counts.** What was done well in a fight (`well()`) is counted when it is over; a setback empties it. Losing never gives anything.
+- What a hero wears is one number (`pack`), so a save and the line to a friend need no more. It travels as a choice (`WEAR + number`), is asked for again until the world has it, and is only put on outside a fight (`wear`).
+- Ask `moveOf(p, mv)`, `drawOf`, `cdOf` and `hpOf`, not the tables, wherever a player is meant. A gift that is not chosen yet waits in `Kits.owed`, also after the game was closed.
+- The lists in `GEAR`, `CHARMS` and `MASTERY` are only ever added to at the end: their places are in people's saves. `pack` has room for three weapons a hero and seven charms; more needs another sum.
 
 ## Playing together
 **On hold** (the owner, 27 December: no way to test it yet). It is built and works in the same house. Still to do: the owner sets up the room (`server/README.md`), its address goes into `js/net/where.json`, then two real machines try it.
@@ -50,7 +59,7 @@ A new hero needs: an entry in `CLASSES`, its moves in `MOVES`, poses in `SWING` 
 - Both sides need the same version of the game.
 
 ## Checks
-`node tests/friends.mjs menus|pad|play|run` (two or three pages together) · `node tests/rooms.mjs` · `desk.mjs … friends` (two real programs) · `node tests/all.mjs` (15 s) · `node tests/page.mjs keys|pad|run rift 2|run way 2` · `node tests/hitch.mjs` (80 s) · `xvfb-run -a node tests/desk.mjs <folder>/Realmforge` · pictures: `tests/look.mjs`
+`node tests/friends.mjs menus|pad|play|run` (two or three pages together) · `node tests/rooms.mjs` · `desk.mjs … friends` (two real programs) · `node tests/all.mjs` (15 s) · `node tests/page.mjs keys|pad|kits|run rift 2|run way 2` · `node tests/hitch.mjs` (80 s) · `xvfb-run -a node tests/desk.mjs <folder>/Realmforge` · pictures: `tests/look.mjs`
 
 ## Sending a version to installed games
 1. Raise `VERSION` in `js/version.js`, say what is new in `NEWS`. Commit.

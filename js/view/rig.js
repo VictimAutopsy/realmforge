@@ -63,11 +63,11 @@ export class Person {
   pose(a, dt) {
     const s = this.s, H = HOLD[s.hold], G = this.goalP, k = this.k, L = this.L; let quick = 12, spin = 0, roll = 0, sink = 0;
     const base = a.down ? H.down : a.block ? H.block : a.speed > 5 ? H.run : a.ready ? H.ready : H.idle; mix(base, base, 0, G);
-    const m = a.mv && MOVES[a.mv], S = a.mv && SWING[a.mv];
+    const m = a.m || a.mv && MOVES[a.mv], S = a.mv && SWING[a.mv];
     if (m && S) {
       const su = m.su + (a.extra || 0), t = a.t, e = su + m.ac; quick = 60;
       if (t <= su - 1) { const q = out(t / (su * .62)); mix(base, S[0], q, G); if (t > su * .62) { const c = (t - su * .62) / (su * .38); G.tw += Math.sign(S[0].tw || 1) * .12 * c; G.cr += .03 * c; } }
-      else if (t <= e) { const q = sm((t - su + 1) / (m.ac + 1)); q < .5 ? mix(S[0], S[1], q * 2, G) : mix(S[1], S[2], q * 2 - 1, G); if (a.mv === 'hc') spin = q * Math.PI * 2; }
+      else if (t <= e) { const q = sm((t - su + 1) / (m.ac + 1)); q < .5 ? mix(S[0], S[1], q * 2, G) : mix(S[1], S[2], q * 2 - 1, G); if (a.mv === 'hc' || m.arc === 360 && this.s.hold !== 'bare') spin = q * Math.PI * 2; }
       else { const q = sm((t - e - m.rc * .3) / (m.rc * .7)); mix(S[2], base, q, G); }
     } else if (a.charge) { const q = out(a.charge / 16); mix(base, SWING.h[0], q, G); const c = sat((a.charge - 16) / 30); G.cr += .14 * c; G.tw -= .15 * c; if (a.charge > 46) { G.h[0] += Math.sin(a.charge * 1.3) * .008; } quick = 30; }
     else if (a.draw !== undefined) { const q = sat(a.draw); mix(H.block, H.block, 0, G); G.tw = -1.0; G.l = [.16, 1.46, .74]; G.h = [lerp(.1, -.2, q), 1.47, lerp(.6, .1, q)]; quick = 26; }

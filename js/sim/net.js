@@ -19,7 +19,7 @@ export function patch(a, d) {
 // ---- what somebody pressed, as a short list
 const num = (v, a) => Number.isFinite(v) ? Math.max(-a, Math.min(a, v)) : 0;
 const put = i => [round(i.mx), round(i.mz), round(i.yaw), round(i.pitch || 0), i.b, i.lock || 0, i.choice || 0];
-const got = l => ({ mx: num(l[0], 1), mz: num(l[1], 1), yaw: num(l[2], 1e3), pitch: num(l[3], 2), b: num(l[4], 65535) | 0, lock: num(l[5], 1e9) | 0, choice: num(l[6], 9) | 0 });
+const got = l => ({ mx: num(l[0], 1), mz: num(l[1], 1), yaw: num(l[2], 1e3), pitch: num(l[3], 2), b: num(l[4], 65535) | 0, lock: num(l[5], 1e9) | 0, choice: num(l[6], 2000) | 0 });
 const again = i => i && { ...i, choice: 0 };
 
 export class Host {
@@ -37,7 +37,8 @@ export class Host {
   tick(own = {}) {
     const t = this.w.tick + 1, inp = this.w.players.map((p, i) => {
       if (own[i]) return (this.seat(i).last = own[i]); if (p.bot) return null; const s = this.seat(i), v = s.q.get(t); for (const k of s.q.keys()) if (k <= t) s.q.delete(k);
-      if (v) { if (v.choice) s.owedT = t; s.still = 0; s.last = v; return v; } if (++s.still > 30 && s.last) s.last = { ...s.last, mx: 0, mz: 0, b: 0 };   // for half a second: then they stand const o = again(s.last); if (o && s.owed) o.choice = s.owed; s.owed = 0; return s.last = o;   // nothing came: they go on doing what they did
+      if (v) { if (v.choice) s.owedT = t; s.still = 0; s.last = v; return v; } if (++s.still > 30 && s.last) s.last = { ...s.last, mx: 0, mz: 0, b: 0 };   // for half a second: then they stand
+      const o = again(s.last); if (o && s.owed) o.choice = s.owed; s.owed = 0; return s.last = o;   // nothing came: they go on doing what they did
     });
     const ev = step(this.w, inp); let due = false; if (this.w.tick % this.every === 0) { due = true; this.past.set(this.w.tick, plain(this.w)); for (const k of this.past.keys()) if (k < this.w.tick - 150) this.past.delete(k); } return { ev, due };
   }
@@ -50,7 +51,7 @@ export class Host {
 }
 
 /** what the story says is only ever said by the host: a guess could be wrong, and it cannot be taken back */
-const TOLD = new Set(['say', 'found', 'chronicle', 'rest', 'clear', 'chose', 'end', 'phase', 'setback', 'still', 'bossend', 'talk', 'lost', 'howl', 'fight', 'bridge', 'kill', 'down', 'rise', 'open']);
+const TOLD = new Set(['say', 'found', 'chronicle', 'rest', 'clear', 'chose', 'end', 'phase', 'setback', 'still', 'bossend', 'talk', 'lost', 'howl', 'fight', 'bridge', 'gift', 'learn', 'kill', 'down', 'rise', 'open']);
 const same = e => e.k + '|' + (e.id ?? '') + '|' + (e.by ?? '') + '|' + (e.mv ?? '');
 export class Guest {
   /** lead: how many steps ahead of the host's last word one runs */

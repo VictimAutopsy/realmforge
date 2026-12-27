@@ -6,11 +6,15 @@ import { MOVES, FOES, DIFF, RULES as R } from './data.js';
 import { hyp, wrap, turnTo, clamp, nav, sight } from './geo.js';
 import { rnd, emit, alive, moveBy, inArc, hurtPlayer, addZone, foeOk } from './sim.js';
 
+import { has, REST as LENS, WORTH } from './kit.js';
+
 export function makeFoe(w, kind, x, z, enc, o = {}) {
   const f = FOES[kind], n = w.players.length, hp = Math.round(f.hp * DIFF[w.diff].hp * (f.boss ? n * 1.08 - .08 : 1 + (n - 1) * .6));
   const e = { id: w.nid++, team: 'e', kind, x, z, hx: x, hz: z, yaw: o.yaw ?? Math.PI, vx: 0, vz: 0, r: f.r, h: f.h, hp, maxHp: hp, poise: f.poise, poiseW: 0, gp: f.guard || 0, st: o.st || 'idle', t: 0, mv: null, hit: [], stop: 0, cd: 40 + Math.floor(rnd(w) * 60), tgt: 0, side: rnd(w) < .5 ? 1 : -1, enc, extra: 0, n: 0, pin: 0, th: 0, thT: 0, phase: 1, dur: 0, open: 0, count: 0 };
   w.foes.push(e); return e;
 }
+/** what a fight was worth grows with everyone who is beaten in it */
+const worth = (w, e) => { const E = w.encs.find(q => q.id === e.enc); if (E) E.worth = (E.worth || 0) + WORTH[e.kind]; };
 const set = (e, st) => { e.st = st; e.t = 0; };
 export const mates = (w, e) => w.foes.filter(o => o.enc === e.enc && o !== e && foeOk(o));
 
@@ -31,12 +35,13 @@ export function foeHit(w, p, e, dmg, poise, o) {
     if (e.poise <= 0 && e.st !== 'stagger') { if (f.boss) { if (e.open <= 0) reset(w, e); } else { if (wind) emit(w, 'cut', { id: e.id }); set(e, 'stagger'); e.dur = f.stagger; e.poise = f.poise; } }
     else if (!f.boss && !wind && !o.soft && e.st === 'move' && !f.guard) { set(e, 'flinch'); }
   }
+  if (p?.kit && has(p, 'lens')) dmg *= e.st === 'stagger' || e.pin > 0 || e.open > 0 ? LENS.spot : LENS.knock;
   if (o.pin && !f.boss) { e.pin = 170; }
   if (!f.boss && o.push) { e.vx += Math.sin(o.dir) * o.push * 3.4; e.vz += Math.cos(o.dir) * o.push * 3.4; }
   e.hp -= dmg; if (p?.stats) p.stats.dealt += dmg;
   emit(w, 'hit', { id: e.id, by: p?.id, dmg, heavy: o.heavy, shot: o.shot, head: o.head, dir: o.dir, y: o.y, open: e.open > 0 });
-  if (e.hp <= 0) { e.hp = 0; if (p?.stats) p.stats.kills++; set(e, 'dead'); emit(w, 'kill', { id: e.id, by: p?.id, kind: e.kind }); return; }
-  if (f.yields && e.hp < e.maxHp * .28 && mates(w, e).length === 0 && e.st !== 'yield') { set(e, 'yield'); emit(w, 'yield', { id: e.id }); }
+  if (e.hp <= 0) { e.hp = 0; if (p?.stats) p.stats.kills++; if (p?.kit && has(p, 'moth') && alive(p)) p.hp = Math.min(p.maxHp, p.hp + 6); worth(w, e); set(e, 'dead'); emit(w, 'kill', { id: e.id, by: p?.id, kind: e.kind }); return; }
+  if (f.yields && e.hp < e.maxHp * .28 && mates(w, e).length === 0 && e.st !== 'yield') { worth(w, e); set(e, 'yield'); emit(w, 'yield', { id: e.id }); }
 }
 /** stop what an enemy is doing */
 export function interrupt(w, e, hard, poise) {
@@ -130,7 +135,7 @@ function act(w, e, f) {
       const y = 1.45, d = hyp(t.x - e.x, t.z - e.z), v = m.shot / 60;
       for (const a of m.spread || [0]) { const s = Math.sin(e.yaw + a), c = Math.cos(e.yaw + a); w.shots.push({ id: w.nid++, kind: 'bolt', team: 'e', src: e.id, x: e.x + s * .6, y: y + .2, z: e.z + c * .6, vx: s * v, vy: (1.1 - y) / Math.max(4, d) * v + .0004 * d / v, vz: c * v, dmg: m.dmg, guard: m.guard, life: 90 }); } emit(w, 'loose', { id: e.id, power: 1 });
     }
-    if (m.reach) for (const p of w.players) if (alive(p) && !e.hit.includes(p.id) && inArc(e, p, m)) { e.hit.push(p.id); const r = hurtPlayer(w, e, p, m, e.yaw); if (r === 'hit') e.stop = 4; if (r === 'parry') return; }
+    if (m.reach) for (const p of w.players) if (alive(p) && e.st === 'atk' && !e.hit.includes(p.id) && inArc(e, p, m)) { e.hit.push(p.id); const r = hurtPlayer(w, e, p, m, e.yaw); if (r === 'hit') e.stop = 4; if (r === 'parry') return; }
     if (e.t === su + 1) emit(w, 'strike', { id: e.id, mv: e.mv });
     return;
   }
