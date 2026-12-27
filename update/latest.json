@@ -1,0 +1,140 @@
+{
+ "v": 1,
+ "n": 1,
+ "shell": 1,
+ "notes": [
+  "The core: moving, fighting, companions, choices and a guardian.",
+  "New versions arrive by themselves from here on."
+ ],
+ "at": "a3e916a98d1c0ee55f4a1960cf896a2d3952de4b",
+ "files": {
+  "fonts/OFL.txt": {
+   "bytes": 4583,
+   "sha256": "1523ed46e49ab089e5e49e202a9146edd1a6e95b888896ea4cce425eda537a13"
+  },
+  "fonts/alegreya-latin-500-normal.woff2": {
+   "bytes": 23280,
+   "sha256": "3b2bbb5d80b38fe06827eb8dc6d0482b15cfdda7f8e40482507ab7bb7c97e7ba"
+  },
+  "fonts/alegreya-latin-700-normal.woff2": {
+   "bytes": 23312,
+   "sha256": "0618d7aaa635a845103320d1c66107900784b5bb3cf0e36a8c937d7e18ac86fb"
+  },
+  "fonts/alegreya-latin-800-normal.woff2": {
+   "bytes": 23604,
+   "sha256": "25b3753f7fa97d371c0e09b6b66c6d7c12b2adbffec8f84325757975ca02fabe"
+  },
+  "fonts/alegreya-sans-latin-400-normal.woff2": {
+   "bytes": 22784,
+   "sha256": "4be76c7e9a0d18115b432e826d49bbc189021823874a970991b2a6360a9146b8"
+  },
+  "fonts/alegreya-sans-latin-500-normal.woff2": {
+   "bytes": 22912,
+   "sha256": "fc72dc42a44f87555b5e5adbc70866eb9731e1235b0efbae0425acdfa6d31bf7"
+  },
+  "fonts/alegreya-sans-latin-700-normal.woff2": {
+   "bytes": 23040,
+   "sha256": "a6577a2089eb3a1adad14b57087f815352a4ad907977a667ffc08769ac9a286b"
+  },
+  "game.css": {
+   "bytes": 8074,
+   "sha256": "f87afdf15a9a56a2446c160235c239bb3ee51716367f3fe939f53bbf418cf802"
+  },
+  "icon.png": {
+   "bytes": 268891,
+   "sha256": "2450c1c749f03402dabff27da808a6bf637868936aa121ac3a3ac076096ba652"
+  },
+  "index.html": {
+   "bytes": 1275,
+   "sha256": "92e9df246e77aa8fd05faf29282117fafd45621b75b8c87fd8b096978dc08c06"
+  },
+  "js/lib/three-LICENSE.txt": {
+   "bytes": 1081,
+   "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+  },
+  "js/lib/three.core.min.js": {
+   "bytes": 384222,
+   "sha256": "6486aa0d719cfa87ec88dc47223b59b1fb8417a1a407fc0e52467c943e2f8cc9"
+  },
+  "js/lib/three.module.min.js": {
+   "bytes": 364998,
+   "sha256": "36a60b0120335f89a80a0dab70292292b0ec414b3d05e83cd09a3ea428c6712a"
+  },
+  "js/main.js": {
+   "bytes": 23726,
+   "sha256": "e936995e3e7d83172f8ed0260be7525034523c655d7237ad531906d86ebd86a9"
+  },
+  "js/sim/ai.js": {
+   "bytes": 11223,
+   "sha256": "824aef9fe1cb881dd0ff1053fb66a463dd3e6d30abd24ff17f9fef267b3671dc"
+  },
+  "js/sim/bot.js": {
+   "bytes": 7293,
+   "sha256": "cd9044fa24408bf2327dbd7cfb164b7200aa6b2f4e60b0e081be55607727d11c"
+  },
+  "js/sim/data.js": {
+   "bytes": 6300,
+   "sha256": "a3dca43c74f70651fe09b3db7a5ef479a951dcc405d65c63e8a25c3b92d4a0b4"
+  },
+  "js/sim/geo.js": {
+   "bytes": 8846,
+   "sha256": "6c76c617e49c2ea45f825a5d2b69a02a76c474e77f9b6297ebcfbb20843efa16"
+  },
+  "js/sim/net.js": {
+   "bytes": 2555,
+   "sha256": "02024277d67106584ae237084cea4decdc84fc93bccf8214f9d3720aeaf3d412"
+  },
+  "js/sim/sim.js": {
+   "bytes": 21066,
+   "sha256": "caf5bd8762d40fd878c2c41280d0230b527578d3fc471a8f91d5a6fe5fae0956"
+  },
+  "js/sim/story.js": {
+   "bytes": 19235,
+   "sha256": "0981ca2d59ae137f9109ebf222d0c1826a4283b33d3316bd269e7db4f639b93b"
+  },
+  "js/ui/audio.js": {
+   "bytes": 5779,
+   "sha256": "26fbdd9a9c9a6f8ed2d4e179d10e102414fa30433acf4752a03a30459d0fc102"
+  },
+  "js/ui/hud.js": {
+   "bytes": 6733,
+   "sha256": "8dc1d15a284e09dc86199695e19a8eb5c2a9a4989fd4b3f504c4a3fbb6ac5482"
+  },
+  "js/ui/input.js": {
+   "bytes": 4890,
+   "sha256": "331841b42e5be8bd6be67f1e2e39da5cf3bb391ba04a08a836ef9ae74be5b983"
+  },
+  "js/ui/pads.js": {
+   "bytes": 2654,
+   "sha256": "3174e0ed8b7477cec8b7745b4dee4d0b9edeeaa31cd028d4c78bf00383cd1c52"
+  },
+  "js/version.js": {
+   "bytes": 336,
+   "sha256": "0b97ae5332682c34619f2f376a17403b7d39c1ed2bc92a00758172ce596b6c28"
+  },
+  "js/view/fx.js": {
+   "bytes": 9264,
+   "sha256": "f8f51890df5eee880f131a6a7b44956438ac84652c427d97eb6465e57ed9631c"
+  },
+  "js/view/kit.js": {
+   "bytes": 6291,
+   "sha256": "715711f6ca806e5d751a9daa383883d9211ad1f285ca3250428ab0b65663ae08"
+  },
+  "js/view/models.js": {
+   "bytes": 28496,
+   "sha256": "c706ac0b9825f540d670308e4a333049d80c85a92c0093fdc7b2a33f060928ee"
+  },
+  "js/view/rig.js": {
+   "bytes": 16751,
+   "sha256": "ad5c777797d5774a132ed7b1c8d5bdb41b40f09ae9b09e36970e9eda3e609574"
+  },
+  "js/view/show.js": {
+   "bytes": 18909,
+   "sha256": "dcec472d0e3dca2da4621d175c495d09c0cbf70769f4f8240ce6a733931e1676"
+  },
+  "js/view/world.js": {
+   "bytes": 24194,
+   "sha256": "63bf1463c57df2aeaa422f2560d30e082b2fc11ef9af88bcc3499e62b8f6b475"
+  }
+ }
+}
