@@ -1,5 +1,5 @@
 // node serve.mjs [port]: plays the game from this folder
 import http from 'node:http'; import { readFile } from 'node:fs/promises'; import { join, normalize, extname } from 'node:path'; import { fileURLToPath } from 'node:url';
-const root = fileURLToPath(new URL('.', import.meta.url)), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain' };
+const root = fileURLToPath(new URL('.', import.meta.url)), T = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.txt': 'text/plain', '.json': 'application/json' };
 export const serve = port => new Promise(r => { const s = http.createServer(async (q, a) => { const p = normalize(decodeURIComponent(q.url.split('?')[0])).replace(/^(\.\.[/\\])+/, ''); try { const f = join(root, p === '/' ? 'index.html' : p); if (!f.startsWith(root)) throw 0; const b = await readFile(f); a.writeHead(200, { 'content-type': T[extname(f)] || 'application/octet-stream' }); a.end(b); } catch { a.writeHead(404); a.end(); } }).listen(port, '127.0.0.1', () => r(s)); });
 if (process.argv[1] === fileURLToPath(import.meta.url)) { const p = +(process.argv[2] || 8080); await serve(p); console.log('http://localhost:' + p); }

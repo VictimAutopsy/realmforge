@@ -19,14 +19,26 @@ A co-op fantasy action game after the owner's Game Bible (not in this repository
   The number of lights never changes (a light that is not needed gets intensity 0, never `visible = false`), and materials that come and go are kept, not disposed. `tests/hitch.mjs` guards it.
 - **Attacks** are lines in `MOVES` (`then`, `hold`, `step`, `stage`…, explained there). A first blow gives at least 24 ticks of warning, one that follows another 16; a held one glints 23 ticks before it lands. Marks on the ground must have
   a way out. Whoever was hit can move again before anything else can hit. `tests/rules.mjs` guards all of it; `tests/lands.mjs` and `tests/fights.mjs` show what a change does to the difficulty. Run them before and after.
+- **Losing never makes anything easier** (the owner's word), and when the party falls the whole fight starts over: full health, first stage, everybody back. Weak players in the tests learn instead (`tests/lib.mjs`).
 - Difficulty as the owner wants it: the first version was far too easy, above all with two. On Adventurer a decent player should fall now and then alone, and be pressed hard as a pair.
 
 - **Settings** stand in `js/ui/settings.js`, one line each in `PAGES` with a first value in `FIRST`; `live()` in `main.js` makes them true. Only write what the game really does. What was kept by an older version goes through `load`.
   They are true at once, without a new start: the desktop program refuses a page that loads itself again. The quality of the picture makes a new canvas and `Show` (`grow`), so nothing may hold on to the old `show` or `#c`.
   Buttons and keys are asked for through `set.pad` and `set.keys`, never by number; only Menu (9), Escape and the menus themselves are fixed.
 
+## Playing together
+- `js/sim/net.js` keeps the worlds in step: the host's is the truth, a guest runs the same one a little ahead and is corrected (`settle`, once a picture; `Show.mend` turns the jump into a slide).
+  What the story says and who falls is only shown when the host has said so (`TOLD`): put a new event of that kind in there.
+- `js/net/link.js` carries messages (straight, or through the room), `js/net/together.js` keeps the seats, `js/main.js` has the menus (`NET`). A guest may leave or come at any moment; a companion has the seat meanwhile.
+  `w.players` keeps its order for as long as a world lives: seats are places in that list.
+- With friends the world does not stop for a menu (`goes()`), and a guest never saves, never changes the difficulty and never ends a run.
+- The room servers, `server/worker.js` (Cloudflare) and `desktop/near.js` (in the house), must speak the same: `tests/rooms.mjs` holds both to it. Everything that arrives from outside is checked before it is used.
+- `js/net/where.json` names the room on the internet; the desktop program lets the game go there and nowhere else. Empty: only the same house.
+- **Nobody is there twice** (the owner's word): every hero once in a party, companions included. The size of a party follows from the number of heroes, up to four. The rules in `js/sim` can do more, for the tests.
+- Both sides need the same version of the game.
+
 ## Checks
-`node tests/all.mjs` (15 s) · `node tests/page.mjs keys|pad|run rift 2|run way 2` · `node tests/hitch.mjs` (80 s) · `xvfb-run -a node tests/desk.mjs <folder>/Realmforge` · pictures: `tests/look.mjs`
+`node tests/friends.mjs menus|pad|play|run` (two or three pages together) · `node tests/rooms.mjs` · `desk.mjs … friends` (two real programs) · `node tests/all.mjs` (15 s) · `node tests/page.mjs keys|pad|run rift 2|run way 2` · `node tests/hitch.mjs` (80 s) · `xvfb-run -a node tests/desk.mjs <folder>/Realmforge` · pictures: `tests/look.mjs`
 
 ## Sending a version to installed games
 1. Raise `VERSION` in `js/version.js`, say what is new in `NEWS`. Commit.

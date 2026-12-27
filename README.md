@@ -31,6 +31,10 @@ The guardian has three stages, marked on its bar. **The watch**: sweeps, stomps,
 Losing never makes anything easier: how hard it is, is what was chosen, and only the settings change it.
 When the whole party falls the whole fight starts over: full health, first stage, and the ones already beaten are back.
 
+## Playing with friends
+One for each hero, and no hero twice: two for now, more as heroes are added (`MOST` in `js/net/together.js`). One opens a game, the others come in with six digits, or without any when they are in the same house. They may come and go in the middle of an adventure: a companion has the empty place meanwhile.
+The machines talk to each other directly where they can. How they meet over the internet: `server/README.md`.
+
 ## Settings
 Six pages: game, picture, sound, controller, keys and mouse, comfort. LB and RB (Q and E) turn the page, up and down choose, left and right change. The game stays in sight beside them, and every change shows at once.
 Every button and key can be given another task. How hard it is can be changed on the road.

@@ -1,18 +1,18 @@
-/* Realmforge as a desktop app: one window, no browser around it. The game itself reaches nothing on the internet;
-   only this program does, to look for a newer version of the game (update.js). */
-const { app, BrowserWindow, protocol, ipcMain, Menu, session, powerSaveBlocker } = require('electron'), path = require('path'), fs = require('fs'), updater = require('./update.js');
+/* Realmforge as a desktop app: one window, no browser around it. The game itself reaches nothing on the internet but the room
+   where friends meet, which it names in js/net/where.json. This program looks for a newer version of the game (update.js) and for friends in the same house (near.js). */
+const { app, BrowserWindow, protocol, ipcMain, Menu, session, powerSaveBlocker } = require('electron'), path = require('path'), fs = require('fs'), updater = require('./update.js'), nearby = require('./near.js');
 const GAME = path.join(__dirname, 'game'), windowed = process.argv.includes('--windowed'), LOOK = 2500, FETCH = 25000, SILENT = 45000, AGAIN = 300000, PATIENCE = 4000;
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', json: 'application/json', css: 'text/css; charset=utf-8', txt: 'text/plain; charset=utf-8', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', avif: 'image/avif', svg: 'image/svg+xml', woff2: 'font/woff2', glb: 'model/gltf-binary', wasm: 'application/wasm', mp3: 'audio/mpeg', ogg: 'audio/ogg', opus: 'audio/ogg', wav: 'audio/wav', mp4: 'video/mp4', webm: 'video/webm' };
-for (const [k, v] of [['ignore-gpu-blocklist'], ['enable-gpu-rasterization'], ['force_high_performance_gpu'], ['autoplay-policy', 'no-user-gesture-required'], ['disable-renderer-backgrounding'], ['disable-features', 'HardwareMediaKeyHandling,OverscrollHistoryNavigation'], ['disable-pinch'], ['disable-component-update'], ['disable-background-networking'], ['disable-domain-reliability'], ['no-pings']]) v ? app.commandLine.appendSwitch(k, v) : app.commandLine.appendSwitch(k);
+for (const [k, v] of [['ignore-gpu-blocklist'], ['enable-gpu-rasterization'], ['force_high_performance_gpu'], ['autoplay-policy', 'no-user-gesture-required'], ['disable-renderer-backgrounding'], ['disable-features', 'HardwareMediaKeyHandling,OverscrollHistoryNavigation,WebRtcHideLocalIpsWithMdns'], ['disable-pinch'], ['disable-component-update'], ['disable-background-networking'], ['disable-domain-reliability'], ['no-pings']]) v ? app.commandLine.appendSwitch(k, v) : app.commandLine.appendSwitch(k);
 protocol.registerSchemesAsPrivileged([{ scheme: 'realmforge', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }]);
-let win = null, up = null, awake = false; const quit = () => { session.defaultSession.flushStorageData(); app.quit(); };
+let win = null, up = null, near = null, awake = false; const quit = () => { session.defaultSession.flushStorageData(); app.quit(); };
 const log = m => { try { const f = path.join(app.getPath('userData'), 'realmforge.log'); if (fs.existsSync(f) && fs.statSync(f).size > 2e5) fs.renameSync(f, f + '.old'); fs.appendFileSync(f, new Date().toISOString() + ' ' + m + '\n'); } catch (e) { /* no log then */ } };
 const send = (n, v) => win && !win.isDestroyed() && win.webContents.send(n, v);
 
 /* ---- starting a version, and watching that it really starts ---- */
 let dog = 0, run = 0, here = false; // run: counts the starts, so a word from a page that is being replaced is not taken for one from the new page. here: the new one has taken over the window
 const guard = () => { clearTimeout(dog); if (!awake && up.fresh()) dog = setTimeout(() => failed('it went silent'), SILENT); };
-function start() { awake = here = false; guard(); win.loadURL('realmforge://game/index.html?run=' + ++run).catch(() => {}); }
+function start() { awake = here = false; near?.close(); near?.look(false); guard(); win.loadURL('realmforge://game/index.html?run=' + ++run).catch(() => {}); }
 function failed(why) { if (awake || !up.fresh()) return; up.giveUp(why); start(); }
 
 /* ---- two ways to where new versions are kept ----
@@ -48,7 +48,9 @@ if (!app.requestSingleInstanceLock()) app.quit(); else {
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
   app.whenReady().then(() => {
     Menu.setApplicationMenu(null); powerSaveBlocker.start('prevent-display-sleep');
-    const plain = s => { s.setSpellCheckerEnabled(false); try { s.setSpellCheckerLanguages([]); } catch (e) { /* not on every system */ } return s; }, ses = plain(session.defaultSession); ses.webRequest.onBeforeRequest((d, cb) => cb({ cancel: /^(https?|wss?|ftp):/.test(d.url) })); // nothing goes out from the game
+    const plain = s => { s.setSpellCheckerEnabled(false); try { s.setSpellCheckerLanguages([]); } catch (e) { /* not on every system */ } return s; }, ses = plain(session.defaultSession); near = nearby({ found: l => send('near', l), log });
+    const room = () => { try { return new URL(JSON.parse(fs.readFileSync(path.join(up.dir(), 'js/net/where.json'), 'utf8')).rooms).host; } catch (e) { return ''; } }; // read each time: a new version may name another
+    ses.webRequest.onBeforeRequest((d, cb) => { let ok = !/^(https?|wss?|ftp):/.test(d.url); if (!ok && /^wss?:/.test(d.url)) { const h = room(), u = new URL(d.url); ok = (u.protocol === 'wss:' && !!h && u.host === h) || near.may(d.url); } cb({ cancel: !ok }); }); // nothing goes out from the game, except to where friends meet
     const out = plain(session.fromPartition('updates', { cache: false })); let source = null; try { source = JSON.parse(fs.readFileSync(path.join(__dirname, 'source.json'), 'utf8')); } catch (e) { /* this copy does not look for updates */ }
     const known = source ? new Set([...source.latest, source.files].map(u => new URL(u).host)) : new Set(); out.webRequest.onBeforeRequest((d, cb) => cb({ cancel: !known.has(new URL(d.url).host) })); // and only to where new versions are kept
     const way = ways((u, o) => out.fetch(u, o), async (u, o) => { if (!known.has(new URL(u).host)) throw new Error('not a place for new versions'); try { return await fetch(u, { ...o, redirect: 'error' }); } catch (e) { throw e.cause && e.cause.message ? new Error(e.cause.message) : e; } }, path.join(app.getPath('userData'), 'looking.json'));
@@ -65,6 +67,7 @@ if (!app.requestSingleInstanceLock()) app.quit(); else {
     wc.on('render-process-gone', (e, d) => { log('game stopped: ' + d.reason); if (d.reason === 'clean-exit') return; if (!awake && up.fresh()) failed('it stopped: ' + d.reason); else start(); });
     ipcMain.on('full', (e, v) => win.setFullScreen(!!v)); ipcMain.on('quit', quit); ipcMain.on('isFull', e => { e.returnValue = win.isFullScreen(); });
     const mine = f => (e, n) => { if (n === run) f(); }; ipcMain.on('version', e => { e.returnValue = { ...up.info(), waiting: up.waiting(), looks: !!source }; }); ipcMain.handle('hold', (e, n) => n === run && opened ? 0 : new Promise(f => { if (n === run) held.push(f); }));
+    ipcMain.handle('near-open', (e, c) => near.open(c).catch(x => { log('a game for the house could not be opened: ' + x.message); return null; })); ipcMain.on('near-close', () => near.close()); ipcMain.on('near-look', (e, v) => near.look(v)); ipcMain.on('near-tell', (e, c) => near.tell(c));
     ipcMain.on('beat', mine(guard)); ipcMain.on('alive', mine(() => { awake = true; clearTimeout(dog); up.alive(); })); ipcMain.on('use', mine(() => { ses.flushStorageData(); if (up.use()) start(); }));
     start(); if (source) look(true); else open();
   });

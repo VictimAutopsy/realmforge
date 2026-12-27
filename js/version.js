@@ -1,6 +1,7 @@
 // The number of this version of the game, and what is new in it, in plain words. SHELL: what it needs from the desktop program (desktop/update.js).
-export const VERSION = 7, SHELL = 1;
+export const VERSION = 8, SHELL = 2;
 export const NEWS = {
+  8: ['Play with a friend in the same house: one opens a game, the other finds it by itself. Over the internet comes next.', 'A friend can come and go in the middle of an adventure. A companion takes the empty place.', 'Every hero is there only once. Two heroes, so two can play; with the next hero it will be three.'],
   7: ['Losing never makes the game easier any more. It hits as hard on the tenth try as on the first.'],
   6: ['When your whole party falls, the whole fight starts over: the boss has all its health again, and everyone you had beaten there is back.', 'The practice yard does the same.'],
   5: ['The settings are new: six pages, and each line says what it does. Left and right change it, and it is true at once.', 'Give every button and key the task you want. How hard it is can be changed in the middle of an adventure.', 'A frame limit set on the Deck no longer makes the picture soft.'],

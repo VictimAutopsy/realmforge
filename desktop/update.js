@@ -4,7 +4,7 @@
    Only the game itself is ever replaced, never the program around it: what arrives runs shut inside the game's window,
    with no way to the internet or to the disk. The version that came with the download is always there to fall back on. */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
-const SHELL = 1, TRIES = 2; // SHELL: what this program can do for the game. A version that needs more says so, and then a fresh download is needed.
+const SHELL = 2, TRIES = 2; // SHELL: what this program can do for the game. A version that needs more says so, and then a fresh download is needed.
 const NAME = /^[A-Za-z0-9_-][\w.-]*(\/[A-Za-z0-9_-][\w.-]*)*$/, SUM = /^[0-9a-f]{64}$/, CODE = /\.(html|js|json|wasm)$/;
 const sha = b => crypto.createHash('sha256').update(b).digest('hex'), json = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch (e) { return null; } };
 const sound = m => !!m && m.v === 1 && Number.isInteger(m.n) && m.n > 0 && Number.isInteger(m.shell) && !!m.files && !!m.files['index.html'] && Object.entries(m.files).length < 2000 && Object.entries(m.files).every(([k, f]) => NAME.test(k) && k !== 'version.json' && f && Number.isInteger(f.bytes) && f.bytes >= 0 && f.bytes < 3e8 && SUM.test(f.sha256));

@@ -1,0 +1,9 @@
+{
+  "name": "realmforge-rooms",
+  "main": "worker.js",
+  "compatibility_date": "2025-06-01",
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  "ratelimits": [{ "name": "KNOCKS", "namespace_id": "4829", "simple": { "limit": 30, "period": 60 } }]
+}

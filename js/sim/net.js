@@ -24,7 +24,7 @@ const again = i => i && { ...i, choice: 0 };
 
 export class Host {
   constructor(w, every = 3) { this.w = w; this.every = every; this.seats = []; this.past = new Map(); }
-  seat(i) { return this.seats[i] ||= { q: new Map(), last: null, ack: 0, early: [], owed: 0 }; }
+  seat(i) { return this.seats[i] ||= { q: new Map(), last: null, ack: 0, early: [], owed: 0, still: 0 }; }
   /** somebody new sits there, or nobody: nothing from before counts */
   clear(i) { this.seats[i] = null; }
   /** a guest's presses: a few at a time, so that one lost message loses nothing */
@@ -37,7 +37,7 @@ export class Host {
   tick(own = {}) {
     const t = this.w.tick + 1, inp = this.w.players.map((p, i) => {
       if (own[i]) return (this.seat(i).last = own[i]); if (p.bot) return null; const s = this.seat(i), v = s.q.get(t); for (const k of s.q.keys()) if (k <= t) s.q.delete(k);
-      if (v) { if (v.choice) s.owedT = t; s.last = v; return v; } const o = again(s.last); if (o && s.owed) o.choice = s.owed; s.owed = 0; return s.last = o;   // nothing came: they go on doing what they did
+      if (v) { if (v.choice) s.owedT = t; s.still = 0; s.last = v; return v; } if (++s.still > 30 && s.last) s.last = { ...s.last, mx: 0, mz: 0, b: 0 };   // for half a second: then they stand const o = again(s.last); if (o && s.owed) o.choice = s.owed; s.owed = 0; return s.last = o;   // nothing came: they go on doing what they did
     });
     const ev = step(this.w, inp); let due = false; if (this.w.tick % this.every === 0) { due = true; this.past.set(this.w.tick, plain(this.w)); for (const k of this.past.keys()) if (k < this.w.tick - 150) this.past.delete(k); } return { ev, due };
   }
