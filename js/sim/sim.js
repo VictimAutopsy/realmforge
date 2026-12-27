@@ -232,7 +232,7 @@ export function hurtPlayer(w, src, p, a, dir) {
 function fall(w, p) { p.hp = 0; p.bleed = R.bleed; p.use = null; p.block = false; p.stats.down++; w.stress = Math.min(1, w.stress + .35); go(p, 'down'); emit(w, 'down', { id: p.id }); }
 
 /** Losing again and again at the same place makes it a little easier there, step by step, so nobody is ever stuck. On Veteran it takes longer to give way. */
-export const ease = w => { const E = w.encs?.find(e => e.st === 'live'); return E ? Math.max(0, Math.min(5, (E.falls || 0) - (w.diff === 'veteran' ? 3 : 1))) : 0; };
+export const ease = w => { const E = w.encs?.find(e => e.st === 'live'); return E ? Math.max(0, Math.min(8, (E.falls || 0) - (w.diff === 'veteran' ? 3 : 1))) : 0; };
 export function addZone(w, z) { const o = { id: w.nid++, t: 0, ...z }; w.zones.push(o); emit(w, 'zone', { id: o.id, kind: o.kind, team: o.team }); return o; }
 /** a wave through the floor: how far it has come */
 export const waveR = z => 1.6 + Math.max(0, z.t - z.at) * z.v;

@@ -82,4 +82,12 @@ for (const [mv, kind, d] of [['rake', 'hound', 3.4], ['pounce', 'hound', 5], ['r
 { // losing at the wagon is not the end of the story
   const w = newWorld({ seed: 3, party: [{ cls: 'rift' }] }), p = w.players[0]; w.foes.find(e => e.kind === 'enforcer' && e.st === 'stand') && Object.assign(p, { x: -.8, z: 72.4 }); run(w, 3); run(w, 3, { ...N, b: B.USE }); ok('the sergeant can be spoken to', !!w.talk); run(w, 2, { ...N, choice: 1 }); p.wind = 0; p.hp = 1; const ev = run(w, 1500); ok('losing there changes the road but never closes it', w.run.facts.wagon === 'lost' && w.run.stage === 'cross' && p.st !== 'down');
 }
+{ // when the whole party falls, the whole fight begins again
+  const fallAt = (w, x, z) => { const p = w.players[0]; Object.assign(p, { x, z, wind: 1 }); run(w, 5); };
+  const lose = w => { const p = w.players[0]; p.wind = 0; p.hp = 0; p.st = 'down'; p.t = 0; p.bleed = 1; run(w, 400); };
+  const w = newWorld({ seed: 3, party: [{ cls: 'rift' }] }); w.run.stage = 'ruin'; fallAt(w, 0, 126); fallAt(w, 0, 152); const g = w.foes.find(e => e.kind === 'guardian'), id = g.id; ok('the boss wakes', w.encs.find(e => e.id === 'arena').st === 'live');
+  for (let n = 0; n < 4; n++) { const b = w.foes.find(e => e.kind === 'guardian'); b.hp = b.maxHp * .2; b.phase = 3; b.open = 50; makeFoe(w, 'hound', 0, 150, 'arena'); lose(w); const c = w.foes.filter(e => e.enc === 'arena'); ok('fall ' + (n + 1) + ' to the boss: it has all its health again, and is in its first stage', c.length === 1 && c[0].hp === c[0].maxHp && c[0].phase === 1 && c[0].id === id && !c[0].open && w.players[0].st !== 'down'); fallAt(w, 0, 152); }
+  const v = newWorld({ seed: 3, party: [{ cls: 'rift' }] }), E = v.encs.find(e => e.id === 'clearing'), P0 = v.foes.filter(e => e.enc === 'clearing').length, wave = JSON.stringify(E.wave), h = v.foes.find(e => e.enc === 'clearing'); fallAt(v, h.hx, h.hz + 3); v.foes = v.foes.filter(e => e !== h); E.wave = null; lose(v); const l = v.foes.filter(e => e.enc === 'clearing'); ok('elsewhere too: the ones already beaten are back', l.length === P0 && l.every(e => e.hp === e.maxHp && e.st === 'idle') && JSON.stringify(E.wave) === wave);
+  const y = yard(), b = foe(y, 'guardian', 6); b.hp = 50; b.phase = 3; lose(y); ok('and in the practice yard', b.hp > b.maxHp * .95 && b.phase === 1 && y.foes.length === 1);
+}
 done();

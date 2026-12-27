@@ -29,6 +29,7 @@ Whoever drinks in front of them is attacked, whoever only knows the light blow i
 
 The guardian has three stages, marked on its bar. **The watch**: sweeps, stomps, and blows from above. **The floor**: waves to dodge through, and stone that breaks open. **The heart**: all of it, faster, with its core half bare.
 Losing twice at the same place makes it a little easier there, step by step (on Veteran after four), so nobody is stuck.
+When the whole party falls the whole fight starts over: full health, first stage, and the ones already beaten are back.
 
 ## Settings
 Six pages: game, picture, sound, controller, keys and mouse, comfort. LB and RB (Q and E) turn the page, up and down choose, left and right change. The game stays in sight beside them, and every change shows at once.

@@ -117,15 +117,19 @@ function decide(w, id, n) {
 function fight(w) { const f = facts(w); if (f.wagon) return; f.wagon = 'fought'; w.talk = null; const E = w.encs.find(e => e.id === 'wagon'); E.st = 'live'; for (const e of w.foes) if (e.enc === 'wagon' && e.st === 'stand') { e.st = 'move'; e.t = 0; e.cd = 50; } emit(w, 'fight', { enc: 'wagon' }); }
 function crossing(w) { w.run.stage = 'cross'; direct(w, 'crossing'); }
 
+/** who stands there when a fight begins */
+const roll = (w, E) => w.foes.filter(e => e.enc === E.id).map(e => ({ id: e.id, kind: e.kind, x: e.hx, z: e.hz, yaw: e.yaw }));
 /** once a tick: has something begun, ended, or gone wrong? */
 export function tick(w) {
   const r = w.run; r.t++;
-  if (w.mode === 'yard') { for (const p of w.players) { if (p.st === 'down' && p.t > 90) stand(w, p, 1); p.flasks = R.flasks; if (w.tick % 30 === 0 && !w.foes.some(foeOk)) p.hp = p.maxHp; } return; }
+  if (w.mode === 'yard') {
+    if (w.players.every(p => p.st === 'down' && p.t > 90)) { for (const e of w.foes.filter(foeOk)) { const n = makeFoe(w, e.kind, e.hx, e.hz, e.enc); w.foes.pop(); Object.assign(e, n, { id: e.id, st: 'move', cd: 90 }); } w.zones = []; w.shots = []; }   // practice begins again as well
+    for (const p of w.players) { if (p.st === 'down' && p.t > 90) stand(w, p, 1); p.flasks = R.flasks; if (w.tick % 30 === 0 && !w.foes.some(foeOk)) p.hp = p.maxHp; } return; }
   if (w.talk && ++w.talk.t > 1200 && Object.keys(w.talk.votes).length) choose(w, w.players.find(p => w.talk.votes[p.id]), Object.values(w.talk.votes)[0]);
   if (w.ev.some(e => e.k === 'provoke' && e.enc === 'wagon')) fight(w);
   const up = w.players.filter(alive);
   for (const E of w.encs) {
-    if (E.st === 'wait') { const p = P[E.place]; if (up.some(q => hyp(q.x - p.x, q.z - p.z) < E.r)) { E.st = 'live'; for (const e of w.foes) if (e.enc === E.id && e.st === 'idle') { e.st = 'move'; e.t = 0; e.cd = 25 + Math.floor(rnd(w) * 70); } emit(w, 'fight', { enc: E.id }); } }
+    if (E.st === 'wait') { const p = P[E.place]; if (up.some(q => hyp(q.x - p.x, q.z - p.z) < E.r)) { E.st = 'live'; if (!E.roll) { E.roll = roll(w, E); E.wave0 = E.wave; } for (const e of w.foes) if (e.enc === E.id && e.st === 'idle') { e.st = 'move'; e.t = 0; e.cd = 25 + Math.floor(rnd(w) * 70); } emit(w, 'fight', { enc: E.id }); } }
     else if (E.st === 'live') {
       const left = w.foes.filter(e => e.enc === E.id && foeOk(e));
       if (E.wave && left.length <= 1) { const p = P[E.place]; const v = E.wave; E.wave = null; v.forEach(([k, a, rr, each]) => { for (let i = 0; i < 1 + extra(w.players.length - 1, each); i++) { const [x, z] = at(p, a + i * .4, rr); const e = makeFoe(w, k, x, z, E.id); e.st = 'move'; e.cd = 90; } }); emit(w, 'howl', {}); }
@@ -147,9 +151,12 @@ function after(w, E) {
 function bossEnd(w) { const f = facts(w); w.encs.find(e => e.id === 'arena').st = 'done'; w.zones = []; w.run.stage = 'fragment'; promise(w, 'words', f.guardian === 'stilled' ? 'resolved' : 'open'); tell(w, f.guardian === 'stilled' ? 'You spoke the words, and the First Guardian laid down its watch.' : 'You broke the First Guardian.'); emit(w, 'bossend', { how: f.guardian }); }
 function setback(w) {
   const f = facts(w), r = w.run; r.setbacks++; let s = 'You were carried back to ' + FIRES.find(k => k.id === r.anchor).name + '.';
-  for (const E of w.encs) if (E.st === 'live') {
+  for (const E of w.encs) if (E.st === 'live' || E.roll && E.st === 'wait') {
     if (E.id === 'wagon') { E.st = 'done'; f.wagon = 'lost'; w.foes = w.foes.filter(e => e.enc !== 'wagon'); w.npcs = w.npcs.filter(k => k.id === 'marrow'); promise(w, 'wagon', 'resolved'); s = 'The patrol took the wagon and left you in the road.'; crossing(w); }
-    else { E.st = 'wait'; E.falls = (E.falls || 0) + 1; for (const e of w.foes) if (e.enc === E.id && foeOk(e)) { e.st = 'idle'; e.t = 0; e.x = e.hx; e.z = e.hz; e.poise = FOES[e.kind].poise; e.open = 0; e.count = 0; e.wake = 0; e.mv = null; e.last = null; e.hp = FOES[e.kind].boss ? E.falls > 2 ? e.hp : Math.max(e.hp, e.maxHp * [0, 1, .66, .33][e.phase]) : e.maxHp; } }
+    else {   // the whole fight begins again: those who had fallen are back, with all their health, and whoever came later has not come yet
+      if (E.st === 'live') E.falls = (E.falls || 0) + 1; E.st = 'wait'; E.wave = E.wave0 ?? E.wave; const all = E.roll || roll(w, E); w.foes = w.foes.filter(e => e.enc !== E.id);
+      for (const o of all) makeFoe(w, o.kind, o.x, o.z, E.id, { yaw: o.yaw }).id = o.id;   // the same numbers, so that nothing has to be built anew to show them
+    }
   }
   w.zones = []; w.shots = []; w.stress = .3; const k = FIRES.find(o => o.id === r.anchor);
   w.players.forEach((p, i) => { p.x = k.x + Math.sin(i * 1.4 + 2.6) * 2; p.z = k.z + Math.cos(i * 1.4 + 2.6) * 2; p.yaw = 0; p.wind = 1; p.flasks = Math.max(p.flasks, 2); p.hp = p.maxHp; stand(w, p, 1); });
