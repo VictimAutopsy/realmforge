@@ -11,7 +11,7 @@ and a boss. Runs in a browser. Three.js is the only library, kept in `js/lib`; e
 
 ## On a Steam Deck
 
-1. In Desktop Mode download `Realmforge-SteamDeck.tar.xz` from this repository's Releases, right-click it and extract it, for example to your home folder.
+1. Get `Realmforge-SteamDeck.tar.xz` onto the Deck (made by `bash desktop/build.sh <folder>`), right-click it in Desktop Mode and extract it, for example to your home folder.
 2. Steam: Add a Game, Add a Non-Steam Game, Browse, choose `Realmforge.sh` in that folder.
 3. Back in Gaming Mode, in the game's controller settings, choose a Gamepad layout.
 
