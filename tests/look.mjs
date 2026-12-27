@@ -1,0 +1,19 @@
+// Pictures of set moments, made by the real page. node tests/look.mjs <out> name,name
+import { createRequire } from 'node:module'; import { mkdirSync } from 'node:fs'; import { serve } from '../serve.mjs'; const { chromium } = createRequire(import.meta.url)('playwright');
+const out = process.argv[2] || 'shots', want = (process.argv[3] || 'title').split(','); mkdirSync(out, { recursive: true }); const s = await serve(0), b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), pg = await b.newPage({ viewport: { width: +(process.env.W || 1280), height: +(process.env.H || 720) } });
+pg.on('pageerror', e => console.log('ERROR', e.message, (e.stack || '').split('\n')[1])); pg.on('console', m => { if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) console.log('console:', m.text().slice(0, 600)); }); await pg.route(/fonts\.g/, r => r.abort());
+await pg.addInitScript(() => { window.RFHOLD = 1; localStorage.setItem('realmforge.set', JSON.stringify({ quality: 'medium', vol: 0 })); }); await pg.goto('http://127.0.0.1:' + s.address().port); await pg.waitForFunction(() => window.RF?.mode === 'title' && RF.show, null, { timeout: 60000 });
+const S = {
+  title: () => { for (let i = 0; i < 6; i++) RF.frame(.05); },
+  ...Object.fromEntries(['refuge:0,-4,0', 'clearing:0,34,0', 'wagon:-1.5,66,-.15', 'bridge:1,79,0', 'ruin:0,124,0', 'arena:0,143,0', 'grove:30,58,1', 'ford:42,78,0'].map(k => { const [n, a] = k.split(':'); return [n, 'at:' + a]; })),
+};
+const run = async (n) => {
+  const t = Date.now(); if (S[n] && typeof S[n] === 'function') await pg.evaluate(S[n]); else if (S[n]) await pg.evaluate(a => { const [x, z, y] = a.slice(3).split(',').map(Number); RF.start({ seed: 5, party: [{ cls: 'rift' }, { cls: 'way', bot: { skill: .5 } }] }); const p = RF.w.players; p[0].x = x; p[0].z = z; p[0].yaw = y; p[1].x = x + 1.6; p[1].z = z + 1.5; RF.w.encs.forEach(e => e.st = 'x'); RF.show.yaw = y; for (let i = 0; i < 4; i++) RF.frame(.017); }, S[n]);
+  else { // cls-move-tick[-foe][-first|-side], for example rift-l1-14-hound
+    await pg.evaluate(n => { const [cls, mv, t, foe, view] = n.split('-'); RF.set.first = view === 'first'; RF.start({ mode: 'yard', seed: 3, party: [{ cls: cls === 'foe' ? 'rift' : cls }] }); const w = RF.w, p = RF.me; p.yaw = 0; RF.show.yaw = view === 'side' ? 1.2 : view === 'front' ? 3 : .0; RF.show.pit = view === 'first' ? -.12 : -.16; const T = +t; for (let i = 0; i < 3; i++) RF.frame(.017); let e = null; if (foe) { RF.w.foes = []; RF.act('x'); const k = foe; e = window.RFspawn(w, k, p.x, p.z + ({ guardian: 5, marksman: 7, hound: 2.4 }[k] || 2.3)); } const F = RF.frame; const D = 1 / 60 + 1e-6;
+      if (cls === 'foe') { e.mv = mv; e.tgt = p.id; window.RFstart(w, e, mv, p); } else if (mv === 'draw') { p.st = 'draw'; } else if (mv === 'dodge') { p.st = 'dodge'; p.dx = .3; p.dz = 1; } else if (mv === 'block') { } else if (mv !== 'idle' && mv !== 'charge') { p.st = 'atk'; p.mv = mv; p.t = 0; p.aim = 0; p.aimId = 0; p.hit = []; } if (mv === 'charge') { p.st = 'charge'; p.mv = 'h'; p.chargeT = 0; p.aim = 0; }
+      const b = mv === 'draw' ? 1 : mv === 'charge' ? 2 : mv === 'block' ? 4 : 0; RF.inp.bits = () => b; for (let i = 0; i < T; i++) F(D); }, n); }
+  await pg.screenshot({ path: `${out}/${n}.png`, timeout: 60000 }); const i = await pg.evaluate(() => RF.show.R.info.render.calls + ' calls ' + (RF.show.R.info.render.triangles / 1e6).toFixed(2) + 'M'); console.log(n, Date.now() - t + 'ms', i);
+};
+await pg.evaluate(async () => { const a = await import('/js/sim/ai.js'); window.RFspawn = (w, k, x, z) => { const e = a.makeFoe(w, k, x, z, 'yard'); e.st = 'move'; e.cd = 9999; return e; }; window.RFstart = a.begin; });
+for (const n of want) await run(n).catch(e => console.log('FAILED', n, e.message.slice(0, 300))); await b.close(); s.close();

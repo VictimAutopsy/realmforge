@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Realmforge: the core</title>
+<meta name="claude:search" content="A playable third or first person fantasy action game in a forest: heavy sword or bow, block, parry, dodge, companions, a choice on the road and a stone guardian at the end. Painterly 3D, one short adventure and a practice yard. Keyboard and mouse or controller.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700;800&family=Alegreya+Sans:wght@400;500;700&display=swap"><link rel="stylesheet" href="game.css"></head>
+<body><canvas id="c"></canvas>
+<div id="hud" hidden>
+  <div id="top"><div id="compass"><div id="ctape"></div><i></i></div><div id="where"></div></div>
+  <div id="party"></div><div id="goal"><b></b><span></span></div>
+  <div id="ret"></div><div id="lockm"></div><div id="tags"></div><div id="prompt"></div>
+  <div id="boss" hidden><b></b><div class="bar"><i></i></div></div>
+  <div id="low"><div class="bar hp"><u></u><i></i></div><div class="bar st"><i></i></div><div id="abil"></div></div>
+  <div id="say"></div><div id="note"></div><div id="hurt"></div>
+</div>
+<div id="talk" class="panel" hidden></div>
+<div id="menu"></div>
+<div id="load"><b>Realmforge</b><span>Growing the forest…</span></div>
+<script type="module" src="js/main.js"></script></body></html>

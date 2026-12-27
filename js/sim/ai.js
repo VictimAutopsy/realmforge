@@ -78,7 +78,7 @@ function think(w, e, f) {
   if (f.boss) return guardian(w, e, f, t, d, to);
   e.yaw = turnTo(e.yaw, to, .09); const off = Math.abs(wrap(to - e.yaw)), see = sight(e.x, e.z, t.x, t.z);
   if (e.cd <= 0 && off < .5 && see && !e.pin) for (const k of f.moves) {
-    const m = MOVES[k]; if (d < m.from || d > m.to || !turnFree(w, e, t, m)) continue; start(w, e, k, t); return;
+    const m = MOVES[k]; if (d < m.from || d > m.to || !turnFree(w, e, t, m)) continue; begin(w, e, k, t); return;
   }
   // where to stand: close in when it is its turn, else keep a ring and spread along it
   const wantIn = !f.ranged && e.cd <= 0 && busy(w, e).length < Math.ceil(w.players.length * .75), ring = wantIn ? (e.kind === 'hound' ? 4.2 : 1.6) : f.ring;
@@ -90,7 +90,7 @@ function think(w, e, f) {
   const l = hyp(sx, sz); if (l < .12 || e.pin) return; const run = d > ring + 2.5 || k < -.5 || wantIn, sp = (run ? f.run : f.speed) * Math.min(1, l);
   e.mvS = sp; moveBy(w, e, sx / l * sp / 60, sz / l * sp / 60);
 }
-function start(w, e, k, t) {
+export function begin(w, e, k, t) {
   const m = MOVES[k]; e.mv = k; e.hit = []; e.n++; w.lastAtk = w.tick; set(e, 'atk');
   // when the one it goes for is looking the other way, it takes longer
   const seen = Math.abs(wrap(Math.atan2(e.x - t.x, e.z - t.z) - t.yaw)) < 1.75; e.extra = seen ? 0 : Math.round(m.su * .4);
@@ -115,7 +115,7 @@ function act(w, e, f) {
     if (e.t === su + 1) emit(w, 'strike', { id: e.id, mv: e.mv });
     return;
   }
-  if (m.then && e.t === end + 10 && t && alive(t) && rnd(w) < m.thenP && hyp(t.x - e.x, t.z - e.z) < 3.2) { start(w, e, m.then, t); e.extra = 0; return; }
+  if (m.then && e.t === end + 10 && t && alive(t) && rnd(w) < m.thenP && hyp(t.x - e.x, t.z - e.z) < 3.2) { begin(w, e, m.then, t); e.extra = 0; return; }
   if (e.t >= end + m.rc) { set(e, 'move'); e.cd = Math.round(m.cool * (.7 + rnd(w) * .7) / (e.phase === 3 ? 1.5 : 1)); }
 }
 
@@ -130,7 +130,7 @@ function guardian(w, e, f, t, d, to) {
     if (e.count >= 5) { reset(w, e); return; }
     let k = d < 4.6 ? 'sweep' : 'hammer'; if (d < 4.6 && rnd(w) < .3) k = 'hammer'; if (e.phase > 1 && e.last !== 'sector' && rnd(w) < .42) k = 'sector';
     if (k === 'sweep' && Math.abs(wrap(to - e.yaw)) > .8) k = 'hammer';
-    e.last = k; e.count++; start(w, e, k, t); return;
+    e.last = k; e.count++; begin(w, e, k, t); return;
   }
   if (d > 3.4) { e.mvS = f.speed; moveBy(w, e, Math.sin(to) * f.speed / 60, Math.cos(to) * f.speed / 60); }
 }
