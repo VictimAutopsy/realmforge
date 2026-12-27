@@ -15,7 +15,8 @@ export function pick() {
   let l = []; try { l = [...(navigator.getGamepads?.() || [])].filter(p => p && p.connected && p.buttons.length > 3); } catch { return null; } const a = l.map(g => ({ g, q: norm(g) })).sort((x, y) => (live(y.q) - live(x.q)) * 4 + y.q.rank - x.q.rank); if (!a.length) return null;
   let o = a.find(x => x.g.index === cur), fresh = false; if (!o || (live(a[0].q) && !live(o.q))) { fresh = !o || a[0] !== o; o = a[0]; cur = o.g.index; } return { ...o.q, id: o.g.id || '', fresh };
 }
-export const style = id => /054c|playstation|dualsense|dualshock/i.test(id) ? 'ps' : /28de|steam|valve/i.test(id) || (/linux/i.test(navigator.userAgent) && Math.max(screen.width, screen.height) === 1280 && Math.min(screen.width, screen.height) === 800) ? 'deck' : 'xbox';
+let force = 'auto'; export const names = v => { force = v; };
+export const style = id => force !== 'auto' ? force : /054c|playstation|dualsense|dualshock/i.test(id) ? 'ps' : /28de|steam|valve/i.test(id) || (/linux/i.test(navigator.userAgent) && Math.max(screen.width, screen.height) === 1280 && Math.min(screen.width, screen.height) === 800) ? 'deck' : 'xbox';
 const N = { deck: { RT: 'R2', LT: 'L2', RB: 'R1', LB: 'L1' }, ps: { RT: 'R2', LT: 'L2', RB: 'R1', LB: 'L1', A: '✕', B: '○', X: '□', Y: '△', View: 'Create' }, xbox: {} };
 export const named = (n, id) => N[style(id)][n] || n;
 /** the controller shakes in one's hands: strong for weight, weak for a sharp edge (0 to 1). A stronger one is not cut off by a weaker. */

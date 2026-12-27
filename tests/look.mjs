@@ -5,7 +5,7 @@ pg.on('pageerror', e => console.log('ERROR', e.message, (e.stack || '').split('\
 await pg.addInitScript(`window.RFPH = ${+(process.env.PH || 1)}`); await pg.addInitScript(() => { window.RFHOLD = 1; localStorage.setItem('realmforge.set', JSON.stringify({ quality: 'medium', vol: 0 })); }); await pg.goto('http://127.0.0.1:' + s.address().port); await pg.waitForFunction(() => window.RF?.mode === 'title' && RF.show, null, { timeout: 60000 });
 const S = {
   title: () => { for (let i = 0; i < 6; i++) RF.frame(.05); },
-  setup: () => { RF.act('new'); RF.frame(.05); }, settings: () => { RF.act('set'); RF.frame(.05); }, controls: () => { RF.act('keys'); RF.frame(.05); },
+  setup: () => { RF.act('new'); RF.frame(.05); }, settings: () => { RF.act('set'); RF.frame(.05); }, controls: () => { RF.act('set'); document.querySelector('[data-p=pad]').click(); RF.frame(.05); },
   talk: () => { window.RFSKIP = 1; RF.start({ seed: 101, party: [{ cls: 'rift' }, { cls: 'way', bot: { skill: .7 } }] }); RF.me.bot = { skill: .8, lead: true }; for (let i = 0; i < 9000 && !RF.w.talk; i++) RF.frame(1 / 60 + 1e-7); RF.me.bot = null; for (let i = 0; i < 20; i++) RF.frame(1 / 60 + 1e-7); window.RFSKIP = 0; RF.frame(1e-4); },
   ...Object.fromEntries(['refuge:0,-4,0', 'clearing:0,34,0', 'wagon:-1.5,66,-.15', 'bridge:1,79,0', 'ruin:0,124,0', 'arena:0,143,0', 'grove:30,58,1', 'ford:42,78,0'].map(k => { const [n, a] = k.split(':'); return [n, 'at:' + a]; })),
 };

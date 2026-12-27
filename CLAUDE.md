@@ -21,6 +21,10 @@ A co-op fantasy action game after the owner's Game Bible (not in this repository
   a way out. Whoever was hit can move again before anything else can hit. `tests/rules.mjs` guards all of it; `tests/lands.mjs` and `tests/fights.mjs` show what a change does to the difficulty. Run them before and after.
 - Difficulty as the owner wants it: the first version was far too easy, above all with two. On Adventurer a decent player should fall now and then alone, and be pressed hard as a pair.
 
+- **Settings** stand in `js/ui/settings.js`, one line each in `PAGES` with a first value in `FIRST`; `live()` in `main.js` makes them true. Only write what the game really does. What was kept by an older version goes through `load`.
+  They are true at once, without a new start: the desktop program refuses a page that loads itself again. The quality of the picture makes a new canvas and `Show` (`grow`), so nothing may hold on to the old `show` or `#c`.
+  Buttons and keys are asked for through `set.pad` and `set.keys`, never by number; only Menu (9), Escape and the menus themselves are fixed.
+
 ## Checks
 `node tests/all.mjs` (15 s) · `node tests/page.mjs keys|pad|run rift 2|run way 2` · `node tests/hitch.mjs` (80 s) · `xvfb-run -a node tests/desk.mjs <folder>/Realmforge` · pictures: `tests/look.mjs`
 

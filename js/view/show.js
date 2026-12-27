@@ -1,7 +1,7 @@
 // The picture of the world: takes the plain world of the rules and shows it. It may look, never touch.
 import { THREE, U } from './kit.js';
 import { World } from './world.js'; import { Fx } from './fx.js'; import { build, arrow } from './models.js';
-import { MOVES, RULES, CLASSES, FOES } from '../sim/data.js'; import { standY, areaD, solids, groundY, wrap, hyp } from '../sim/geo.js'; import { snd, setFight } from '../ui/audio.js';
+import { MARKS } from '../ui/settings.js'; import { MOVES, RULES, CLASSES, FOES } from '../sim/data.js'; import { standY, areaD, solids, groundY, wrap, hyp } from '../sim/geo.js'; import { snd, setFight } from '../ui/audio.js';
 const lerp = (a, b, k) => a + (b - a) * k, V = new THREE.Vector3(), V2 = new THREE.Vector3();
 // what one hears when a blow is being prepared: high and short for quick ones, low for heavy ones, its own for each thing that comes out of the ground
 const STILL = { speed: 0, dirRel: 0, pitch: 0, look: 0, extra: 0 };   // standing, with every number a pose may ask for
@@ -19,11 +19,21 @@ function patches(sc, S = 30) {
 }
 export class Show {
   constructor(cv, set) {
-    this.set = set; const q = this.q = QUAL[set.quality] || QUAL.medium; const R = this.R = new THREE.WebGLRenderer({ canvas: cv, antialias: !q.low, powerPreference: 'high-performance' }); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.06; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; this.sc = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(62, 1, .06, 420); this.world = new World(this.sc, q); patches(this.sc); this.fx = new Fx(this.sc); this.A = new Map(); this.S = new Map(); this.lines = []; this.lineN = 0; this.stuck = []; this.yaw = 0; this.pit = -.12; this.dist = 4; this.shake = 0; this.kick = 0; this.first = 0; this.size(); addEventListener('resize', () => this.size()); this.time = 0; this.sway = 0;
+    this.set = set; const q = this.q = QUAL[set.quality] || QUAL.medium; const R = this.R = new THREE.WebGLRenderer({ canvas: cv, antialias: !q.low, powerPreference: 'high-performance' }); R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.06; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; this.sc = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(62, 1, .06, 420); this.world = new World(this.sc, q); patches(this.sc); this.fx = new Fx(this.sc); this.A = new Map(); this.S = new Map(); this.lines = []; this.lineN = 0; this.stuck = []; this.yaw = 0; this.pit = -.12; this.dist = 4; this.shake = 0; this.kick = 0; this.first = 0; this.apply(); this.size(); addEventListener('resize', this.re = () => this.size()); this.time = 0; this.sway = 0;
   }
+  /** what can change at any time (js/ui/settings.js). `quality` needs a new Show */
+  apply() { this.R.toneMappingExposure = 1.06 * this.set.bright; this.fx.mark = MARKS[this.set.mark]; for (const l of this.lines) l.material.color.set(this.fx.mark); const s = this.set.sharp; if (s !== this.was || this.capWas !== this.set.cap) { this.was = s; this.capWas = this.set.cap; this.cut = s || 1; this.pace = this.from = this.dull = this.late = this.tw = this.sum = this.n = 0; this.size(); } }
+  /** gives back everything the graphics chip holds. Afterwards this one draws no more. */
+  end() { removeEventListener('resize', this.re); const M = new Set(), G = new Set(), see = r => r.traverse(o => { if (o.geometry) G.add(o.geometry); for (const m of [].concat(o.material || [])) M.add(m); o.shadow?.dispose?.(); if (o.isInstancedMesh) o.dispose(); }); this.clear(); see(this.sc); for (const l of this.pool?.values() || []) for (const m of l) see(m.g); for (const g of G) g.dispose(); for (const m of M) { for (const k in m) if (m[k]?.isTexture) m[k].dispose(); m.dispose(); } this.sc.clear(); this.R.dispose(); this.R.forceContextLoss(); }
   size() { const w = innerWidth || 1, h = innerHeight || 1; this.px = Math.min(devicePixelRatio || 1, 2) * Math.min(1, this.q.px) ; if (this.q.px > 1) this.px = Math.min(devicePixelRatio || 1, 2) * 1; this.px *= this.cut || 1; this.R.setPixelRatio(this.px); this.R.setSize(w, h, false); this.cam.aspect = w / h; this.cam.updateProjectionMatrix(); }
   /** fewer dots when the frames come late, more again when they have been on time for a while */
-  tune(dt) { if (dt > .09) return; this.ms = (this.ms || 16) * .97 + dt * 1000 * .03; this.tw = (this.tw || 0) + dt; const c = this.cut || 1; if (this.ms > 21 && this.tw > 1.2 && c > .5) { this.cut = Math.max(.5, c * .86); this.tw = 0; this.late = (this.late || 0) + 1; this.ms = 17; this.size(); } else if (this.ms < 17.4 && c < 1 && this.tw > 8 * (this.late || 1)) { this.cut = Math.min(1, c * 1.1); this.tw = 0; this.ms = 16; this.size(); } }
+  tune(dt) {
+    if (dt > .09 || this.set.sharp) return; this.sum += dt; this.n++; if (this.sum < 1.2) return; const ms = this.sum / this.n * 1000, c = this.cut; this.ms = ms; this.tw += this.sum; this.sum = this.n = 0; if (this.pace && ms < this.pace * .9) this.pace = ms;
+    const due = Math.max(16.7, this.set.cap ? 1000 / this.set.cap : 0, this.pace);
+    if (ms > due * 1.25 && c > .5) {   // too slow. But if fewer dots did not help twice, it is not the dots: a limit set outside the game, or a slow processor. Then a sharp picture costs nothing
+      this.dull = this.from && ms > this.from * .95 ? this.dull + 1 : 0; this.from = ms; this.tw = 0; if (this.dull >= 2) { this.pace = ms; this.cut = 1; this.dull = this.from = 0; } else { this.cut = Math.max(.5, c * .86); this.late++; } this.size();
+    } else if (ms < due * 1.05 && c < 1 && this.tw > 8 * (this.late || 1)) { this.cut = Math.min(1, c * 1.1); this.tw = this.from = 0; this.size(); }
+  }
   clear() { for (const a of this.A.values()) this.give(a); this.A.clear(); for (const s of this.S.values()) this.sc.remove(s.m); this.S.clear(); for (const s of this.stuck) this.sc.remove(s); this.stuck = []; this.fx.clear(); this.shake = this.kick = 0; }
   /** Everything that may appear later is made and drawn once, unseen, before the game opens. Making a shader or a body in the middle of a fight stops the picture. */
   warm() {
@@ -87,7 +97,7 @@ export class Show {
 /** where a bolt will go: a thin line for each, brighter as the moment comes near */
   aimLine(e, o) {
     const m = MOVES[e.mv], k = e.t / (m.su + e.extra), late = k > .8 ? 2 : 0; for (const a of m.spread || [0]) {
-      const i = this.lineN++; let l = this.lines[i]; if (!l) { l = this.lines[i] = new THREE.Mesh(this.lineG ||= new THREE.CylinderGeometry(.012, .012, 1, 5).rotateX(Math.PI / 2).translate(0, 0, .5), new THREE.MeshBasicMaterial({ color: 0xff7a3c, transparent: true, opacity: .6, depthWrite: false })); this.sc.add(l); }
+      const i = this.lineN++; let l = this.lines[i]; if (!l) { l = this.lines[i] = new THREE.Mesh(this.lineG ||= new THREE.CylinderGeometry(.012, .012, 1, 5).rotateX(Math.PI / 2).translate(0, 0, .5), new THREE.MeshBasicMaterial({ color: this.fx.mark, transparent: true, opacity: .6, depthWrite: false })); this.sc.add(l); }
       l.visible = true; l.position.set(e.x + Math.sin(e.yaw + a) * .6, o.y + 1.62, e.z + Math.cos(e.yaw + a) * .6); l.rotation.set(.02, e.yaw + a, 0, 'YXZ'); l.scale.set(1 + late, 1 + late, m.spread ? 14 : 22); l.material.opacity = .12 + k * .5;
     }
   }

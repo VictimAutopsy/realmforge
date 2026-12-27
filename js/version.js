@@ -1,6 +1,7 @@
 // The number of this version of the game, and what is new in it, in plain words. SHELL: what it needs from the desktop program (desktop/update.js).
-export const VERSION = 4, SHELL = 1;
+export const VERSION = 5, SHELL = 1;
 export const NEWS = {
+  5: ['The settings are new: six pages, and each line says what it does. Left and right change it, and it is true at once.', 'Give every button and key the task you want. How hard it is can be changed in the middle of an adventure.', 'A frame limit set on the Deck no longer makes the picture soft.'],
   4: ['Every enemy has new attacks: strings of blows, feints, and blows that wait for you to dodge too soon.', 'The guardian fights in three stages, and presses harder when more of you come.', 'No more freezes when something new appears or you walk away from a campfire. The controller shakes with the blows.'],
   3: ['New attacks for every enemy, a guardian in three stages, no more freezes.'],
   2: ['The title says whether your controller is found, and what to do when Steam sends it as a mouse and keyboard.'],
