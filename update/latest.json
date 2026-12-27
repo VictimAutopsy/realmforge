@@ -1,13 +1,12 @@
 {
  "v": 1,
- "n": 5,
+ "n": 6,
  "shell": 1,
  "notes": [
-  "The settings are new: six pages, and each line says what it does. Left and right change it, and it is true at once.",
-  "Give every button and key the task you want. How hard it is can be changed in the middle of an adventure.",
-  "A frame limit set on the Deck no longer makes the picture soft."
+  "When your whole party falls, the whole fight starts over: the boss has all its health again, and everyone you had beaten there is back.",
+  "The practice yard does the same."
  ],
- "at": "25ee0a0999ff05c0d885ae6177f4bc2bf6f0d15c",
+ "at": "28814d25ec1f66380f602125c31d60b2dea87ec2",
  "files": {
   "fonts/OFL.txt": {
    "bytes": 4583,
@@ -82,16 +81,16 @@
    "sha256": "6c76c617e49c2ea45f825a5d2b69a02a76c474e77f9b6297ebcfbb20843efa16"
   },
   "js/sim/net.js": {
-   "bytes": 2555,
-   "sha256": "02024277d67106584ae237084cea4decdc84fc93bccf8214f9d3720aeaf3d412"
+   "bytes": 9018,
+   "sha256": "86a1085d10e7cd9635b9c84d067ad04c368924dc63c04faa2f60257a1c36f1a8"
   },
   "js/sim/sim.js": {
    "bytes": 22100,
-   "sha256": "0f6f6c8d44521b65a7f31bb0a2a1eab362e9b349da27a14036b5b27bc987ddd0"
+   "sha256": "dab815d9e724357debb1ef42f31db9e9f08f95356a6f156384380cd4ff9f76dd"
   },
   "js/sim/story.js": {
-   "bytes": 19524,
-   "sha256": "919fb06bfe33cfb8d839444c82610f7456cbce510273a685b2aed56c816b1e0a"
+   "bytes": 20186,
+   "sha256": "02b6424d597aa1fabd77a189df44398dabbad3955a5b94c1be250b716b99f6d8"
   },
   "js/ui/audio.js": {
    "bytes": 7423,
@@ -114,8 +113,8 @@
    "sha256": "38bb89f22933bd2c794a677a9cb746b9fba1349ab610942cbce75b629a5b41ca"
   },
   "js/version.js": {
-   "bytes": 1153,
-   "sha256": "f9eef0a7b6f65e0de45ca3fe5e4a1bd5f36771a72e338911ae9bffb42d13ed78"
+   "bytes": 1335,
+   "sha256": "304b2d7c27d22bdfcd808c80e94d15d30ea4fbcef18f095175afffaed1cd9e7c"
   },
   "js/view/fx.js": {
    "bytes": 10995,
