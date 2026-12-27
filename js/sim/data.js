@@ -13,6 +13,8 @@ export const RULES = {
   reviveT: 130, reviveHp: .4,
   stamMax: 100, stamRegen: .5, stamDelay: 34, sprintCost: .17,
   drinkT: 58, drinkHeal: .5, flasks: 3,
+  threads: 5, threadT: 540,          // how many of the Threadbinder's threads one enemy can carry, and how long they hold
+  snapDmg: 6, snapPoise: 9,          // what each adds when a heavy blow of somebody else breaks them
 };
 
 // gap: the least time between two attacks beginning; wait: how long one rests; tricks: how often they hold, feint and go on; glint: how long before a held blow it shows
@@ -26,13 +28,18 @@ export const DIFF = {
 export const CLASSES = {
   rift: {
     name: 'Rhea Kestrel', role: 'Riftbreaker', hp: 130, r: .42, h: 1.86, speed: 4.3, sprint: 6.7, guardSpeed: 2.1,
-    dodge: { t: 27, i0: 2, i1: 16, dist: 4.1, stam: 22 }, canBlock: true, guard: .85, light: 'l1', heavy: 'h', skill: 'rift', skillCd: 540,
+    dodge: { t: 27, i0: 2, i1: 16, dist: 4.1, stam: 22 }, canBlock: true, melee: true, guard: .85, light: 'l1', heavy: 'h', skill: 'rift', skillCd: 540, skillName: 'Riftbreak',
     blurb: 'Heavy blade. Blocks, parries, breaks a stance.',
   },
   way: {
     name: 'Idris Vale', role: 'Wayfarer', hp: 95, r: .38, h: 1.8, speed: 4.7, sprint: 7.1, guardSpeed: 2.6,
-    dodge: { t: 24, i0: 2, i1: 15, dist: 4.7, stam: 17 }, canBlock: false, light: 'draw', heavy: 'kick', skill: 'pin', skillCd: 480,
+    dodge: { t: 24, i0: 2, i1: 15, dist: 4.7, stam: 17 }, canBlock: false, light: 'draw', heavy: 'kick', skill: 'pin', skillCd: 480, skillName: 'Pinning shot',
     blurb: 'Folding bow. Keeps his distance, pins what runs at him.',
+  },
+  thread: {
+    name: 'Lyra Sable', role: 'Threadbinder', hp: 85, r: .36, h: 1.68, speed: 4.5, sprint: 6.9, guardSpeed: 2.7,
+    dodge: { t: 24, i0: 2, i1: 15, dist: 4.4, stam: 19 }, canBlock: true, ward: true, guard: .7, light: 'c1', heavy: 'pull', skill: 'knot', skillCd: 600, skillName: 'Binding knot',
+    blurb: 'Threads. Ties enemies up, then pulls all of it tight.',
   },
 };
 
@@ -48,6 +55,12 @@ export const MOVES = {
   rift: { su: 24, ac: 4, rc: 32, cd: 16, cn: 24, reach: 2.6, arc: 120, dmg: 34, poise: 60, stam: 0, lunge: 1.4, turn: .08, stop: 10, push: 1.6, heavy: true, wave: true },
   // Wayfarer
   kick: { su: 10, ac: 4, rc: 20, cd: 6, cn: 12, reach: 1.7, arc: 90, dmg: 9, poise: 46, stam: 16, lunge: .7, turn: .2, stop: 7, push: 3.2, heavy: true },
+  // Threadbinder. cast: what leaves her hands. A needle finds its way and leaves a thread behind; `pull` tightens every thread there is, `knot` ties a whole group together
+  c1: { su: 10, ac: 1, rc: 17, cd: 2, cn: 6, dmg: 7, poise: 5, stam: 6, turn: .3, cast: 'needle', side: -1, next: 'c2' },
+  c2: { su: 9, ac: 1, rc: 17, cd: 2, cn: 6, dmg: 7, poise: 5, stam: 6, turn: .3, cast: 'needle', side: 1, next: 'c3' },
+  c3: { su: 15, ac: 1, rc: 22, cd: 5, cn: 13, dmg: 11, poise: 14, stam: 9, turn: .25, cast: 'needle', side: 0, next: 'c1', firm: true },
+  pull: { su: 17, ac: 1, rc: 27, cd: 8, cn: 14, dmg: 10, poise: 13, stam: 15, turn: .2, cast: 'pull', reach: 20, heavy: true },
+  knot: { su: 18, ac: 1, rc: 22, cd: 6, cn: 10, dmg: 10, poise: 24, stam: 0, turn: .25, cast: 'knot', reach: 12, r: 4.2, at: 26, hold: 130, threads: 2, heavy: true },
   // ---- the enemies. then: what may follow at once, [move, chance]; hold: it may wait up to this many ticks at the top of the wind-up, and a
   // glint shows when it lets go; w8: how often it is chosen; step: how fast it follows while winding up; hop: springs away afterwards; stage: from which stage of a boss on.
   // A first blow gives at least .4 s of warning, one that follows another at least .26 s: by then you are watching.

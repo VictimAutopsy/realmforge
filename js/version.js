@@ -1,6 +1,7 @@
 // The number of this version of the game, and what is new in it, in plain words. SHELL: what it needs from the desktop program (desktop/update.js).
-export const VERSION = 9, SHELL = 1;
+export const VERSION = 10, SHELL = 1;
 export const NEWS = {
+  10: ['A third hero: Lyra Sable, the Threadbinder. Her needles leave threads on whatever they hit, and she pulls them all tight at once.', 'Her knot ties a whole group together. Her ward, held up at the last moment, ties the attacker to it or sends a bolt back.', 'With three heroes, two companions can come along again.'],
   9: ['This version installs by itself again. Only playing with a friend needs the newer download.'],
   8: ['Play with a friend in the same house: one opens a game, the other finds it by itself. Over the internet comes next.', 'A friend can come and go in the middle of an adventure. A companion takes the empty place.', 'Every hero is there only once. Two heroes, so two can play; with the next hero it will be three.'],
   7: ['Losing never makes the game easier any more. It hits as hard on the tenth try as on the first.'],

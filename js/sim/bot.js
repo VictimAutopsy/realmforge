@@ -46,7 +46,7 @@ export function botInput(w, p) {
   if (tgt) {
     const [d, e] = tgt, to = Math.atan2(e.x - p.x, e.z - p.z), f = FOES[e.kind]; o.yaw = to; o.lock = e.id;
     if (w.run && f.boss && e.open > 0 && goal(w).still && p.bot.still && e.phase === 3) { if (go(e.x, e.z, e.r + 1.4)) o.b |= B.USE; return o; }
-    if (c.canBlock) {
+    if (c.melee) {
       const gap = d - e.r; if (gap > 2.1) { go(e.x, e.z, e.r + 1.8, gap > 6); if (gap > 2.4) return o; }
       if (p.stam < 26 && !e.open) { o.mx = -Math.sin(to); o.mz = -Math.cos(to); a.rest = 1; return o; } if (a.rest && p.stam < 60 && !e.open) { o.mx = Math.cos(to) * a.side * .7; o.mz = -Math.sin(to) * a.side * .7; return o; } a.rest = 0;
       if (p.st === 'charge') { if (p.chargeT < 47 && (e.st === 'stagger' || e.open)) o.b |= B.HEAVY; return o; }
@@ -55,8 +55,12 @@ export function botInput(w, p) {
       if (p.st !== 'atk' || p.t > MOVES[p.mv].su + MOVES[p.mv].ac) if (w.tick % 5 === 0 || p.st === 'free') tap(B.LIGHT);
       return o;
     }
-    // the bow: keep off, let fly
+    // the bow, or threads: keep off, let fly
     const want = f.boss ? 9 : 7.5; if (d < 4) { o.mx = -Math.sin(to) + Math.cos(to) * a.side * .4; o.mz = -Math.cos(to) - Math.sin(to) * a.side * .4; } else if (d > want + 4 || !sight(p.x, p.z, e.x, e.z)) { if (go(e.x, e.z, d > want + 4 ? want : 1.6)) { o.mx = Math.cos(to) * a.side; o.mz = -Math.sin(to) * a.side; a.push = true; if (!sight(p.x, p.z, e.x, e.z)) slide(w, p, o, a); } if (!sight(p.x, p.z, e.x, e.z)) return o; } else { o.mx = Math.cos(to) * a.side * .5; o.mz = -Math.sin(to) * a.side * .5; if (w.tick % 200 === 0) a.side = -a.side || 1; }
+    if (c.ward) {   // tie them up, and pull when it is worth it
+      const y = standY(w.mod, p.x, p.z) + 1.3; o.pitch = Math.atan2(standY(w.mod, e.x, e.z) + e.h * .55 - y, d); if (p.st === 'atk' && p.t < MOVES[p.mv].su) return o;
+      const th = foes.reduce((n, q) => n + (q.th || 0), 0), group = foes.filter(q => hyp(q.x - e.x, q.z - e.z) < 4).length; if (p.cd <= 0 && d < 11 && (group > 1 || f.boss || d < 5)) { tap(B.SKILL); return o; }
+      if (p.stam > 15 && ((e.th || 0) >= 5 || th >= 8 || e.th * 10 >= e.hp || (e.st === 'atk' && e.th >= 3 && !f.boss && rnd(w) < skill * .1))) { tap(B.HEAVY); return o; } if (p.stam < 22 && !a.rest) a.rest = 1; if (a.rest && p.stam > 60) a.rest = 0; if (!a.rest && w.tick % 6 === 0) tap(B.LIGHT); return o; }
     if (d < 2.1 && p.stam > 20 && p.st !== 'draw') { tap(B.HEAVY); return o; }
     const y0 = standY(w.mod, p.x, p.z) + 1.5, y1 = standY(w.mod, e.x, e.z) + e.h * (f.boss ? .45 : .62), v = 52 / 60, n = d / v; o.pitch = Math.atan2(y1 - y0 + .00105 * n * n, d); o.yaw = Math.atan2(e.x + (e.mvS ? 0 : 0) - p.x, e.z - p.z) + (rnd(w) - .5) * (1 - skill) * .06;
     if (p.cd <= 0 && d < 12 && e.st !== 'dead') { tap(B.SKILL); return o; }

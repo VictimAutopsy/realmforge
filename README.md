@@ -32,7 +32,7 @@ Losing never makes anything easier: how hard it is, is what was chosen, and only
 When the whole party falls the whole fight starts over: full health, first stage, and the ones already beaten are back.
 
 ## Playing with friends
-One for each hero, and no hero twice: two for now, more as heroes are added (`MOST` in `js/net/together.js`). One opens a game, the others come in with six digits, or without any when they are in the same house. They may come and go in the middle of an adventure: a companion has the empty place meanwhile.
+One for each hero, and no hero twice: three for now, a fourth with the next hero (`MOST` in `js/net/together.js`). One opens a game, the others come in with six digits, or without any when they are in the same house. They may come and go in the middle of an adventure: a companion has the empty place meanwhile.
 The machines talk to each other directly where they can. How they meet over the internet: `server/README.md`.
 
 ## Settings
@@ -63,5 +63,4 @@ feel their own moves at once, one invisible director that the screen never menti
 
 ## Not here yet
 
-Playing with other people over a real line (the rules for it are tested on a pretend one), voices, more than two heroes, gear and levels, the other regions,
-and anybody's opinion: bots play it well, but no person has judged how it feels.
+Playing over the internet between two real machines (it is built, and waits for its room: `server/README.md`), voices, more than three heroes, gear and levels, and the other regions.

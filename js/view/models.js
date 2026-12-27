@@ -47,6 +47,45 @@ function idris() {
     P.bend = (k, body, wr, wl) => { P.arms[0].rotation.x = -k * .28; P.arms[1].rotation.x = k * .28; const e = s => a.set(0, .7 * s, -.05).applyAxisAngle(b.set(1, 0, 0), -k * .28 * s).applyQuaternion(w.quaternion).add(w.position); const p = sg.attributes.position; e(1); p.setXYZ(0, a.x, a.y, a.z); const ax = a.x, ay = a.y, az = a.z; e(-1); p.setXYZ(2, a.x, a.y, a.z); if (k > .02) p.setXYZ(1, wr.x, wr.y, wr.z); else p.setXYZ(1, (ax + a.x) / 2, (ay + a.y) / 2, (az + a.z) / 2); p.needsUpdate = true; ar.visible = k > .02; if (ar.visible) { d.subVectors(wl, wr).normalize(); ar.position.copy(wr).addScaledVector(d, .4); ar.quaternion.setFromUnitVectors(b.set(0, 0, 1), d); } };
   } }); return P;
 }
+function lyra() {
+  const skin = 0xb98f64, ind = mat(0x5d5a83, { rough: .85 }), ind2 = mat(0x484569, { rough: .9 }), iv = mat(0xddd2bb, { rough: .55 }), hair = mat(0xb9aecb, { rough: .5 }), br = mat(0x9a7446, { metal: .45, rough: .45 }), st = mat(0xb08a4e, { rough: .7 }), up = new THREE.Vector3(0, 1, 0), fw = new THREE.Vector3(0, 0, 1);
+  const P = new Person({ size: .93, wide: .9, limb: .9, hold: 'cast', skin: mat(skin, { rough: .6, amt: .1 }), sleeve: ind, fore: br, leg: mat(0x625c66), shin: mat(0x6a5240), boot: mat(0x584234), torso: ind, hand: iv, dress(P, k) {
+    face(P, k, skin, { hair: 0x8d82a0, eye: 0x7d7399 }); const h = P.head, fr = mat(0x8a5f3e, { rough: .8, amt: 0 });
+    // the bob: short on her right, down to the jaw and past it on her left
+    h.add(mesh(S(.126 * k, 1, 1, 1.04), hair, 0, .162 * k, -.022 * k), plate(.05 * k, .15 * k, .17 * k, hair, -.108 * k, .1 * k, -.025 * k, 0, 0, .06), plate(.055 * k, .24 * k, .18 * k, hair, .112 * k, .06 * k, -.005, -.06, 0, -.1), plate(.21 * k, .18 * k, .07 * k, hair, 0, .08 * k, -.105 * k, .08), plate(.13 * k, .055 * k, .05 * k, hair, .045 * k, .205 * k, .1 * k, .3, 0, -.35), plate(.07 * k, .05 * k, .05 * k, hair, -.06 * k, .21 * k, .095 * k, .3, 0, .4));
+    for (const [x, y] of [[-.05, .098], [-.066, .108], [-.034, .104], [.05, .098], [.066, .108], [.034, .104], [0, .112], [-.076, .096], [.078, .098]]) h.add(mesh(S(.0032 * k), fr, x * k, y * k, (.121 - Math.abs(x) * .42) * k)); h.add(mesh(S(.0075 * k, 1, .8, .5), mat(0x5a3524, { amt: 0 }), -.053 * k, .083 * k, .1 * k));
+    const c = P.chest, p = P.pel; c.add(plate(.3 * k, .07 * k, .22 * k, ind2, 0, .49 * k, -.005, .05), plate(.12 * k, .34 * k, .04 * k, mat(0xd8cdb6), 0, .3 * k, .118 * k, -.04), plate(.05 * k, .4 * k, .03 * k, ind2, .085 * k, .28 * k, .135 * k, -.04, 0, .07), plate(.05 * k, .4 * k, .03 * k, ind2, -.085 * k, .28 * k, .135 * k, -.04, 0, -.07));
+    for (const s of [-1, 1]) { c.add(plate(.15 * k, .06 * k, .19 * k, ind2, s * .2 * k, .43 * k, 0, 0, 0, s * -.35), mesh(rbox(.006, .4 * k, .006, .002), st, s * .112 * k, .28 * k, .148 * k, -.04, 0, s * .07), mesh(rbox(.006, .36 * k, .006, .002), st, s * .06 * k, .26 * k, -.142 * k, 0, 0, s * .22)); }
+    c.add(mesh(new THREE.TorusGeometry(.055 * k, .004, 5, 24), st, 0, .33 * k, -.143 * k), mesh(new THREE.TorusGeometry(.032 * k, .004, 5, 20), st, 0, .33 * k, -.144 * k), mesh(cyl(.014 * k, .014 * k, .02), br, 0, .13 * k, .14 * k, Math.PI / 2));
+    // a coat for working in: pockets, and split at the hips so that she can run
+    p.add(mesh(cyl(.165 * k, .172 * k, .055 * k, 16), leather, 0, .1 * k, 0), mesh(rbox(.05 * k, .045 * k, .02 * k, .008), br, 0, .1 * k, .165 * k), plate(.1 * k, .12 * k, .06 * k, leather, -.165 * k, .0, .05 * k)); for (const s of [-1, 1]) { const tail = group(plate(.17 * k, .66 * k, .024 * k, ind, 0, -.33 * k, 0), mesh(rbox(.007, .6 * k, .007, .002), st, s * .07 * k, -.33 * k, -.013), mesh(rbox(.15 * k, .007, .007, .002), st, 0, -.61 * k, -.013)); tail.position.set(s * .088 * k, .06 * k, -.125 * k); tail.rotation.set(.16, 0, s * .1); p.add(tail); const fl = group(plate(.15 * k, .34 * k, .024 * k, ind, 0, -.17 * k, 0), plate(.09 * k, .1 * k, .03 * k, ind2, 0, -.13 * k, .01), mesh(rbox(.13 * k, .006, .006, .002), st, 0, -.31 * k, .013)); fl.position.set(s * .125 * k, .06 * k, .1 * k); fl.rotation.set(-.12, s * .5, s * .12); p.add(fl); }
+    for (const d of ['L', 'R']) { P.p['fa' + d].add(plate(.088 * k, .16 * k, .088 * k, iv, 0, .01, 0), mesh(cyl(.052 * k, .056 * k, .03 * k, 14), br, 0, .1 * k, 0), mesh(cyl(.044 * k, .046 * k, .02 * k, 14), br, 0, -.11 * k, 0)); P.p['sh' + d].add(plate(.105 * k, .08 * k, .115 * k, leather, 0, .13 * k, 0)); }
+    // three rings. How they stand says which spell it is, before anything happens
+    const R0 = .084 * k; P.ring = [0, 1, 2].map(i => { const gl = new THREE.MeshBasicMaterial({ color: GOLDG }), g = group(mesh(new THREE.TorusGeometry(R0, .0072 * k, 8, 30).rotateX(Math.PI / 2), iv), mesh(new THREE.TorusGeometry(R0 * 1.075, .0058 * k, 5, 30).rotateX(Math.PI / 2), gl), ...[0, 1, 2].map(j => { const a = j * 2.094 + i; return mesh(rbox(.024 * k, .018 * k, .022 * k, .005), br, Math.sin(a) * R0, 0, Math.cos(a) * R0, 0, a); })); g.children.forEach(m => m.castShadow = false); P.body.add(g); return { g, gl, on: 0, p: new THREE.Vector3(), q: new THREE.Quaternion() }; });
+    // the ward: two triangles in the largest ring, drawn only while she holds it
+    const gold = P.wardM = new THREE.MeshBasicMaterial({ color: GOLDG }), W = P.ward = new THREE.Group(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3, b = a + Math.PI * 2 / 3, x0 = Math.sin(a), z0 = Math.cos(a), x1 = Math.sin(b), z1 = Math.cos(b), m = mesh(cyl(.022, .022, Math.hypot(x1 - x0, z1 - z0), 5), gold, (x0 + x1) / 2, 0, (z0 + z1) / 2); m.quaternion.setFromUnitVectors(up, new THREE.Vector3(x1 - x0, 0, z1 - z0).normalize()); m.castShadow = false; W.add(m); } P.body.add(W); P.wk = 0;
+    const v = new THREE.Vector3(), d = new THREE.Vector3(), q = new THREE.Quaternion(), mid = new THREE.Vector3(), first = { v: true };
+    P.rings = (a, dt, wr, wl, wd) => {
+      const mv = a.mv, m = mv && MOVES[mv], wind = m ? Math.min(1, a.t / m.su) : 0, gone = m && a.t > m.su + m.ac + m.rc * .45, f = first.v ? 1 : 1 - Math.exp(-(m || a.block ? 26 : 11) * dt); first.v = false; mid.addVectors(wr, wl).multiplyScalar(.5);
+      P.ring.forEach((r, i) => {
+        let sc = 1, lit = a.cold === undefined || i < (1 - a.cold) * 3 - .001 || a.cold <= 0 ? .55 : .06;
+        if (a.block) { d.copy(fw); v.copy(wr).addScaledVector(d, .14 + .03 * i); sc = [1.3, 2.5, 3.7][i]; lit = 1.3; }
+        else if (m && !gone) {
+          lit = .6 + wind * 1.2;
+          if (mv === 'c1' || mv === 'c2') { const hand = mv === 'c1' ? wr : wl; d.set(0, Math.sin(a.pitch || 0), Math.cos(a.pitch || 0)); v.copy(hand).addScaledVector(d, .09 + .075 * i * k); sc = 1.15 - i * .27; }
+          else if (mv === 'c3') { d.set(0, Math.sin(a.pitch || 0), Math.cos(a.pitch || 0)); const an = i * 2.094; v.copy(mid).addScaledVector(d, .16); v.x += Math.sin(an) * .1; v.y += Math.cos(an) * .1; sc = 1.1; }
+          else if (mv === 'pull') { d.copy(fw); if (i < 2) v.copy(i ? wl : wr).addScaledVector(d, .06); else { v.copy(mid); v.z += .2; sc = 1.7; } }
+          else { d.copy(up); v.copy(mid); const o = a.t > m.su; v.y += o ? -.1 : .14 + i * .07; v.z += o ? .3 : 0; sc = (o ? [3.4, 2.4, 1.4] : [2.6, 1.8, 1])[i] * (.5 + wind * .5); }
+        } else { const o = P.p.faR; d.copy(up).applyQuaternion(o.quaternion); v.copy(o.position).addScaledVector(d, (i - .7) * .1 * k); }
+        q.setFromUnitVectors(up, d); r.g.position.lerp(v, f); r.g.quaternion.slerp(q, f); r.g.scale.lerp(d.setScalar(sc), f); r.on += (lit - r.on) * (1 - Math.exp(-14 * dt)); r.gl.color.setRGB(.95 * r.on, .5 * r.on, .08 * r.on);
+      });
+      P.wk += ((a.block ? 1 : 0) - P.wk) * (1 - Math.exp(-20 * dt)); W.visible = P.wk > .03; if (W.visible) { W.position.copy(P.ring[2].g.position); W.quaternion.copy(P.ring[2].g.quaternion); W.scale.setScalar(R0 * 3.7 * P.wk); const g = .9 + (a.flash || 0); gold.color.setRGB(.95 * g, .5 * g, .08 * g); }
+    };
+  } }); return P;
+}
+const gold = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.25, .7, .14) });
+/** what the Threadbinder throws: a sliver of light */
+export function needle() { const g = group(mesh(cone(.022, .34, 5), gold, 0, 0, .08, Math.PI / 2), mesh(cone(.022, .12, 5), gold, 0, 0, -.15, -Math.PI / 2)); g.children.forEach(c => c.castShadow = false); return g; }
 export function arrow(pin) { const g = group(mesh(cyl(.007, .007, .78), mat(0xc9b88f), 0, 0, 0, Math.PI / 2), mesh(cone(.02, .08), pin ? new THREE.MeshBasicMaterial({ color: GOLDG }) : steel, 0, 0, .42, Math.PI / 2), mesh(rbox(.06, .003, .1, .001), mat(0xc08a35), 0, 0, -.34), mesh(rbox(.003, .06, .1, .001), mat(0xc08a35), 0, 0, -.34)); g.children.forEach(c => c.castShadow = false); return g; }
 const crown = (o = {}) => new Person({ size: o.heavy ? 1.05 : 1, wide: o.heavy ? 1.2 : .95, limb: o.heavy ? 1.15 : 1, hold: o.hold, shield: o.heavy, skin: mat(0xc49a78, { rough: .6, amt: .1 }), sleeve: mat(o.heavy ? 0x2d3440 : 0x52647a), fore: o.heavy ? mat(BLUE, { rough: .5 }) : leather, leg: mat(0x2f3643), shin: o.heavy ? mat(BLUE, { rough: .5 }) : mat(0x3b3f48), boot: mat(0x2a2622), torso: mat(o.heavy ? 0x2d3440 : 0x5a6f88), hand: mat(0x40352b), dress(P, k) {
   const bl = mat(BLUE, { rough: .48 }), c = P.chest; face(P, k, [0xc49a78, 0x8a5b3e, 0xe0b594][Math.floor(rr(0, 3))], { hair: 0x3a2c20 });
@@ -123,6 +162,6 @@ export class Guardian {
 }
 export function build(kind) {
   reseed(31 + kind.length * 7);
-  return kind === 'rift' ? rhea() : kind === 'way' ? idris() : kind === 'enforcer' || kind === 'soldier' ? crown({ heavy: true, hold: 'mace' }) : kind === 'marksman' ? crown({ hold: 'xbow' }) : kind === 'rootbound' ? rootbound() : kind === 'hound' ? new Hound() : kind === 'guardian' ? new Guardian()
+  return kind === 'rift' ? rhea() : kind === 'way' ? idris() : kind === 'thread' ? lyra() : kind === 'enforcer' || kind === 'soldier' ? crown({ heavy: true, hold: 'mace' }) : kind === 'marksman' ? crown({ hold: 'xbow' }) : kind === 'rootbound' ? rootbound() : kind === 'hound' ? new Hound() : kind === 'guardian' ? new Guardian()
     : kind === 'marrow' ? folk({ cloth: 0x6b5a6e, hood: 0xd8ceb8, hair: 0x77706a, skin: 0xa87656, wide: 1.1, skirt: .75 }) : kind === 'ada' ? folk({ cloth: 0x4c6a68, hair: 0x5a2f1c, bun: true, size: .9, skirt: .6, more: (P, k) => P.pel.add(mesh(rbox(.2 * k, .24 * k, .08 * k, .02), leather, .2 * k, -.05, 0), mesh(rbox(.16 * k, .2 * k, .05 * k, .01), mat(PAL.parch), .21 * k, .02, .02)) }) : folk({ cloth: 0x7b6a4e, hair: 0x3b2c20, hood: 0x6a5a45 });
 }

@@ -2,13 +2,13 @@
 // 1. only so many may attack at once, and never two starting at the same moment (turns);
 // 2. those who wait keep their distance and spread out, so the danger can be read;
 // 3. a blow from behind somebody's back is announced for longer, and every blow locks its direction before it lands.
-import { MOVES, FOES, DIFF } from './data.js';
+import { MOVES, FOES, DIFF, RULES as R } from './data.js';
 import { hyp, wrap, turnTo, clamp, nav, sight } from './geo.js';
 import { rnd, emit, alive, moveBy, inArc, hurtPlayer, addZone, foeOk } from './sim.js';
 
 export function makeFoe(w, kind, x, z, enc, o = {}) {
   const f = FOES[kind], n = w.players.length, hp = Math.round(f.hp * DIFF[w.diff].hp * (f.boss ? n * 1.08 - .08 : 1 + (n - 1) * .6));
-  const e = { id: w.nid++, team: 'e', kind, x, z, hx: x, hz: z, yaw: o.yaw ?? Math.PI, vx: 0, vz: 0, r: f.r, h: f.h, hp, maxHp: hp, poise: f.poise, poiseW: 0, gp: f.guard || 0, st: o.st || 'idle', t: 0, mv: null, hit: [], stop: 0, cd: 40 + Math.floor(rnd(w) * 60), tgt: 0, side: rnd(w) < .5 ? 1 : -1, enc, extra: 0, n: 0, pin: 0, phase: 1, dur: 0, open: 0, count: 0 };
+  const e = { id: w.nid++, team: 'e', kind, x, z, hx: x, hz: z, yaw: o.yaw ?? Math.PI, vx: 0, vz: 0, r: f.r, h: f.h, hp, maxHp: hp, poise: f.poise, poiseW: 0, gp: f.guard || 0, st: o.st || 'idle', t: 0, mv: null, hit: [], stop: 0, cd: 40 + Math.floor(rnd(w) * 60), tgt: 0, side: rnd(w) < .5 ? 1 : -1, enc, extra: 0, n: 0, pin: 0, th: 0, thT: 0, phase: 1, dur: 0, open: 0, count: 0 };
   w.foes.push(e); return e;
 }
 const set = (e, st) => { e.st = st; e.t = 0; };
@@ -19,6 +19,7 @@ export function foeHit(w, p, e, dmg, poise, o) {
   const f = FOES[e.kind]; if (e.st === 'stand') { emit(w, 'provoke', { id: e.id, enc: e.enc }); for (const x of w.foes) if (x.enc === e.enc && x.st === 'stand') set(x, 'move'); }
   const facing = p ? Math.abs(wrap(Math.atan2(p.x - e.x, p.z - e.z) - e.yaw)) < 1.05 : false; if (w.tick > (e.stopW || 0)) { e.stop = f.boss ? Math.min(3, o.stop || 0) : o.stop || 0; e.stopW = w.tick + e.stop + 16; }   // many hands must not hold one enemy still
   if (p && e.st !== 'atk') e.tgt = p.id;
+  if (o.heavy && !o.threads && e.th > 0) { const n = e.th; e.th = 0; dmg += R.snapDmg * n; poise += R.snapPoise * n; emit(w, 'taut', { id: e.id, by: p?.id, n }); }   // a heavy blow of anybody breaks the threads, and that hurts
   if (f.guard && e.st === 'move' && facing && e.gp > 0 && !e.pin) {        // his shield is up: light blows wear it, heavy ones break it
     e.gp -= poise * (o.heavy ? 2 : .8); dmg *= o.heavy ? .45 : .12; emit(w, 'clank', { id: e.id, by: p?.id }); if (!o.shot && !o.heavy && p && e.gp > 0 && (e.clk = (e.clk || 0) + 1) >= 3 && w.diff !== 'story' && room(w, e)) { e.clk = 0; e.gp = Math.max(e.gp, 12); begin(w, e, 'bash', p); }   // he answers whoever only knows the light blow
    
@@ -28,7 +29,7 @@ export function foeHit(w, p, e, dmg, poise, o) {
     else if (e.st === 'stagger') dmg *= 1.25;
     const wind = e.st === 'atk' && e.t < MOVES[e.mv].su + e.extra; e.poise -= poise * (wind && o.heavy ? 1.5 : 1); e.poiseW = 200;
     if (e.poise <= 0 && e.st !== 'stagger') { if (f.boss) { if (e.open <= 0) reset(w, e); } else { if (wind) emit(w, 'cut', { id: e.id }); set(e, 'stagger'); e.dur = f.stagger; e.poise = f.poise; } }
-    else if (!f.boss && !wind && e.st === 'move' && !f.guard) { set(e, 'flinch'); }
+    else if (!f.boss && !wind && !o.soft && e.st === 'move' && !f.guard) { set(e, 'flinch'); }
   }
   if (o.pin && !f.boss) { e.pin = 170; }
   if (!f.boss && o.push) { e.vx += Math.sin(o.dir) * o.push * 3.4; e.vz += Math.cos(o.dir) * o.push * 3.4; }
@@ -47,7 +48,7 @@ export function stepFoe(w, e) {
   if (e.stop > 0) { e.stop--; return; }
   e.t++; const f = FOES[e.kind];
   e.vx *= .86; e.vz *= .86; if (Math.abs(e.vx) + Math.abs(e.vz) > .05 && e.st !== 'dead') moveBy(w, e, e.vx / 60, e.vz / 60);
-  if (e.cd > 0) e.cd--; if (e.pin > 0) e.pin--;
+  if (e.cd > 0) e.cd--; if (e.pin > 0) e.pin--; if (e.thT > 0 && --e.thT === 0) e.th = 0;
   if (e.poiseW > 0) e.poiseW--; else e.poise = Math.min(f.poise, e.poise + .4); if (f.guard && e.st === 'move') e.gp = Math.min(f.guard, e.gp + .1);
   switch (e.st) {
     case 'move': think(w, e, f); break;

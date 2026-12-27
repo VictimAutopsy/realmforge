@@ -2,7 +2,9 @@
 import { B } from '../sim/data.js'; import { pick, named } from './pads.js';
 export const DEF = { light: 'Mouse0', heavy: 'KeyF', block: 'Mouse2', dodge: 'Space', sprint: 'ShiftLeft', skill: 'KeyQ', drink: 'KeyR', use: 'KeyE', lock: 'KeyT', view: 'KeyV', fwd: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD' };
 export const PAD = { light: 5, heavy: 7, block: 4, dodge: 1, sprint: 10, skill: 3, drink: 2, use: 0, lock: 11, view: 12 };   // Menu (9) always pauses
-export const NAMES = { light: 'Light attack / draw', heavy: 'Heavy attack (hold) / kick', block: 'Block, parry / aim', dodge: 'Dodge', sprint: 'Sprint', skill: 'Skill', drink: 'Drink a draught', use: 'Use, help up', lock: 'Lock on', view: 'First or third person', fwd: 'Walk forward', back: 'Walk back', left: 'Walk left', right: 'Walk right' };
+export const NAMES = { light: 'Light attack / draw / needle', heavy: 'Heavy attack (hold) / kick / pull', block: 'Block, parry / aim / ward', dodge: 'Dodge', sprint: 'Sprint', skill: 'Skill', drink: 'Drink a draught', use: 'Use, help up', lock: 'Lock on', view: 'First or third person', fwd: 'Walk forward', back: 'Walk back', left: 'Walk left', right: 'Walk right' };
+/** those who aim have it on the trigger, and the other one on the bumper */
+const AIMS = new Set(['way', 'thread']);
 const BIT = { light: B.LIGHT, heavy: B.HEAVY, block: B.BLOCK, dodge: B.DODGE, sprint: B.SPRINT, skill: B.SKILL, drink: B.DRINK, use: B.USE };
 const BN = ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L3', 'R3', 'D-pad ▲', 'D-pad ▼', 'D-pad ◀', 'D-pad ▶']; let idNow = ''; export const padLabel = i => named(BN[i], idNow);
 export const label = c => c === 'Mouse0' ? 'LMB' : c === 'Mouse1' ? 'MMB' : c === 'Mouse2' ? 'RMB' : c.startsWith('Mouse') ? 'M' + (+c.slice(5) + 1) : c.replace(/^Key|^Digit/, '').replace('ShiftLeft', 'Shift').replace('ControlLeft', 'Ctrl').replace('AltLeft', 'Alt').replace('Arrow', '');
@@ -30,9 +32,9 @@ export class Input {
   tap(c) { return this.taps.has(c); }
   bits(cls) {
     let b = 0; const s = this.set, k = s.keys, q = s.pad, still = !this.move().some(Boolean); for (const a in BIT) if (!(a === 'sprint' && s.sprintK === 'once') && !(a === 'block' && s.block === 'once')) if (this.keys.has(k[a]) || this.taps.has(k[a])) b |= BIT[a]; const p = this.p; if (still) this.runK = false; if (this.runK && s.sprintK === 'once') b |= B.SPRINT; if (this.blockOn && s.block === 'once') b |= B.BLOCK;
-    if (p.length) { const bow = cls === 'way', free = !Object.values(q).includes(6); if (p[bow ? q.heavy : q.light]) b |= B.LIGHT; if (p[bow ? q.light : q.heavy]) b |= B.HEAVY; if ((p[q.block] && s.block !== 'once') || (free && p[6])) b |= B.BLOCK; for (const a of ['dodge', 'skill', 'drink', 'use']) if (p[q[a]]) b |= BIT[a]; if (this.hit(q.sprint)) this.sprintOn = !this.sprintOn; if (Math.hypot(this.stick[0], this.stick[1]) < .5) this.sprintOn = false; if (s.sprintP === 'hold' ? p[q.sprint] : this.sprintOn) b |= B.SPRINT; } return b;
+    if (p.length) { const bow = AIMS.has(cls), free = !Object.values(q).includes(6); if (p[bow ? q.heavy : q.light]) b |= B.LIGHT; if (p[bow ? q.light : q.heavy]) b |= B.HEAVY; if ((p[q.block] && s.block !== 'once') || (free && p[6])) b |= B.BLOCK; for (const a of ['dodge', 'skill', 'drink', 'use']) if (p[q[a]]) b |= BIT[a]; if (this.hit(q.sprint)) this.sprintOn = !this.sprintOn; if (Math.hypot(this.stick[0], this.stick[1]) < .5) this.sprintOn = false; if (s.sprintP === 'hold' ? p[q.sprint] : this.sprintOn) b |= B.SPRINT; } return b;
   }
   move() { const k = this.keys, q = this.set.keys, own = Object.values(q), h = (a, w) => k.has(q[a]) || (k.has(w) && !own.includes(w)) ? 1 : 0, x = h('right', 'ArrowRight') - h('left', 'ArrowLeft'), y = h('fwd', 'ArrowUp') - h('back', 'ArrowDown'); if (x || y) { const l = Math.hypot(x, y); return [x / l, y / l]; } return [this.stick[0], -this.stick[1]]; }
-  name(a, cls) { if (!this.pad) return label(this.set.keys[a]); return named(BN[this.set.pad[cls === 'way' && a === 'light' ? 'heavy' : cls === 'way' && a === 'heavy' ? 'light' : a]], this.id); }
+  name(a, cls) { if (!this.pad) return label(this.set.keys[a]); return named(BN[this.set.pad[AIMS.has(cls) && a === 'light' ? 'heavy' : AIMS.has(cls) && a === 'heavy' ? 'light' : a]], this.id); }
   end() { this.taps.clear(); this.dx = this.dy = 0; }
 }

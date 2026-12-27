@@ -26,6 +26,16 @@ A co-op fantasy action game after the owner's Game Bible (not in this repository
   They are true at once, without a new start: the desktop program refuses a page that loads itself again. The quality of the picture makes a new canvas and `Show` (`grow`), so nothing may hold on to the old `show` or `#c`.
   Buttons and keys are asked for through `set.pad` and `set.keys`, never by number; only Menu (9), Escape and the menus themselves are fixed.
 
+## The heroes
+Three so far (`CLASSES` in `js/sim/data.js`), each with a different answer to the same fight:
+- **Rhea, Riftbreaker** (`rift`): close by. Blocks, parries, breaks a stance.
+- **Idris, Wayfarer** (`way`): from far off, drawing and aiming. No block.
+- **Lyra, Threadbinder** (`thread`): the middle distance, and groups. Needles (`c1`-`c3`) turn towards their target and leave a thread (`e.th`, at most `RULES.threads`); `pull` uses up every thread at once, hurting by their number and dragging;
+  `knot` gathers a group, ties it and holds it; her block is a ward that ties whoever strikes it at the last moment, or sends a bolt back. A heavy blow of anybody else breaks threads for extra damage, which is what makes her good company.
+  Strong against many, weakest alone against the boss. Measured with the simulated player, alone on Adventurer: she falls about as often as the other two. How her three rings stand says which spell it is before it happens (`P.rings` in `js/view/models.js`);
+  gold is only for spells, and the rings' light shows how far the knot has recovered.
+A new hero needs: an entry in `CLASSES`, its moves in `MOVES`, poses in `SWING` and `HOLD` (`js/view/rig.js`), a body in `models.js`, a place in `warm()`, something for the companion's mind in `bot.js`, hints in `events()` in `main.js`, rules in `tests/rules.mjs` and parties in `tests/runs.mjs`.
+
 ## Playing together
 **On hold** (the owner, 27 December: no way to test it yet). It is built and works in the same house. Still to do: the owner sets up the room (`server/README.md`), its address goes into `js/net/where.json`, then two real machines try it.
 `SHELL` stays 1 in `js/version.js`, so that older programs keep updating: without `desktop.near` and without an address the menu entry is simply not there. The newer program is SHELL 2.

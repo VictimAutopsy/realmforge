@@ -144,35 +144,43 @@ function begin(w, p, c, inp, held) {
   if (p.winded || p.stam <= 0) { if (p.buf.t === 1) emit(w, 'no', { id: p.id, why: 'breath' }); return false; }
   if (a === 'light') {
     if (c.light === 'draw') { p.buf = null; p.draw = 0; p.aim = undefined; go(p, 'draw'); emit(w, 'draw', { id: p.id }); return true; }
+    if (c.light === 'c1') { attack(w, p, 'c1', inp); return true; }
     if (p.rip > 0) { p.rip = 0; attack(w, p, 'riposte', inp); return true; }
     attack(w, p, p.st === 'free' && p.sprint && hyp(p.vx, p.vz) > 5 ? 'run' : 'l1', inp); return true;
   }
   if (a === 'heavy') {
+    if (c.heavy === 'pull') { if (!w.foes.some(e => foeOk(e) && e.th > 0 && hyp(e.x - p.x, e.z - p.z) < MOVES.pull.reach)) { p.buf = null; emit(w, 'no', { id: p.id, why: 'thread' }); return false; } attack(w, p, 'pull', inp); return true; }
     if (c.heavy === 'kick') { attack(w, p, 'kick', inp); return true; }
     p.buf = null; aimNow(w, p, inp); p.chargeT = 0; p.mv = 'h'; go(p, 'charge'); emit(w, 'swing', { id: p.id, mv: 'charge' }); return true;
   }
   return false;
 }
 /** a little help with the direction of a blow: only towards something already nearly in front. The same in every camera. */
-function aimNow(w, p, inp) {
-  let best = null, bd = 1e9; const lock = p.lock && w.foes.find(e => e.id === p.lock && foeOk(e));
+function aimNow(w, p, inp, far) {
+  let best = null, bd = 1e9; if (far) return aimFar(w, p, inp, far); const lock = p.lock && w.foes.find(e => e.id === p.lock && foeOk(e));
   if (lock) best = lock; else for (const e of w.foes) { if (!foeOk(e) || e.st === 'stand') continue; const d = hyp(e.x - p.x, e.z - p.z) - e.r; if (d > 4.2) continue; const off = Math.abs(wrap(Math.atan2(e.x - p.x, e.z - p.z) - inp.yaw)); if (off > .75) continue; const s = d + off * 3; if (s < bd) { bd = s; best = e; } }
+  p.aimId = best ? best.id : 0; p.aim = best ? Math.atan2(best.x - p.x, best.z - p.z) : inp.yaw;
+}
+/** for what flies: whoever is nearest to the middle of the view, and to be seen from here */
+function aimFar(w, p, inp, far) {
+  let best = null, bd = 1e9; for (const e of w.foes) { if (!foeOk(e)) continue; const d = hyp(e.x - p.x, e.z - p.z); if (d - e.r > far) continue; const off = Math.abs(wrap(Math.atan2(e.x - p.x, e.z - p.z) - inp.yaw)); if (e.id !== p.lock && (off > .3 + Math.atan(e.r / Math.max(d, .5)) || e.st === 'stand' && off > .12)) continue; if (!sight(p.x, p.z, e.x, e.z, 1.4)) continue; const s = e.id === p.lock ? -1 : off * 6 + d * .06; if (s < bd) { bd = s; best = e; } }
   p.aimId = best ? best.id : 0; p.aim = best ? Math.atan2(best.x - p.x, best.z - p.z) : inp.yaw;
 }
 export const foeOk = e => e.st !== 'dead' && e.st !== 'yield' && e.st !== 'leave' && e.st !== 'gone';
 function attack(w, p, mv, inp, skip = 0) {
-  const m = MOVES[mv]; p.buf = null; aimNow(w, p, inp); p.mv = mv; p.hit = []; p.block = false; spend(p, m.stam); go(p, 'atk'); p.t = skip; emit(w, 'swing', { id: p.id, mv });
+  const m = MOVES[mv]; p.buf = null; aimNow(w, p, inp, m.cast ? m.cast === 'knot' ? m.reach : 15 : 0); p.mv = mv; p.hit = []; p.block = false; spend(p, m.stam); go(p, 'atk'); p.t = skip; emit(w, 'swing', { id: p.id, mv });
 }
 function swing(w, p, c, inp, held, mx, mz) {
   const m = MOVES[p.mv], end = m.su + m.ac;
   if (p.t <= m.su) { const e = p.aimId && w.foes.find(o => o.id === p.aimId); if (e && foeOk(e)) p.aim = Math.atan2(e.x - p.x, e.z - p.z); p.yaw = turnTo(p.yaw, p.aim, m.turn); }
+  if (m.cast) { if (!p.aimId && p.t <= m.su) p.aim = inp.yaw; const sp = p.root > 0 ? 0 : c.guardSpeed; walk(w, p, mx * sp, mz * sp, .2); if (p.t === m.su + 1) cast(w, p, m, inp); if (m.cast === 'needle' && !p.buf && held & B.LIGHT && p.t >= end + m.cn && !p.winded) { attack(w, p, m.next, inp); return; } }
   // the step into the blow; it stops where the enemy stands
-  if (p.t <= end && p.root <= 0) {
+  else if (p.t <= end && p.root <= 0) {
     let v = m.lunge / end; const fx = Math.sin(p.yaw), fz = Math.cos(p.yaw);
     for (const e of w.foes) if (foeOk(e)) { const ex = e.x - p.x, ez = e.z - p.z, f = ex * fx + ez * fz; if (f > 0 && Math.abs(ex * fz - ez * fx) < e.r + .3 && f < e.r + p.r + .45) v = 0; }
     p.vx = fx * v * 60; p.vz = fz * v * 60; moveBy(w, p, fx * v, fz * v);
   } else walk(w, p, 0, 0, .2);
-  if (p.t > m.su && p.t <= end) {
+  if (!m.cast && p.t > m.su && p.t <= end) {
     for (const e of w.foes) if (foeOk(e) && !p.hit.includes(e.id) && inArc(p, e, m)) {
       p.hit.push(e.id); const back = e.st === 'move' || e.st === 'stagger';
       foeHit(w, p, e, m.dmg, m.poise, { heavy: !!m.heavy, push: m.push, stop: m.stop, dir: Math.atan2(e.x - p.x, e.z - p.z) }); p.stop = Math.max(p.stop, m.stop);
@@ -198,6 +206,30 @@ function dodge(w, p, c, dx, dz) {
   p.buf = null; if (!dx && !dz) { dx = -Math.sin(p.yaw); dz = -Math.cos(p.yaw); } const l = hyp(dx, dz) || 1; p.dx = dx / l; p.dz = dz / l;
   spend(p, c.dodge.stam); p.block = false; p.mv = null; go(p, 'dodge'); emit(w, 'dodge', { id: p.id }); return true;
 }
+/** what the Threadbinder does with her hands, at the moment it leaves them */
+function cast(w, p, m, inp) {
+  const e = p.aimId && w.foes.find(o => o.id === p.aimId && foeOk(o));
+  if (m.cast === 'needle') {
+    const d = e ? hyp(e.x - p.x, e.z - p.z) : 9, yaw = p.yaw + m.side * .3 * Math.min(1, d / 8), y = standY(w.mod, p.x, p.z) + 1.3, sp = 23 / 60, pt = e ? Math.atan2(standY(w.mod, e.x, e.z) + e.h * .55 - y, d) : p.pitch;
+    w.shots.push({ id: w.nid++, kind: 'needle', team: 'p', src: p.id, tgt: e ? e.id : 0, x: p.x + Math.sin(yaw) * .45, y, z: p.z + Math.cos(yaw) * .45, vx: Math.sin(yaw) * Math.cos(pt) * sp, vy: Math.sin(pt) * sp, vz: Math.cos(yaw) * Math.cos(pt) * sp, dmg: m.dmg, poise: m.poise, firm: !!m.firm, life: 42 });
+  } else if (m.cast === 'pull') {
+    const all = w.foes.filter(o => foeOk(o) && o.th > 0 && hyp(o.x - p.x, o.z - p.z) < m.reach); if (!all.length) return;
+    // one alone comes towards her, several are thrown together
+    const one = all.length < 2, cx = one ? p.x : all.reduce((s, o) => s + o.x, 0) / all.length, cz = one ? p.z : all.reduce((s, o) => s + o.z, 0) / all.length;
+    for (const o of all) { const n = o.th; o.th = 0; emit(w, 'taut', { id: o.id, by: p.id, n }); foeHit(w, p, o, m.dmg * n, m.poise * n, { heavy: true, threads: true, shot: true, stop: 3 + n, dir: Math.atan2(cx - o.x, cz - o.z) }); drag(o, cx, cz, one ? 2.6 : 1.1, .7 * n); }
+  } else if (m.cast === 'knot') {
+    const d = e ? Math.min(m.reach, hyp(e.x - p.x, e.z - p.z)) : 7; addZone(w, { kind: 'circle', knot: true, team: 'p', src: p.id, x: p.x + Math.sin(p.yaw) * d, z: p.z + Math.cos(p.yaw) * d, r: m.r, at: m.at, yaw: p.yaw });
+  }
+}
+/** pulled towards a point, but no nearer than gap and no further than far. What is too big stays where it is */
+function drag(e, x, z, gap, far) { if (FOES[e.kind].boss || !foeOk(e)) return; const dx = x - e.x, dz = z - e.z, d = hyp(dx, dz), n = clamp(d - gap, 0, far) * 8.4; if (d > .01) { e.vx += dx / d * n; e.vz += dz / d * n; } }
+export function bind(w, e, n) { if (!foeOk(e)) return; e.th = Math.min(R.threads, (e.th || 0) + n); e.thT = R.threadT; emit(w, 'thread', { id: e.id, n: e.th }); }
+/** a needle turns towards what it was meant for, as far as a thing that fast can */
+function steer(w, s) {
+  const e = s.tgt && (s.team === 'p' ? w.foes.find(o => o.id === s.tgt && foeOk(o)) : null); if (!e) return;
+  const v = Math.hypot(s.vx, s.vy, s.vz), dx = e.x - s.x, dz = e.z - s.z, d = hyp(dx, dz), y = standY(w.mod, e.x, e.z) + e.h * .55 - s.y, a = turnTo(Math.atan2(s.vx, s.vz), Math.atan2(dx, dz), .11), pt = Math.atan2(y, d);
+  s.vx = Math.sin(a) * Math.cos(pt) * v; s.vz = Math.cos(a) * Math.cos(pt) * v; s.vy = Math.sin(pt) * v;
+}
 function loose(w, p, inp, k, pin) {
   const pitch = p.pitch, yaw = p.yaw = pin ? inp.yaw : turnTo(p.yaw, inp.yaw, 9), sp = (26 + 26 * k) / 60, y = standY(w.mod, p.x, p.z) + 1.5;
   spend(p, pin ? 0 : 6 + 5 * k);
@@ -213,9 +245,11 @@ export function hurtPlayer(w, src, p, a, dir) {
   const from = src && !a.zone ? Math.atan2(src.x - p.x, src.z - p.z) : dir + Math.PI, front = Math.abs(wrap(from - p.yaw)) < 1.25;
   if (p.block && front && !a.zone) {
     if (p.parryOk && p.blockT <= D.parry) {
-      p.stats.parry++; p.stam = Math.min(R.stamMax, p.stam + 30); p.winded = false; p.stop = 7; p.rip = 70; p.safe = 14; p.blockT = 0;
+      p.stats.parry++; p.stam = Math.min(R.stamMax, p.stam + 30); p.winded = false; p.stop = 7; p.rip = c.melee ? 70 : 0; p.safe = 14; p.blockT = 0;
       emit(w, 'parry', { id: p.id, by: src?.id, x: p.x + Math.sin(p.yaw) * .8, z: p.z + Math.cos(p.yaw) * .8 });
-      if (!a.shot && src) interrupt(w, src, FOES[src.kind].boss ? 0 : 1, FOES[src.kind].boss ? 60 : 999, p); return 'parry';
+      if (!a.shot && src) interrupt(w, src, FOES[src.kind].boss ? 0 : 1, FOES[src.kind].boss ? 60 : 999, p);
+      if (c.ward && src?.id) { bind(w, src, 3); if (a.shot) { const d = hyp(src.x - p.x, src.z - p.z) || 1, v = 30 / 60; w.shots.push({ id: w.nid++, kind: 'needle', team: 'p', src: p.id, tgt: src.id, x: p.x + (src.x - p.x) / d * .8, y: standY(w.mod, p.x, p.z) + 1.3, z: p.z + (src.z - p.z) / d * .8, vx: (src.x - p.x) / d * v, vy: 0, vz: (src.z - p.z) / d * v, dmg: 26, poise: 30, firm: true, life: 60 }); } }
+      return 'parry';
     }
     const cost = a.guard ?? 20; p.hp -= a.dmg * D.dmg * (1 - c.guard); spend(p, cost); p.stop = 4; emit(w, 'blocked', { id: p.id, by: src?.id, x: p.x + Math.sin(p.yaw) * .7, z: p.z + Math.cos(p.yaw) * .7 });
     p.vx = -Math.sin(from) * 3; p.vz = -Math.cos(from) * 3;
@@ -251,6 +285,7 @@ function stepZones(w) {
     if (z.t === z.at) {
       emit(w, 'burst', { id: z.id, kind: z.kind, x: z.x, z: z.z, team: z.team });
       if (z.team === 'e') { for (const p of w.players) if (inZone(z, p)) hurtPlayer(w, src, p, { dmg: z.dmg, w: z.w8 || 'light', root: z.root, zone: true }, Math.atan2(p.x - z.x, p.z - z.z)); }
+      else if (z.knot) { const m = MOVES.knot; for (const e of w.foes) if (foeOk(e) && inZone(z, e)) { foeHit(w, src, e, m.dmg, m.poise, { heavy: true, threads: true, stop: 4, dir: Math.atan2(z.x - e.x, z.z - e.z) }); if (!foeOk(e)) continue; bind(w, e, m.threads); if (!FOES[e.kind].boss) e.pin = m.hold; drag(e, z.x, z.z, .8, 3.2); } }
       else for (const e of w.foes) if (foeOk(e) && inZone(z, e)) foeHit(w, src, e, z.dmg, z.poise, { heavy: true, push: .8, stop: 6, dir: z.yaw });
     }
   }
@@ -259,16 +294,17 @@ function stepZones(w) {
 function stepShots(w) {
   for (const s of w.shots) {
     if (--s.life <= 0) { s.dead = 1; continue; }
-    const x0 = s.x, z0 = s.z, y0 = s.y; s.vy -= (s.team === 'p' ? .0021 : .0008); s.x += s.vx; s.y += s.vy; s.z += s.vz;
+    const x0 = s.x, z0 = s.z, y0 = s.y; if (s.kind === 'needle') steer(w, s); else s.vy -= (s.team === 'p' ? .0021 : .0008); s.x += s.vx; s.y += s.vy; s.z += s.vz;
     const list = s.team === 'p' ? w.foes.filter(e => foeOk(e)) : w.players.filter(alive); let best = null, bt = 2;
     for (const a of list) { const dx = s.x - x0, dz = s.z - z0, l = dx * dx + dz * dz || 1e-9, t = clamp(((a.x - x0) * dx + (a.z - z0) * dz) / l, 0, 1), d = hyp(x0 + dx * t - a.x, z0 + dz * t - a.z), y = y0 + (s.y - y0) * t - standY(w.mod, a.x, a.z); if (d < a.r + .12 && y > -.1 && y < a.h + .1 && t < bt) { bt = t; best = a; s.hy = y; } }
     if (best) {
       s.dead = 1;
-      if (s.team === 'p') { const p = byId(w, s.src), hd = s.hy > best.h * .8 && !FOES[best.kind].boss; foeHit(w, p, best, s.dmg * (hd ? 1.6 : 1), s.poise * (hd ? 1.5 : 1), { shot: true, head: hd, push: .3, stop: 3, pin: s.kind === 'pin', heavy: s.kind === 'pin', dir: Math.atan2(s.vx, s.vz), y: s.hy }); }
+      if (s.kind === 'needle') { bind(w, best, 1); foeHit(w, byId(w, s.src), best, s.dmg, s.poise, { shot: true, threads: true, soft: !s.firm, push: s.firm ? .3 : 0, stop: 2, dir: Math.atan2(s.vx, s.vz), y: s.hy }); }
+      else if (s.team === 'p') { const p = byId(w, s.src), hd = s.hy > best.h * .8 && !FOES[best.kind].boss; foeHit(w, p, best, s.dmg * (hd ? 1.6 : 1), s.poise * (hd ? 1.5 : 1), { shot: true, head: hd, push: .3, stop: 3, pin: s.kind === 'pin', heavy: s.kind === 'pin', dir: Math.atan2(s.vx, s.vz), y: s.hy }); }
       else { const r = hurtPlayer(w, byId(w, s.src) || { x: x0, z: z0, kind: 'marksman' }, best, { dmg: s.dmg, guard: s.guard, w: 'light', shot: true }, Math.atan2(s.vx, s.vz)); if (r === 'evade') s.dead = 0; }
       continue;
     }
-    if (s.y < standY(w.mod, s.x, s.z) || !sight(x0, z0, s.x, s.z, s.y - standY(w.mod, s.x, s.z)) || solids().some(o => o.h > s.y && hyp(o.x - s.x, o.z - s.z) < (o.hx === undefined ? o.r : Math.min(o.hx, o.hz)))) { s.dead = 1; emit(w, 'stick', { x: s.x, y: s.y, z: s.z, vx: s.vx, vy: s.vy, vz: s.vz }); }
+    if (s.y < standY(w.mod, s.x, s.z) || !sight(x0, z0, s.x, s.z, s.y - standY(w.mod, s.x, s.z)) || solids().some(o => o.h > s.y && hyp(o.x - s.x, o.z - s.z) < (o.hx === undefined ? o.r : Math.min(o.hx, o.hz)))) { s.dead = 1; emit(w, s.kind === 'needle' ? 'fizz' : 'stick', { x: s.x, y: s.y, z: s.z, vx: s.vx, vy: s.vy, vz: s.vz }); }
   }
   w.shots = w.shots.filter(s => !s.dead);
 }
