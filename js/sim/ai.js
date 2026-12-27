@@ -108,7 +108,7 @@ export function begin(w, e, k, t, o = {}) {
   if (m.hold && rnd(w) < .4 * D.tricks) { e.extra += Math.round(m.hold * (.45 + rnd(w) * .55)); e.glint = m.su + e.extra - D.glint; }
   if (m.zone) {
     const z = m.zone, at = m.su + e.extra, q = { at, dmg: m.dmg, w8: m.w, root: z.root, team: 'e', src: e.id }, ahead = 14 / 60;
-    if (z.kind === 'lane') for (const a of z.fan || [0]) addZone(w, { kind: 'lane', x: e.x, z: e.z, yaw: Math.atan2(t.x - e.x, t.z - e.z) + a, len: z.len, w: z.w, ...q });
+    if (z.kind === 'lane') for (const a of z.fan || [0]) addZone(w, { kind: 'lane', x: e.x, z: e.z, yaw: Math.atan2(t.x - e.x, t.z - e.z) + a, len: z.len, w: z.w, stone: z.stone, ...q });
     else if (z.kind === 'circle') { if (z.at === 'self') addZone(w, { kind: 'circle', x: e.x, z: e.z, r: z.r, ...q }); else { addZone(w, { kind: 'circle', x: t.x + t.vx * ahead, z: t.z + t.vz * ahead, r: z.r, ...q }); for (const p of w.players) if (p !== t && alive(p)) addZone(w, { kind: 'circle', x: p.x, z: p.z, r: z.r * .8, ...q }); } }
     else if (z.kind === 'wave') { addZone(w, { kind: 'wave', x: e.x, z: e.z, r: z.r, v: z.v, ...q }); if (e.phase > 2) addZone(w, { kind: 'wave', x: e.x, z: e.z, r: z.r, v: z.v, ...q, at: at + 44 }); }
     else { const a = Math.floor(rnd(w) * 2), on = [a, a + 2, a + 4], yaw = rnd(w) * 1; addZone(w, { kind: 'sectors', x: e.hx, z: e.hz, r: 15.5, yaw, on, ...q }); if (e.phase > 2) addZone(w, { kind: 'sectors', x: e.hx, z: e.hz, r: 15.5, yaw, on: [1 - a, 3 - a, 5 - a], ...q, at: at + z.again }); }
@@ -120,7 +120,7 @@ function act(w, e, f) {
   if (e.glint && e.t === e.glint) emit(w, 'glint', { id: e.id });
   if (m.drops) { const q = m.drops, i = (e.t - q.from) / q.every, up = w.players.filter(alive); if (up.length && i >= 0 && i < q.n + up.length - 1 && i % 1 === 0) { const p = up[(i + e.n) % up.length]; addZone(w, { kind: 'circle', x: p.x + p.vx * .2, z: p.z + p.vz * .2, r: q.r, at: q.at, dmg: m.dmg, w8: m.w, team: 'e', src: e.id }); } }
   if (m.fake && e.t >= m.su) { const k = m.then.find(([, c]) => rnd(w) < c)?.[0]; if (k && t && alive(t)) begin(w, e, k, t, { link: true }); else set(e, 'move'); return; }
-  if (e.t < su - m.lock && t && m.step) {   // it comes along while it winds up, faster when it is holding the blow back
+  if (e.t < su - m.lock && t && m.step && !e.pin) {   // it comes along while it winds up, faster when it is holding the blow back
     const dx = t.x - e.x, dz = t.z - e.z, d = hyp(dx, dz), v = m.step * (e.glint ? 1.9 : 1) / 60; if (d > e.r + t.r + .75) moveBy(w, e, dx / d * v, dz / d * v);
   }
   if (e.t <= su) { if (t && e.t < su - m.lock) e.yaw = turnTo(e.yaw, Math.atan2(t.x - e.x, t.z - e.z), m.turn); if (e.kind === 'hound' && e.mv === 'pounce' && e.t < su * .5) moveBy(w, e, -Math.sin(e.yaw) * .008, -Math.cos(e.yaw) * .008); return; }

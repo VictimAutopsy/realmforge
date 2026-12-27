@@ -18,3 +18,9 @@ export function pick() {
 export const style = id => /054c|playstation|dualsense|dualshock/i.test(id) ? 'ps' : /28de|steam|valve/i.test(id) || (/linux/i.test(navigator.userAgent) && Math.max(screen.width, screen.height) === 1280 && Math.min(screen.width, screen.height) === 800) ? 'deck' : 'xbox';
 const N = { deck: { RT: 'R2', LT: 'L2', RB: 'R1', LB: 'L1' }, ps: { RT: 'R2', LT: 'L2', RB: 'R1', LB: 'L1', A: '✕', B: '○', X: '□', Y: '△', View: 'Create' }, xbox: {} };
 export const named = (n, id) => N[style(id)][n] || n;
+/** the controller shakes in one's hands: strong for weight, weak for a sharp edge (0 to 1). A stronger one is not cut off by a weaker. */
+let shook = 0, power = 0;
+export function rumble(strong, weak, ms) {
+  const t = performance.now(), v = strong + weak * .5; if (t < shook && v < power) return; let g; try { g = [...(navigator.getGamepads?.() || [])].find(p => p && p.connected && p.index === cur); } catch { return; }
+  const a = g?.vibrationActuator; if (!a?.playEffect) return; shook = t + ms; power = v; try { a.playEffect('dual-rumble', { startDelay: 0, duration: ms, strongMagnitude: Math.min(1, strong), weakMagnitude: Math.min(1, weak) })?.catch?.(() => 0); } catch { }
+}

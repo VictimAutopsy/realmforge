@@ -79,7 +79,7 @@ export const MOVES = {
   slam:   { su: 41, ac: 3, rc: 54, dmg: 30, turn: .035, lock: 38, w: 'heavy', cool: 50, hard: true, link: true, zone: { kind: 'circle', r: 2.8, at: 'target' }, stage: 2 },
   hammer: { su: 60, ac: 3, rc: 50, dmg: 34, turn: .035, lock: 60, w: 'heavy', cool: 44, from: 2.2, to: 16, hard: true, zone: { kind: 'circle', r: 3.1, at: 'target' } },
   stomp:  { su: 42, ac: 3, rc: 44, dmg: 22, turn: 0, lock: 42, w: 'heavy', cool: 40, from: 0, to: 2.4, hard: true, zone: { kind: 'circle', r: 4.5, at: 'self' }, then: [['sweep2', .4]] },
-  drive:  { su: 54, ac: 3, rc: 50, dmg: 30, turn: 0, lock: 54, w: 'heavy', cool: 44, from: 3.5, to: 18, hard: true, zone: { kind: 'lane', len: 17, w: 1.5 } },
+  drive:  { su: 54, ac: 3, rc: 50, dmg: 30, turn: 0, lock: 54, w: 'heavy', cool: 44, from: 3.5, to: 18, hard: true, zone: { kind: 'lane', len: 17, w: 1.5, stone: true } },
   wake:   { su: 58, ac: 3, rc: 70, dmg: 24, turn: 0, lock: 58, w: 'heavy', cool: 50, from: 0, to: 30, hard: true, stage: 2, zone: { kind: 'wave', r: 17, v: .14 } },
   sector: { su: 92, ac: 3, rc: 66, dmg: 30, turn: 0, lock: 92, w: 'heavy', cool: 60, from: 0, to: 40, hard: true, stage: 2, zone: { kind: 'sectors', again: 58 } },
   spin:   { su: 48, step: 1.6, ac: 20, rc: 56, reach: 5.8, arc: 360, dmg: 26, guard: 44, turn: .02, lock: 14, lunge: 3.6, w: 'heavy', cool: 40, from: 0, to: 6.4, hard: true, stage: 3 },
