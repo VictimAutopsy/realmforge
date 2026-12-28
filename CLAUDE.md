@@ -1,6 +1,7 @@
 # Realmforge: notes for working on it
 
 A co-op fantasy action game after the owner's Game Bible (not in this repository). This is its core: fighting, companions, choices that come back. README says how it is built and why.
+**Read `docs/where-we-are.md` first**: the state, what the owner has decided, what is open. Keep it up to date.
 
 ## What the owner wants
 - **A long campaign, planned as a whole before it is built.** A chapter is a place to live in for an hour or two, never a corridor with some fights and a boss at its end. The plan is the owner's Game Bible v0.4 (a private document, not in here: it gives the whole story away). Read it before building any chapter, and start with the opening it fixes.
@@ -91,6 +92,7 @@ Hands are hidden until all are in. Whoever says nothing for ten seconds, or leav
 - Both sides need the same version of the game.
 
 ## Checks
+`tools/story/` prints a whole campaign, shows everything about a scene, finds pages that are too tall, and tries old stories in the new version: see `docs/where-we-are.md`.
 `node tests/friends.mjs menus|pad|vote|play|run` (two or three pages together) · `node tests/rooms.mjs` · `desk.mjs … friends` (two real programs) · `node tests/all.mjs` (two minutes) · `node tests/page.mjs keys|pad|tale|kits|run rift 2|run way 2` · `node tests/hitch.mjs` (80 s) · `xvfb-run -a node tests/desk.mjs <folder>/Realmforge` · pictures: `tests/look.mjs`
 
 ## Sending a version to installed games

@@ -70,4 +70,4 @@ feel their own moves at once, one invisible director that the screen never menti
 
 ## Not here yet
 
-Playing over the internet between two real machines (it is built, and waits for its room: `server/README.md`), voices, more than three heroes, gear and levels, and the other regions.
+Playing over the internet between two real machines (it is built, and waits for its room: `server/README.md`), voices, more than three heroes, and the other regions, which exist as text only.
