@@ -1,13 +1,13 @@
 {
  "v": 1,
- "n": 12,
+ "n": 13,
  "shell": 1,
  "notes": [
-  "The whole story, as text: four acts from the festival to the last thread, with every choice and what comes of it. Five endings. It is on the title screen.",
-  "The Weaver, the mind that leads the game, is awake in it. It learns what you value, thinks ahead, and builds the story for you. You can watch it think.",
-  "Playing with a friend: you vote on every choice. When it is a tie, rock, paper, scissors decides."
+  "The story is rewritten around its people. It starts more slowly: you meet everybody first, and you know what you are after.",
+  "Rhea, Idris, Lyra and Bram each have a story of their own. What you say to them changes who they become, and how it ends for them.",
+  "Beside every page: who is who, and what you are doing. Begin a new story to see all of it."
  ],
- "at": "9f6ed8b5c31d5815c97eebc828b41c718f917450",
+ "at": "82b5b7e506c257440ba9707d048c78bbf59cef60",
  "files": {
   "fonts/OFL.txt": {
    "bytes": 4583,
@@ -38,8 +38,8 @@
    "sha256": "a6577a2089eb3a1adad14b57087f815352a4ad907977a667ffc08769ac9a286b"
   },
   "game.css": {
-   "bytes": 14299,
-   "sha256": "f870f1669cd9355a86a000a1117a24d897db9a9b5979faaf76954667454984d0"
+   "bytes": 14542,
+   "sha256": "b62961f01b0be291c72ef6cc6afbdf6915fbb4bdc9c07a031a38a7383a33bae7"
   },
   "icon.png": {
    "bytes": 268891,
@@ -114,28 +114,32 @@
    "sha256": "4b0d1f8dc2e8488d372f20106a4ef0a164891c91ed4b1e33a23c7e466c9e8ee3"
   },
   "js/tale/act1.js": {
-   "bytes": 86518,
-   "sha256": "e52d388f01c213fdda8ede4f6b46827f3d5d9454eae84cbf7e9ff7544387a7dc"
+   "bytes": 96608,
+   "sha256": "0135d1c2f6e015cc57084ce1c830792c5f05091a94687687679dd7307dc9e23e"
   },
   "js/tale/act2.js": {
    "bytes": 108105,
    "sha256": "bfb6a79082efd9e5721d21f9c0598542656cba9f70b0000855b56f9917bf0607"
   },
   "js/tale/act3.js": {
-   "bytes": 88996,
-   "sha256": "0c0865cccf3151d83e450fa6cb0945c0c8185477e36f9cd8c619cc7c484acc5f"
+   "bytes": 88948,
+   "sha256": "1d649cccf66a38732b4fb98190a3ae1fce36632032929af619d4d9f36a5f706c"
+  },
+  "js/tale/arcs.js": {
+   "bytes": 97716,
+   "sha256": "e30d0cf89079b66ee79617f78ed349cbb9b12fc6e3f6def0c7dad968c52d7a0c"
   },
   "js/tale/between.js": {
-   "bytes": 59407,
-   "sha256": "8ae394164b124fc6b79b947679528b49631edd44d29ba2a06cb9e19fc606ec78"
+   "bytes": 53515,
+   "sha256": "b71422c9001ca44e59134280797f9397c6dc68d037cc8c551d5ca04ec2a4159a"
   },
   "js/tale/book.js": {
-   "bytes": 13127,
-   "sha256": "ddf196ed46616759df9c6901b1b944d3b9166c7075e42aa901cf985445557332"
+   "bytes": 13232,
+   "sha256": "a61ff778f80bd940d2e8c520cafe1c88849decbdaf7f4ff57c76b04f86a4bc1c"
   },
   "js/tale/cast.js": {
-   "bytes": 15986,
-   "sha256": "30bfe8a2345053497b7b35ea7dc1f769c7ba9c7ddaf0f16881a6d57232981c45"
+   "bytes": 16536,
+   "sha256": "435cf41729ed615a7b7e2685276ad17e42c194ec075a77dc8785ffeb7c2ee18e"
   },
   "js/tale/chat.js": {
    "bytes": 20534,
@@ -146,20 +150,24 @@
    "sha256": "dabee0776603e6276dc57b9a16ebaedbaf91ddd1a0d7c32948a943b642b56f28"
   },
   "js/tale/end.js": {
-   "bytes": 11167,
-   "sha256": "d326d4f3456cbde0d8db74375b8de2dad11d0ca50ee9c23efcd5efbd2f554844"
+   "bytes": 11308,
+   "sha256": "4c6932f3561c2e8b427bc250023b6b205c5c85d8245de82d7346e1b73207d59e"
+  },
+  "js/tale/known.js": {
+   "bytes": 11260,
+   "sha256": "f8e789230c2fe076a852aefe6ba96716204a28e5a0f356a55cf18861627016d1"
   },
   "js/tale/mind.js": {
    "bytes": 7974,
    "sha256": "365f351b5e49da1103ffb724aeb6aef56c54110accfede312e945ef5d9ca312b"
   },
   "js/tale/turns.js": {
-   "bytes": 76677,
-   "sha256": "fc49897609d969be9e9d046e6b046dd13a929c4cd1d2da040e7b8362ea6e139d"
+   "bytes": 77419,
+   "sha256": "5656a5ef967eca10c539f6f3da9c06e4b14f941f1112637233f7d3258d576ccb"
   },
   "js/tale/weaver.js": {
-   "bytes": 21663,
-   "sha256": "dc52063891ed92cf27698cef600d5a7c3e0514fbb2b28a49f6521f211ce27e9e"
+   "bytes": 24226,
+   "sha256": "ee9b39ee425b9a79dabe93b5a8a7d50bb69d13e530a7ca6ee1f69c71fcda04b7"
   },
   "js/ui/audio.js": {
    "bytes": 8284,
@@ -186,12 +194,12 @@
    "sha256": "38bb89f22933bd2c794a677a9cb746b9fba1349ab610942cbce75b629a5b41ca"
   },
   "js/ui/tale.js": {
-   "bytes": 6532,
-   "sha256": "243a4d57e98118b29361fb7a90795eb25e7d18c12431d2ea3fcfc1cc8c43a315"
+   "bytes": 8151,
+   "sha256": "2846734c2541976885eba4de6bb49214cc342ee9b04922c1f25beb09614db277"
   },
   "js/version.js": {
-   "bytes": 3137,
-   "sha256": "2b45ff1c449d29c05fbffe6d37d6a6798f096c677b817bec19e5aa66981b95ca"
+   "bytes": 3500,
+   "sha256": "4b4d6ffc73bb6fdef1127eaf50a73dffd9ee71c7276604836555300abbdd2718"
   },
   "js/view/fx.js": {
    "bytes": 14895,
