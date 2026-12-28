@@ -10,7 +10,7 @@ const val = (x, ...a) => typeof x === 'function' ? x(...a) : x;
 const LINK = {
   back: ['You’re back at the refuge.', 'So you’re home again, at the refuge.', 'You’ve been back at the refuge since yesterday.'],
   later: ['It’s a day or two later, and you’re still at the refuge.', 'It’s the next day, at the refuge.', 'A few days go by at the refuge.'],
-  road: ['It’s an hour or two later, and you’re on your way to the next place.', 'You’ve left that behind you, and you’re walking again.', 'You’re on your way again. It’s later the same day.'],
+  road: ['It’s an hour or two later, and you’re on your way to the next place.', 'You’ve left that behind you, and you’re walking again.', 'You’re on your way again, the next day.'],
 };
 /** where one is walking, in chapters in which that is not plain */
 const WALK = {
@@ -20,8 +20,10 @@ const WALK = {
   ash: ['You’ve gone a few miles back from the front, to where things still grow, to fetch some water.', 'You’re walking behind the lines, a long way from the trenches. It’s almost quiet.'],
   column: ['The wagons have stopped to mend a wheel. You four have walked on ahead a bit.'], ashroad: ['The wounded are hidden in a barn, asleep. You four have gone out to look for something to eat.'],
 };
+/** on the way there, and on the way back */
+const THERE = [x => `You’re on your way to ${x}. It’s still a good way off.`, x => `You’ve been walking since early this morning. You’re on your way to ${x}.`], BACK = [x => `You’re on your way home from ${x}.`, x => `You’ve left ${x} behind you, and you’re walking back to the refuge.`];
 const AWAY = ['after', 'decide', 'climax'];
-const link = (t, s, where, was) => { if (where === 'walk') return ['road', 'cost'].includes(t.piece) ? '' : `You’re on your way to ${t.piece === 'forest' ? 'the deep wood' : LANDS[PIECES[t.piece].land]}.`; const k = where === 'home' ? (AWAY.includes(was) ? 'back' : 'later') : where === 'road' ? 'road' : '', l = k === 'road' && WALK[t.piece] || LINK[k]; return l ? l[(t.n + s.id.length) % l.length] : ''; };
+const link = (t, s, where, was) => { const to = t.piece === 'forest' ? 'the deep wood' : t.piece === 'road' ? 'the north road' : LANDS[PIECES[t.piece]?.land]; if (where === 'road' && ['arrive', 'home'].includes(t.q[0])) { const l = t.q[0] === 'home' ? BACK : THERE; return l[(t.n + s.id.length) % l.length](to); } if (where === 'home' && t.homing) { t.homing = false; was = 'after'; } if (where === 'walk') return ['road', 'cost'].includes(t.piece) ? '' : `You’re on your way to ${t.piece === 'forest' ? 'the deep wood' : LANDS[PIECES[t.piece].land]}.`; const k = where === 'home' ? (AWAY.includes(was) ? 'back' : 'later') : where === 'road' ? 'road' : '', l = k === 'road' && WALK[t.piece] || LINK[k]; return l ? l[(t.n + s.id.length) % l.length] : ''; };
 /** where a scene without a chapter of its own is played: home, road, or '' if its lead says so itself */
 export const placed = s => s.slot === 'talk' ? 'home' : s.slot === 'visit' ? (/^riv\.|^vis\.(tovin|debt)$/.test(s.id) ? 'road' : s.id === 'late.before' ? '' : 'home') : ['calm', 'trouble'].includes(s.slot) ? 'road' : '';
 export function lead(t, s, c, where, was) { const p = PAGES[s.id], l = val(p?.[0], t, c), x = l && typeof l === 'object' ? l[where] || l.home : l || ''; return [link(t, s, where === 'walk' ? where : placed(s), was), x].filter(Boolean).join(' '); }

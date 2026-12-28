@@ -1,6 +1,7 @@
 // The number of this version of the game, and what is new in it, in plain words. SHELL: what it needs from the desktop program (desktop/update.js).
-export const VERSION = 15, SHELL = 1;
+export const VERSION = 16, SHELL = 1;
 export const NEWS = {
+  16: ['The text story now carries you from one page to the next: you read how you got there, who is with you, and why it matters.', 'It remembers better what you did. Places you came to too late, people who died and people in prison stay that way on the pages after.'],
   15: ['The text story has been read through from the first page to the last, every choice and every result, and about forty places that did not make sense are fixed.', 'What a choice has changed is said more plainly, and nobody is named there before you have heard of them.'],
   14: ['The story as text now works like a book where you choose what happens. Every page says where you are, how you got there, and what there is to decide.', 'After every choice you see what came of it and what it changed. Every chapter begins with the story so far.', 'You can start over from any page. Begin a new story to see all of it.'],
   13: ['The story is rewritten around its people. It starts more slowly: you meet everybody first, and you know what you are after.', 'Rhea, Idris, Lyra and Bram each have a story of their own. What you say to them changes who they become, and how it ends for them.', 'Beside every page: who is who, and what you are doing. Begin a new story to see all of it.'],

@@ -87,7 +87,7 @@ function heart(t, where) {
 }
 /** whoever is going too far is seen doing it, while somebody can still say something */
 function sign(t) {
-  const l = SCENES.filter(s => s.slot === 'sign' && fits(t, s) && (t.path[s.who] || 0) >= 2 && !(s.who === 'caelan' && t.f.caelan === 'irons' && !t.seen['vis.caelan2'])).sort((a, b) => t.path[b.who] - t.path[a.who]);
+  const l = SCENES.filter(s => s.slot === 'sign' && fits(t, s) && (t.path[s.who] || 0) >= 2 && !(s.who === 'caelan' && t.f.caelan === 'irons')).sort((a, b) => t.path[b.who] - t.path[a.who]);
   if (l.length) { t.force.push(l[0].id); note(t, 'Author', `${PEOPLE[l[0].who].s} is going too far. They ought to see it while there is still time.`); }
 }
 /** nobody goes into the last act without having been put to the test */
@@ -127,20 +127,22 @@ export function leads(t) {
   const like = Object.fromEntries(E.map(e => [e, LEADS[e].score(t) + think(t, e)])); return [...E.sort((a, b) => like[b] - like[a]).slice(0, R.length > 1 ? 1 : 2), ...R].slice(0, 3);
 }
 function hub(t) {
-  const L = leads(t), news = t.news.splice(0).slice(-2), txt = [], old = t.done.length > 1 ? tell(t, rnd(t)) : ''; if (old) { news.push(old); note(t, 'Author', 'It remembers something small that they did.'); } t.n++; if (news.length) txt.push((t.dream ? '' : 'There’s been some news while you were away, from people coming past the gate.\n') + news.join('\n')); const o = L.map(p => { const l = LEADS[p], k = val(l.text, t); if (!(t.heard ||= []).includes(k)) { t.heard.push(k); txt.push(k); } return { p, s: val(l.s, t), h: val(l.h, t) }; });
+  const L = leads(t), news = t.news.splice(0).slice(-2), txt = [], old = t.done.length > 1 ? tell(t, rnd(t)) : ''; if (old) { news.push(old); note(t, 'Author', 'It remembers something small that they did.'); } t.n++; if (news.length) txt.push((t.dream ? '' : '' + (t.stay ? 'There’s been some more news in the meantime, from people coming past the gate.' : 'There’s been some news while you were away, from people coming past the gate.') + '\n') + news.join('\n')); const o = L.map(p => { const l = LEADS[p], k = val(l.text, t); if (!(t.heard ||= []).includes(k)) { t.heard.push(k); txt.push(k); } return { p, s: val(l.s, t), h: val(l.h, t) }; });
   if (!txt.length) txt.push(['It’s been quiet since yesterday. Marrow’s got you all peeling something. Nobody’s said anything about going, and everyone’s boots are standing by the door.', 'Another quiet morning. There’s porridge. The map’s lying on the table with a jar on every corner, and you all keep walking past it.'][t.n % 2]);
-  t.now = { k: 'hub', text: txt.join('\n'), o, stay: t.stay < 2, piece: 'between' }; Object.assign(t.now, crossroads(t)); note(t, 'Author', `On offer: ${L.map(p => PIECES[p].n).join(', ')}.`); t.heat *= .5; return true;
+  t.now = { k: 'hub', text: txt.join('\n'), o, stay: t.stay < 2, piece: 'between' }; Object.assign(t.now, crossroads(t)); t.idle = false; note(t, 'Author', `On offer: ${L.map(p => PIECES[p].n).join(', ')}.`); t.heat *= .5; return true;
 }
 
 // ---- the Director: it looks at the last few minutes, and never at how well they fight
+// who and what one meets on the road is met on the road: on the way to a place, or on the way home from it, and never in the middle of being there
+const PLACES = ['forest', 'city', 'peak', 'tide', 'ash'];
 function direct(t) {
-  const p = PIECES[t.piece]; if (!p || t.inter >= p.inter || !t.q.length || t.fresh || ['calm', 'trouble', 'visit'].includes(t.was) || ['after', 'talk', 'turn', 'home', 'walk', 'meal', 'arrive'].includes(t.q[0])) return false;
+  const p = PIECES[t.piece]; if (!p || t.inter >= p.inter || !t.q.length || t.fresh || ['calm', 'trouble', 'visit'].includes(t.was) || !(PLACES.includes(t.piece) ? t.q[0] === 'arrive' || t.q[0] === 'home' && t.was === 'after' : t.q[0] === 'open' || t.piece === 'road' && t.q[0] === 'home')) return false;
   const pool = k => SCENES.filter(s => s.slot === k); let b = null, k;
   if (t.heat > .4) { k = 'calm'; if (rnd(t) < .75) b = pick(t, pool(k), 'Director', 5); if (b) note(t, 'Director', 'The last hour was hard. Now it is quiet.'); }
-  else if (rnd(t) < .5) { k = 'visit'; b = pick(t, pool(k).filter(s => placed(s) === 'road'), 'Director', 7); }
+  else if (!EARNED.includes(t.piece) && rnd(t) < .5) { k = 'visit'; b = pick(t, pool(k).filter(s => placed(s) === 'road'), 'Director', 7); }
   if (!b && t.heat <= .4 && t.flat >= 2) { k = 'trouble'; b = pick(t, pool(k), 'Director', 5); if (b) note(t, 'Director', 'It has been calm for a long time. Something happens.'); }
   if (!b) { if (t.lastNo !== t.n) { t.lastNo = t.n; note(t, 'Director', 'Nothing. An empty road is a card like any other.'); } return false; }
-  t.inter++; return show(t, b.s, b.c);
+  t.inter++; if (t.q[0] === 'home') t.homing = true; return show(t, b.s, b.c);
 }
 
 // ---- the Architect: the powers take a step, whether anybody looks or not
@@ -187,7 +189,7 @@ function pickOne(t, i) {
   if (!t.dream) { const X = asks(t, V); if (X.length > 1 && X[0]) { const g = learn(t.mind, X, at); if (g && t.mind.n > 25 && g.p < .12) { note(t, 'Weaver', `It had expected “${V.o[g.best].s}”. They did “${V.o[at].s}”. It thinks again about who they are.`); } } }
   t.picks.push(i); t.said = ''; t.out = null; const real = !t.dream, old = real && N.k !== 'hub' && N.k !== 'where' ? N.old || before(t) : null, was = { n: V.n, s: N.k === 'try' ? V.did : V.o[at].s, tried: N.k === 'try' ? i ? '-' : '+' : '' };
   if (N.k === 'hub') {
-    if (i === N.o.length) { t.stay++; t.waited = true; world(t, 1); note(t, 'Author', 'They want none of it. The plan is made again from here.'); const b = pick(t, SCENES.filter(s => s.slot === 'stay')); t.q = ['hub']; if (b) return show(t, b.s, b.c), t; go(t); return t; }
+    if (i === N.o.length) { t.stay++; t.waited = true; world(t, 1); note(t, 'Author', 'They want none of it. The plan is made again from here.'); const b = pick(t, SCENES.filter(s => s.slot === 'stay')); t.q = ['hub']; if (b) return show(t, b.s, b.c), t; t.idle = true; go(t); return t; }
     enter(t, N.o[i].p); go(t); return t;
   }
   if (N.k === 'where') { const s = BY[N.o[i]]; t.left = t.left.filter(id => id !== s.id); show(t, s); return t; }
