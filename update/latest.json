@@ -1,18 +1,22 @@
 {
  "v": 1,
- "n": 22,
+ "n": 23,
  "shell": 1,
  "notes": [
-  "The town is painted anew. Stone, plaster, timber, tiles, straw, cobbles, grass and cloth each have a surface of their own, and light plays over every one of them.",
-  "The windows are leaded glass with a candle behind them, and sometimes somebody walks past.",
-  "New light: flames spill over, corners and narrow streets lie in shade, and smoke hangs warm over the square.",
-  "The people and the smaller things come next. They still look the way they did."
+  "The town has depth. Windows sit back in their walls, beams, sills and corner stones stand out, shutters hang on hinges, roofs are laid tile by tile, and the stones underfoot are round.",
+  "The stalls are full: apples, bread, cheese, pots, cloth, spices. There are carts, barrels, great pots over fires, tables laid for supper, a stage, a puppet theatre and a donkey.",
+  "The gate, the wall, the castle, the fountain, the tents and the cottages before the gate are built anew in the same way.",
+  "The people come next. They still look the way they did."
  ],
- "at": "31310a0b52d7a2b35a63426c38c7b04f6c9ebbe1",
+ "at": "574eb8b7155b785f0b5e13c9b46ee0972226349f",
  "files": {
   "art/surf/ashlar.c.webp": {
    "bytes": 137174,
    "sha256": "0326a7e2ae9e08720d04c942eddbb00bb3ea1d0b769a9278c72f0bd05738d234"
+  },
+  "art/surf/ashlar.h.webp": {
+   "bytes": 173626,
+   "sha256": "0d63ea756f60c292e0a5e085ad3d54dc09a89b9858e61d40068e41272d3e462a"
   },
   "art/surf/ashlar.n.webp": {
    "bytes": 601776,
@@ -22,6 +26,10 @@
    "bytes": 113176,
    "sha256": "624b5be85d0e2fe1f943a2094307df32ebdb9506e51833aaaafdbf66cb734018"
   },
+  "art/surf/beam.h.webp": {
+   "bytes": 85730,
+   "sha256": "8c087c84597a5ac072c134799c4c40fb837b9b02db3049dd17f8b10c2cdeedae"
+  },
   "art/surf/beam.n.webp": {
    "bytes": 217646,
    "sha256": "8dcdac11622c378312b0b85a73e179262f83480d19a2d8977e5b6b909c07196b"
@@ -29,6 +37,10 @@
   "art/surf/block.c.webp": {
    "bytes": 170866,
    "sha256": "92c2ec4cca282f1a4ff20f08fa27b0d6a5a18eac0f0331475d48e490f557870f"
+  },
+  "art/surf/block.h.webp": {
+   "bytes": 330250,
+   "sha256": "962af40a62aad4372985b1d2dbb8b48b1329b02ba2f47122d79a2cff855d0d36"
   },
   "art/surf/block.n.webp": {
    "bytes": 655558,
@@ -38,6 +50,10 @@
    "bytes": 81388,
    "sha256": "351ca43000f095ab4574d5b1a02a31d959141bf03c1edd811f10b16ae59af745"
   },
+  "art/surf/boards.h.webp": {
+   "bytes": 67242,
+   "sha256": "bf9c4d2c7ee68bee3f9a2782b481d3fada9a58b120b73d62f71a84d7841a8323"
+  },
   "art/surf/boards.n.webp": {
    "bytes": 183860,
    "sha256": "6fd4f5927960cb56970ddaa5b7594e8d20fd2d6c87403ffa267e57c8c7612adc"
@@ -45,6 +61,10 @@
   "art/surf/castle.c.webp": {
    "bytes": 102818,
    "sha256": "c2bb3213c7e6c3d105d25bd25f8ff701a4c29834656609b9805973289b267c2c"
+  },
+  "art/surf/castle.h.webp": {
+   "bytes": 139284,
+   "sha256": "d206344d21fc3701617bf786f8e911e5ac52dd192eda8479b98b476703e5d17f"
   },
   "art/surf/castle.n.webp": {
    "bytes": 490954,
@@ -54,6 +74,10 @@
    "bytes": 85644,
    "sha256": "a8d14db62acb198b99f330786409280f58c83b84eef81c3cd35ad2c24ebc67b0"
   },
+  "art/surf/cloth.h.webp": {
+   "bytes": 45288,
+   "sha256": "0da75d1b3342200bdb8fc59115958ce23513b1b0a04a87f5ae1d315cd64d6bf2"
+  },
   "art/surf/cloth.n.webp": {
    "bytes": 405504,
    "sha256": "3537da99f28475f361829191c095e58887564259dd0c40ae9452ba9cd723b39b"
@@ -61,6 +85,10 @@
   "art/surf/cobble.c.webp": {
    "bytes": 132788,
    "sha256": "9f6fb328ad6b00d4634d360fec9d47066af61363cc60c87dcc7d0d30695ae124"
+  },
+  "art/surf/cobble.h.webp": {
+   "bytes": 124216,
+   "sha256": "5666e95c4e89d93a35c20a6a4e40175a902bd17eaf71f593ec409d161579c7dd"
   },
   "art/surf/cobble.n.webp": {
    "bytes": 544910,
@@ -70,6 +98,10 @@
    "bytes": 159666,
    "sha256": "93cbc2f7e5b0b2862182794daf930a7fafdb2de6710179abab95afa9c76120cd"
   },
+  "art/surf/earth.h.webp": {
+   "bytes": 73996,
+   "sha256": "95829d10eb7e9a2bd756c7c663c7b06eb24dbb644a35ff669c3a8c64290b5660"
+  },
   "art/surf/earth.n.webp": {
    "bytes": 382300,
    "sha256": "ed6b686d764359d96fc018ce5755635a7f992682a3225645d1729841c753c187"
@@ -78,17 +110,25 @@
    "bytes": 117844,
    "sha256": "548ca0747a41c082b4b74978a01eb0367ee15c66732a6c9ac3d12388f14efe08"
   },
+  "art/surf/flags.h.webp": {
+   "bytes": 196008,
+   "sha256": "4a2de04328094d6deca554777053c57ca724f1459e06717e3c50f684c02f70a6"
+  },
   "art/surf/flags.n.webp": {
    "bytes": 551866,
    "sha256": "c98263b9a74ae444a01f2e01c62ade83835526cd39304fe111f660ff3a5c303d"
   },
   "art/surf/index.json": {
-   "bytes": 716,
-   "sha256": "d2ec860c5ff2b51b35c2026ae1e7eb0ea55aec16ff6d2b618f02bfcca3b16f6f"
+   "bytes": 848,
+   "sha256": "de4b2928ec4ec7ac5472105591c2197a89adc4c95c20c05cf07b58cfbd35a731"
   },
   "art/surf/iron.c.webp": {
    "bytes": 90550,
    "sha256": "792bd0b1e85546af171184847fe409413dffee489754b225bd22ca837cbd6641"
+  },
+  "art/surf/iron.h.webp": {
+   "bytes": 236940,
+   "sha256": "02128abc3183ae7479b5e0f555afa14061f561a043e3a31dd00d5d75d72874cd"
   },
   "art/surf/iron.n.webp": {
    "bytes": 453906,
@@ -98,21 +138,33 @@
    "bytes": 94708,
    "sha256": "7d5a0fd78cb7e2ea7d4684f3d6a62a724c6b70c10889c84227255fb0074da9ec"
   },
+  "art/surf/painted.h.webp": {
+   "bytes": 67056,
+   "sha256": "ba9c3b20152c616e86096062e7cc87510b0af2f126a65aafe7dddd4c949e1d03"
+  },
   "art/surf/painted.n.webp": {
    "bytes": 227384,
    "sha256": "33bdb100a631db73462b04c0702addb920f6db860c5033095affd99a6109c846"
   },
   "art/surf/plaster.c.webp": {
-   "bytes": 57324,
-   "sha256": "f05b1e0592321ae67122ae246fbd0c364b23a58ea4c6192faedb2abdb577f4ab"
+   "bytes": 50868,
+   "sha256": "99a5c10024f72425fab1c7b9a534fa0c1bd18584320914b5bd69781ae29cf1a2"
+  },
+  "art/surf/plaster.h.webp": {
+   "bytes": 128138,
+   "sha256": "fde628e6c92aa01c15e4b093e052fec327e891eb6455080fca2f57a61020dfb1"
   },
   "art/surf/plaster.n.webp": {
-   "bytes": 422576,
-   "sha256": "d32be147e71f61ac026d192bb4f6d771ff967777922d7e2d788b4904f72b5593"
+   "bytes": 416662,
+   "sha256": "71c18e8506e076f8559d3c4a012589ca7c2590f46519251840f5001b78e00228"
   },
   "art/surf/roof.c.webp": {
    "bytes": 109202,
    "sha256": "92abbb538a8a1b934c49a00180067b9a87d2b5273e938a7539c97fb3d223480d"
+  },
+  "art/surf/roof.h.webp": {
+   "bytes": 140616,
+   "sha256": "a7b8e23bd7f75119a2729a049166946ef988fcad58ed10c7f129dea5268261e9"
   },
   "art/surf/roof.n.webp": {
    "bytes": 507462,
@@ -122,6 +174,10 @@
    "bytes": 159484,
    "sha256": "caf3d0ba244ba1aa05055662525847f2eea21c1efa1d47933d3f3ec2a31e9f1a"
   },
+  "art/surf/rubble.h.webp": {
+   "bytes": 153976,
+   "sha256": "f8377f6ec82b2d0d1dc6b500570c4d5b0f6de2700d79b1193aebb2e46a60a13a"
+  },
   "art/surf/rubble.n.webp": {
    "bytes": 625646,
    "sha256": "ba38e0d9b117761f9df6c7b8f8d6368977f91be4c246b5543455e5aa05cde2c9"
@@ -129,6 +185,10 @@
   "art/surf/slate.c.webp": {
    "bytes": 83750,
    "sha256": "29a1e99537307466db0735d9adb5e37be7900fb0f7ba1608a5af2fbcf525f328"
+  },
+  "art/surf/slate.h.webp": {
+   "bytes": 150572,
+   "sha256": "f55cd428b9d35f8db73d3f3aacfbef7437b876dbdc691a1ad711208f6de898e7"
   },
   "art/surf/slate.n.webp": {
    "bytes": 463342,
@@ -138,6 +198,10 @@
    "bytes": 387338,
    "sha256": "51f31d5ade4989392e4d4d83ee3f18f6c9b2f085166d3f20a9e2097fd5b389ad"
   },
+  "art/surf/straw.h.webp": {
+   "bytes": 388642,
+   "sha256": "40ae12ac7fa8ff7249478e0ba75d465ccacfd01f60a5503eb848125ffc8e41bb"
+  },
   "art/surf/straw.n.webp": {
    "bytes": 819938,
    "sha256": "1ad607325d118ab1bd24a01c51a9b1318a95922e1f5bca9d9e208d4e6706bd3f"
@@ -145,6 +209,10 @@
   "art/surf/turf.c.webp": {
    "bytes": 289992,
    "sha256": "dfcca29d090b9de3c775da038c79176a4e53c62ef786c31f9a38754996309668"
+  },
+  "art/surf/turf.h.webp": {
+   "bytes": 216592,
+   "sha256": "dda9ef3b0f00aa712fa27e85c18fe6f28225bef87c89473cd148b7a226a00460"
   },
   "art/surf/turf.n.webp": {
    "bytes": 701618,
@@ -415,12 +483,12 @@
    "sha256": "e4ca6c1aeeea7780c95ced547c6d9925723da55f3a7426c05bc4b09dd0f050ea"
   },
   "js/version.js": {
-   "bytes": 6605,
-   "sha256": "660d71f85a92a14176f6780b928154d544926816a500e136c10ee1bb37192334"
+   "bytes": 7165,
+   "sha256": "28e2b89a2eebb3e661dcb20b2c051c0d52b7cb3e802808a7b9487613f8fe12c9"
   },
   "js/view/city.js": {
-   "bytes": 86471,
-   "sha256": "c4234d30c672a768a3c881534da87d3e20cf3eea8a4fd192770209a5fd901046"
+   "bytes": 102386,
+   "sha256": "10e896b2ca8e59da738a477939af549d778ab1fee38a252c924d02f6a306cafa"
   },
   "js/view/crowd.js": {
    "bytes": 27209,
@@ -430,9 +498,17 @@
    "bytes": 14895,
    "sha256": "35cb2c0fd717ad0e5c4f8dd8d7b65271097b9e3efc487072374b0e08da492f4f"
   },
+  "js/view/geo3.js": {
+   "bytes": 14695,
+   "sha256": "1eb7f7fc5b4da88dc38e53f3823f10661715c14351f674adfea9dc48b30e9f36"
+  },
+  "js/view/goods.js": {
+   "bytes": 50798,
+   "sha256": "73d7033302e623e310588dab09a92a60313903b99e528a7cbd34e9b2223eb65f"
+  },
   "js/view/kit.js": {
-   "bytes": 9894,
-   "sha256": "5b87365b94949ea64cba15829323126d603bb1fe7c84a733be97db70f0c37991"
+   "bytes": 10367,
+   "sha256": "f5c69093e5aaf51afe44d7ac31c1d40e79ff8a820d5f0372416f6a039880722a"
   },
   "js/view/lens.js": {
    "bytes": 7358,
@@ -442,17 +518,21 @@
    "bytes": 50865,
    "sha256": "df7cb0a4175e4d18641cf1c848cd9d0ae03b9759448004088774aea46db403fb"
   },
+  "js/view/parts.js": {
+   "bytes": 26561,
+   "sha256": "cc1e26dca2a53662eb9052d3e566bf816fb914a0671d8c7dbb57a4bad703714f"
+  },
   "js/view/rig.js": {
    "bytes": 22556,
    "sha256": "2afebfb3f699a139b7619071419fc7edd5f8303b2fb47915b59a44ea80ec0eed"
   },
   "js/view/show.js": {
-   "bytes": 30489,
-   "sha256": "1ab581057a603dcab22b467c38219dd6b14d6242288b19f619381c00394197f5"
+   "bytes": 30786,
+   "sha256": "d26b5f88577694d3b9a147cebc2c5960123024428081d68b4b88b2fc7a92ee9e"
   },
   "js/view/surf.js": {
-   "bytes": 4637,
-   "sha256": "f69b34e25b4b36d8d9d1d1e782df213b69686049fb342eeaf547e8e76a0664ef"
+   "bytes": 6294,
+   "sha256": "b0aa7eae88da91dcecd28d6223e75ca1db3cdc52b61c02530673b2898c5215ea"
   },
   "js/view/world.js": {
    "bytes": 24557,
