@@ -47,7 +47,8 @@ The hints under the choices (third place of a page) are plain words only, never 
 
 ## Open, in this order
 1. What the owner says about the text story (16, 17).
-2. **The festival in 3D**, the first real chapter, once the text is right.
+2. **The festival in 3D**, the first real chapter. The owner decided on 28 December to build one chapter at a time, and that whatever is not in 3D yet goes on as text, in the same story and the same save. The plan is written and waits for a yes:
+   a private document in the owner's Claude account, "Realmforge: the festival in 3D", with four questions at its top. Nothing of it is built. Ask for it before starting.
 3. Bram, the fourth hero, playable in 3D. With him a party can be four.
 4. The visual phase, with warnings that come from the world (`docs/attack-warnings.md`).
 5. Asked and not answered: painted pictures or portraits for the text story. They would cost money, so name the price first.
