@@ -1,14 +1,13 @@
 {
  "v": 1,
- "n": 11,
+ "n": 12,
  "shell": 1,
  "notes": [
-  "Things to find. A chest in the grove, once it is quiet, and what the guardian was guarding: you choose one of two, and it is yours for good.",
-  "They change how a hero fights, not how strong they are: three weapons for each, and six charms for anybody.",
-  "Mastery. Fights you win teach your hero, and fighting well teaches more. Three times it lets you choose another way to use a move. It is all under Gear and mastery.",
-  "Playing with a friend: a slow line no longer makes the friend stop, or loses what they said."
+  "The whole story, as text: four acts from the festival to the last thread, with every choice and what comes of it. Five endings. It is on the title screen.",
+  "The Weaver, the mind that leads the game, is awake in it. It learns what you value, thinks ahead, and builds the story for you. You can watch it think.",
+  "Playing with a friend: you vote on every choice. When it is a tie, rock, paper, scissors decides."
  ],
- "at": "2defd68d5e486f789f7422a9e159d5d0fcc4e86d",
+ "at": "9f6ed8b5c31d5815c97eebc828b41c718f917450",
  "files": {
   "fonts/OFL.txt": {
    "bytes": 4583,
@@ -39,8 +38,8 @@
    "sha256": "a6577a2089eb3a1adad14b57087f815352a4ad907977a667ffc08769ac9a286b"
   },
   "game.css": {
-   "bytes": 11876,
-   "sha256": "dc555c834f97da2abdf0e62e42e6a5c9f0bc6e167ae3e6c000fb84b50b189fa6"
+   "bytes": 14299,
+   "sha256": "f870f1669cd9355a86a000a1117a24d897db9a9b5979faaf76954667454984d0"
   },
   "icon.png": {
    "bytes": 268891,
@@ -63,8 +62,8 @@
    "sha256": "36a60b0120335f89a80a0dab70292292b0ec414b3d05e83cd09a3ea428c6712a"
   },
   "js/main.js": {
-   "bytes": 50745,
-   "sha256": "f7db98b8d958cd4a7ee7d5e7715a5c066aeea331a27fdbe068ab660545aca5c7"
+   "bytes": 53832,
+   "sha256": "9e45c1eda546becf1f9f8903f22368401be249d9ab7ffb6d1da15e5e7f5bf590"
   },
   "js/net/link.js": {
    "bytes": 8777,
@@ -83,8 +82,8 @@
    "sha256": "8fc3d3193b9cb33d2daced904b8de733d17e2b893ba5696de82fc817a1dbd3a1"
   },
   "js/sim/bot.js": {
-   "bytes": 9937,
-   "sha256": "cd1e9f07e3358179f2f17d7ffb61a9f1ab095969046a7e2e731238ad1ce29e23"
+   "bytes": 10045,
+   "sha256": "7d5dedeceb5bd09e2b88e8757e4c55c893d085571ccf6220ccacef8d9a79b773"
   },
   "js/sim/data.js": {
    "bytes": 11985,
@@ -99,16 +98,68 @@
    "sha256": "570588825ec666b56afa6974eec8648b63004db74ddac72db18c925019f6b0bd"
   },
   "js/sim/net.js": {
-   "bytes": 9181,
-   "sha256": "2ad36939921ca11b5bc5becb3a1d77980a2b00dbf1ee2190b3b41393219c63c2"
+   "bytes": 9188,
+   "sha256": "9ab70a95010fba59575c093596e526e6c44dfbd8d565d0bf2b1052633256bf4c"
   },
   "js/sim/sim.js": {
    "bytes": 32335,
    "sha256": "16741e11a0c096faf1cdae7b340bd3564c6ad68bab651409d60c4df4fefa9fbe"
   },
   "js/sim/story.js": {
-   "bytes": 21262,
-   "sha256": "48edb82c5c8b32bfc8daab3e22959bc583ef5d6d2ea7eda029d3c7868c0c6933"
+   "bytes": 21445,
+   "sha256": "4124c9d1f928dc703dab6e354de32a0493dc1a0d217910be1e3cddae3ef82578"
+  },
+  "js/sim/vote.js": {
+   "bytes": 1959,
+   "sha256": "4b0d1f8dc2e8488d372f20106a4ef0a164891c91ed4b1e33a23c7e466c9e8ee3"
+  },
+  "js/tale/act1.js": {
+   "bytes": 86518,
+   "sha256": "e52d388f01c213fdda8ede4f6b46827f3d5d9454eae84cbf7e9ff7544387a7dc"
+  },
+  "js/tale/act2.js": {
+   "bytes": 108105,
+   "sha256": "bfb6a79082efd9e5721d21f9c0598542656cba9f70b0000855b56f9917bf0607"
+  },
+  "js/tale/act3.js": {
+   "bytes": 88996,
+   "sha256": "0c0865cccf3151d83e450fa6cb0945c0c8185477e36f9cd8c619cc7c484acc5f"
+  },
+  "js/tale/between.js": {
+   "bytes": 59407,
+   "sha256": "8ae394164b124fc6b79b947679528b49631edd44d29ba2a06cb9e19fc606ec78"
+  },
+  "js/tale/book.js": {
+   "bytes": 13127,
+   "sha256": "ddf196ed46616759df9c6901b1b944d3b9166c7075e42aa901cf985445557332"
+  },
+  "js/tale/cast.js": {
+   "bytes": 15986,
+   "sha256": "30bfe8a2345053497b7b35ea7dc1f769c7ba9c7ddaf0f16881a6d57232981c45"
+  },
+  "js/tale/chat.js": {
+   "bytes": 20534,
+   "sha256": "10b241b02dd774bd0228c14e47fc55db44d12b314490f16ed0b50bd5933a5e46"
+  },
+  "js/tale/echo.js": {
+   "bytes": 7545,
+   "sha256": "dabee0776603e6276dc57b9a16ebaedbaf91ddd1a0d7c32948a943b642b56f28"
+  },
+  "js/tale/end.js": {
+   "bytes": 11167,
+   "sha256": "d326d4f3456cbde0d8db74375b8de2dad11d0ca50ee9c23efcd5efbd2f554844"
+  },
+  "js/tale/mind.js": {
+   "bytes": 7974,
+   "sha256": "365f351b5e49da1103ffb724aeb6aef56c54110accfede312e945ef5d9ca312b"
+  },
+  "js/tale/turns.js": {
+   "bytes": 76677,
+   "sha256": "fc49897609d969be9e9d046e6b046dd13a929c4cd1d2da040e7b8362ea6e139d"
+  },
+  "js/tale/weaver.js": {
+   "bytes": 21663,
+   "sha256": "dc52063891ed92cf27698cef600d5a7c3e0514fbb2b28a49f6521f211ce27e9e"
   },
   "js/ui/audio.js": {
    "bytes": 8284,
@@ -134,9 +185,13 @@
    "bytes": 9831,
    "sha256": "38bb89f22933bd2c794a677a9cb746b9fba1349ab610942cbce75b629a5b41ca"
   },
+  "js/ui/tale.js": {
+   "bytes": 6532,
+   "sha256": "243a4d57e98118b29361fb7a90795eb25e7d18c12431d2ea3fcfc1cc8c43a315"
+  },
   "js/version.js": {
-   "bytes": 2715,
-   "sha256": "e60f56e00110492a48d63dde00d1760fe82b07eea89719e8ece2d4b56598fa9d"
+   "bytes": 3137,
+   "sha256": "2b45ff1c449d29c05fbffe6d37d6a6798f096c677b817bec19e5aa66981b95ca"
   },
   "js/view/fx.js": {
    "bytes": 14895,
