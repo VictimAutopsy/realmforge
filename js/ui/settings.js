@@ -31,8 +31,8 @@ export const PAGES = [
     { k: 'vol', n: 'Everything', d: 'All sounds together.', r: [0, 1, .05], f: off },
     { k: 'volWarn', n: 'Warnings', d: 'What an enemy sounds like just before it strikes, also from behind you. Louder makes fights easier to read.', r: [0, 2, .1], f: off },
     { k: 'volFx', n: 'Blows and steps', d: 'Weapons, hits, steps and menus.', r: [0, 1, .05], f: off },
-    { k: 'volMus', n: 'Drums', d: 'They come with a fight and go with it.', r: [0, 1, .05], f: off },
-    { k: 'volAmb', n: 'Forest', d: 'The wind in the trees.', r: [0, 1, .05], f: off },
+    { k: 'volMus', n: 'Music', d: 'The drums in a fight, and the band at the festival.', r: [0, 1, .05], f: off },
+    { k: 'volAmb', n: 'Surroundings', d: 'The wind in the trees, and the people in the town.', r: [0, 1, .05], f: off },
     { k: 'away', n: 'When another window is in front', d: 'Whether the game can still be heard.', o: [[0, 'Quiet'], [1, 'Goes on']] }] },
   { id: 'pad', n: 'Controller', rows: [
     { k: 'sensP', n: 'Look speed', d: 'How fast the right stick turns you.', r: [.3, 2.5, .1], f: pct },
