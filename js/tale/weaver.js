@@ -194,7 +194,7 @@ function pickOne(t, i) {
   const c = full(N.c), s = BY[N.id]; if (i >= 0) { const q = optsOf(t)[N.k === 'try' ? N.oi : i];
     if (N.k !== 'try' && q.try) { apply(t, { ...q, next: undefined }, c, s.id); t.now = { ...N, k: 'try', oi: i }; if (old) t.now.old = old; return t; }
     const e = N.k === 'try' ? val(i ? q.no : q.ok, t, c) : q; t.said = val(e.then, t, c) || ''; apply(t, e, c, s.id); if (N.k === 'try') t.f.failed = (t.f.failed || 0) + i;
-    if (real) t.out = { ...was, said: [t.said, after(t, s, c, N.k === 'try' ? N.oi : i, was.tried)].filter(Boolean).join('\n'), fx: changes(old, t, [N.text, N.lead, t.said, ask(t, s, c), was.s, ...Object.values(c).map(x => x.n)].join('\n')) };
+    if (real) t.out = { ...was, said: [t.said, after(t, s, c, N.k === 'try' ? N.oi : i, was.tried)].filter(Boolean).join('\n'), fx: changes(old, t, [N.text, N.lead, t.said, ask(t, s, c), was.s, ...Object.values(c).map(x => x.n)].join('\n'), list(s.who)) };
   }
   if (s.slot === 'open') { const x = t.said; missed(t); const late = t.said.slice(x.length).trim(); if (real && late) t.out = { ...(t.out || { ...was, said: '', fx: [] }), late }; } if (t.out && !t.out.said && !t.out.late && !t.out.fx.length) t.out = null; go(t); return t;
 }

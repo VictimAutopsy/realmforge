@@ -90,4 +90,5 @@ const AIM = {
 export const aim = (t, at = '') => t.piece === 'between' || !AIM[t.piece] || /refuge|turns up/.test(at) && t.piece !== 'festival' ? 'You’re home for a bit. See how everyone is, and decide where to go next.' : AIM[t.piece](t);
 /** where a page plays, when it is not simply the chapter's own land */
 const SPOT = { calm: 'A quiet hour on the way', trouble: 'On the way', visit: 'Somebody turns up', walk: 'On the way', home: 'Back at the refuge', talk: 'Back at the refuge', stay: 'At the refuge', friend: 'At the refuge', late: 'At the refuge', refuge: 'The refuge', sum: 'The refuge', trust: 'The refuge', calls: 'The refuge', sign: 'Somebody you know' };
-export const spot = (t, s) => SPOT[t.now?.spot || s?.slot] || '';
+const HERE = { door: t => t.now?.id === 'door.arrive' ? 'A field in the rain' : /^door\.(after|home)/.test(t.now?.id) ? 'The field again' : 'Havenreach, on another evening', bargain: t => t.seen['bar.table2'] ? 'The big barn' : 'The Remnant’s archive' };
+export const spot = (t, s) => SPOT[t.now?.spot || s?.slot] || HERE[t.piece]?.(t) || '';

@@ -19,7 +19,7 @@ export default {
   'ash.night': ['It’s late. You’re sitting in a trench with Seren and Dorian, and the paper’s lying between them on an upturned bucket.', FIGHT, FIGHTS, FIGHTD],
   'ash.night2': ['It’s late. You’ve gone over to the hospital tent, because it’s the only place that’s warm.', FIGHT, FIGHTS, FIGHTD],
   'ash.marshal': ['You sleep until noon. When you come out everybody’s standing on the edge of the trench, looking the same way, and the shadows are getting long.', MARSHAL, MARSHALS, MARSHALD],
-  'ash.marshal2': ['Somebody’s blowing a whistle, over and over. You come running out in your socks. It’s broad daylight.', MARSHAL, MARSHALS, MARSHALD],
+  'ash.marshal2': ['Somebody’s blowing a whistle, over and over. You come running out. It’s broad daylight.', MARSHAL, MARSHALS, MARSHALD],
   'ash.after': ['It’s a day later, and your bags are packed. You’re sitting at the side of the road, putting it off.', PAPER, PAPERS, PAPERD],
   'ash.after2': ['It’s a day later, and your bags are packed. You’d like to go, and nobody wants to be the one who makes a noise.', PAPER, PAPERS, PAPERD],
   'ash.after3': ['It’s a day later, and your bags are packed. There’s nothing left for you to do here. You’ve asked.', PAPER, PAPERS, PAPERD],

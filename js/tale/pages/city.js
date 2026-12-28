@@ -18,7 +18,7 @@ export default {
   'city.turn2': ['It’s nearly curfew. You’re on your way back to Garran’s cellar when you hear a wheelbarrow coming down the street behind you, very fast.', SUM, SUMS, SUMD],
   'city.turn3': ['After curfew there’s a knock on the door of Garran’s cellar. It isn’t the right knock. You all pick something up. Then somebody says “Please” through the keyhole.', SUM, SUMS, SUMD],
   'city.night': ['Nobody can go home now, there are patrols in the streets until morning. So you’re all still sitting there, under the inn.', TELL, TELLS, TOLD],
-  'city.night2': ['Nobody can go home now, there are patrols in the streets until morning. So you’ve had to think of somewhere to spend the night.', TELL, TELLS, TOLD],
+  'city.night2': ['Nobody can go home now, there are patrols in the streets until morning. So you’ve had to think of somewhere to spend the night.', TELL, TELLS, Object.fromEntries(Object.entries(TOLD).map(([k, s]) => [k, s.replace('The paper’s still on the table.', 'You’ve still got the paper in your pocket.')]))],
   'city.queen': ['It’s easier than you’d thought. You ask to see the Queen, and somebody takes you up a very long staircase, and knocks, and goes away.', GIVE, GIVES, GAVE],
   'city.queen2': ['It’s easier than you’d thought. You ask to see the Queen, and somebody with a candle says that she’s awake, she’s always awake, and would you mind the step.', GIVE, GIVES, GAVE],
   'city.queen3': ['You go up to Caelan’s study in the castle. You only wanted to see where he’d worked, before you decide anything.', GIVE, GIVES, GAVE],
