@@ -1,15 +1,30 @@
 {
  "v": 1,
- "n": 23,
+ "n": 24,
  "shell": 1,
  "notes": [
-  "The town has depth. Windows sit back in their walls, beams, sills and corner stones stand out, shutters hang on hinges, roofs are laid tile by tile, and the stones underfoot are round.",
-  "The stalls are full: apples, bread, cheese, pots, cloth, spices. There are carts, barrels, great pots over fires, tables laid for supper, a stage, a puppet theatre and a donkey.",
-  "The gate, the wall, the castle, the fountain, the tents and the cottages before the gate are built anew in the same way.",
-  "The people come next. They still look the way they did."
+  "The people of the town are people now. Farmers, smiths, apprentices, merchants, minstrels, guards, old women and children, with faces, hands, and clothes that hang and fold.",
+  "They talk with their hands, laugh, clap, eat, dance, lean and carry things, and no two look quite the same.",
+  "The heroes and those with a name are still as they were. They come next."
  ],
- "at": "574eb8b7155b785f0b5e13c9b46ee0972226349f",
+ "at": "a3e08f34225fe87f1527d96df0cfd748b22906f0",
  "files": {
+  "art/people/CREDITS.txt": {
+   "bytes": 473,
+   "sha256": "1e818e90e953c48319ea4e5407f5833a6cce12d7e6d0ec0d8e29b42aa9beb7fe"
+  },
+  "art/people/people.bin": {
+   "bytes": 12396220,
+   "sha256": "b88219dbfc170766c64f6b12996791f0732e254318d7cada9dbde291efbeac33"
+  },
+  "art/people/skin.webp": {
+   "bytes": 238362,
+   "sha256": "0b6f3b78ec01301173408c2f700a9a5899735d9346aa9c73798e424050ec44cc"
+  },
+  "art/people/weave.webp": {
+   "bytes": 898258,
+   "sha256": "62bf66704e00c8c2a475d3c0288523ef844e501419f51debf0103164597a4862"
+  },
   "art/surf/ashlar.c.webp": {
    "bytes": 137174,
    "sha256": "0326a7e2ae9e08720d04c942eddbb00bb3ea1d0b769a9278c72f0bd05738d234"
@@ -271,8 +286,8 @@
    "sha256": "36a60b0120335f89a80a0dab70292292b0ec414b3d05e83cd09a3ea428c6712a"
   },
   "js/main.js": {
-   "bytes": 56655,
-   "sha256": "b6818a7bbdb0571b9b3a30d907ac8e86ecc7af63a05bc66777ab2022ce8d473b"
+   "bytes": 56739,
+   "sha256": "134a89b5c7c22065151cea78bca097fcb076ce4a07a7b9848896aa1a5f601fc0"
   },
   "js/net/link.js": {
    "bytes": 8777,
@@ -483,16 +498,20 @@
    "sha256": "e4ca6c1aeeea7780c95ced547c6d9925723da55f3a7426c05bc4b09dd0f050ea"
   },
   "js/version.js": {
-   "bytes": 7165,
-   "sha256": "28e2b89a2eebb3e661dcb20b2c051c0d52b7cb3e802808a7b9487613f8fe12c9"
+   "bytes": 7537,
+   "sha256": "ad7ab1032bf413b34f20aa3bea0ff83ea3a091e8fd25ea24098d729d12828a8a"
   },
   "js/view/city.js": {
-   "bytes": 102386,
-   "sha256": "10e896b2ca8e59da738a477939af549d778ab1fee38a252c924d02f6a306cafa"
+   "bytes": 102410,
+   "sha256": "5767da8dcd287d1717f07246be00ae88a4b8f15e7106bd970e86a5215b479e53"
   },
   "js/view/crowd.js": {
-   "bytes": 27209,
-   "sha256": "6b701c46bf4405e0a4194f6fd671b905d16fd3d9fe8ba760dc9ca597936e4540"
+   "bytes": 23882,
+   "sha256": "34d4f3a50445e51d67901db3a3e34fdca623e7a5c00689f3da844370589903ab"
+  },
+  "js/view/folk.js": {
+   "bytes": 18060,
+   "sha256": "6b0c0da8234b76565fb206f9aebc933df73cd5165c8080e4a4f2eaa184af74f8"
   },
   "js/view/fx.js": {
    "bytes": 14895,
@@ -517,6 +536,10 @@
   "js/view/models.js": {
    "bytes": 50865,
    "sha256": "df7cb0a4175e4d18641cf1c848cd9d0ae03b9759448004088774aea46db403fb"
+  },
+  "js/view/moves.js": {
+   "bytes": 27163,
+   "sha256": "92f49444aa3accbbd59b610354678265d0ca1c6453f725b601c9b78a60b8949f"
   },
   "js/view/parts.js": {
    "bytes": 26561,
