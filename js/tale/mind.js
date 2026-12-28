@@ -9,7 +9,7 @@ const val = (x, t, c) => typeof x === 'function' ? x(t, c) : x, list = x => x ==
 /** what a choice says about whoever makes it. Each is learned as a number: how much they are drawn to it, or put off by it */
 export const TRAITS = [
   ['crown', 'stands by the Crown', 'turns against the Crown'], ['accord', 'stands by the Accord', 'turns against the Accord'], ['remnant', 'trusts the Remnant', 'keeps away from the Remnant'], ['circle', 'listens to the Circle', 'does not care for the Circle'], ['fleet', 'likes the Free Fleet', 'does not trust the Fleet'], ['marrow', 'does things for those who have nobody', 'leaves the weak to others'],
-  ['bond', 'puts people first', 'keeps people at a distance'], ['cold', 'can hurt a friend for a cause', 'will not hurt a friend'], ['drive', 'pushes people to the edge', 'does not push anybody'], ['soothe', 'talks people back from the edge', 'does not talk people back'], ['risk', 'puts up with the damage', 'is careful with the world'], ['truth', 'wants to know, and to say it', 'would rather not dig'], ['act', 'acts', 'talks, or waits'],
+  ['bond', 'puts people first', 'keeps people at a distance'], ['cold', 'can hurt a friend for a cause', 'won’t hurt a friend'], ['drive', 'pushes people to the edge', 'does not push anybody'], ['soothe', 'talks people back from the edge', 'does not talk people back'], ['risk', 'puts up with the damage', 'is careful with the world'], ['truth', 'wants to know, and to say it', 'would rather not dig'], ['act', 'acts', 'talks, or waits'],
 ];
 const K = TRAITS.map(x => x[0]), N = K.length;
 export const fresh = () => ({ w: K.map(() => 0), n: 0, hit: 0, luck: 0, sure: 0, told: '' });

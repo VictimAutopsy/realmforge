@@ -54,6 +54,17 @@ A new hero needs: an entry in `CLASSES`, its moves in `MOVES`, poses in `SWING` 
 - Everything is plain data, `replay(seed, hero, picks)` gives the same campaign again. A change to scenes makes older picks mean something else, so one step back is only offered in the version a story was begun in; `TALE` goes up when an old state cannot go on at all.
 - `tests/tale.mjs` plays hundreds of campaigns as eight kinds of people: no dead ends, every truth known, every promise closed, all endings, all enemies, nobody dead walks about, two who act differently share at most half of their scenes. Run it after every new scene, and read one through.
 
+### The words of the story
+The owner asked for writing that fits the setting and sounds as if a person wrote it. Every line was rewritten for that. Keep to it:
+- Second person, present, contractions, and never "one does". No translated-sounding "somebody who", no neat sayings at the end of a paragraph. If it could be on a poster, cut it.
+- People interrupt, dodge, talk past each other and joke at the wrong moment. Nobody explains the theme. Grief stands next to something small and silly (a goat, socks, soup).
+- Everyone has a voice. Rhea: blunt, counts people. Idris: talks too much when he is scared, stops short about home. Lyra: exact, corrects herself, CAPITALS for a word she means. Bram: slow, warm, dry, uses names. Marrow: brisk. Varek: formal. Maerwyn: tired and clear.
+  Elowen: quick, in earnest. Caelan: does not finish sentences. Fara: chatters. Nemea: perfect manners. Ilyth (they): gentle, courteous, frightening. Tern: nervous, too honest. Seren: fierce. Dorian: numbers. Jory: his stove. Rook: theatre, and "Denny!".
+- Whoever is played is "you" on the page: a scene that names one of the four has to ask `t.hero` and `has(t, id)` first. A scene must also be true after everything that may have happened before it (who is dead, what is flooded), or ask for it in `when`.
+- `chat.js`: what the companions say to each other, two exchanges for a scene with four different people, so that one is always there. The first that can happen is added to the scene. It may not end the scene or leave the place, because the choice still follows.
+- About 130 words for a scene. A page that is still too full is set closer by itself (`tight`).
+- The pieces of the Loom are kept in "the tin", a biscuit tin.
+
 ## Deciding together
 `js/sim/vote.js` (the owner's rule): only real people vote, companions never; alone one decides at once. Most votes win. A tie is rock, paper, scissors between whoever first spoke for each side, and the winner's answer is what happens.
 Hands are hidden until all are in. Whoever says nothing for ten seconds, or leaves, throws whatever comes. `tests/rules.mjs` has every case, `tests/friends.mjs vote` two real pages, one of them with a controller.

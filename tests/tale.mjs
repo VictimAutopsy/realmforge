@@ -21,6 +21,7 @@ export function play(seed, hero, P, dice, look) {
 }
 const names = Object.keys(WHO), seen = {}, pieces = {}, ends = {}, foes = {}, moved = {}, opts = {}, lens = [], bads = {}, runs = [], read = new Set(), words = []; const err = (k, i) => { (bads[k] ||= []).push(i); };
 const src = await Promise.all(['cast', 'weaver', 'act1', 'act2', 'act3', 'between', 'book', 'end', 'turns'].map(async f => (await import('node:fs')).readFileSync(new URL(`../js/tale/${f}.js`, import.meta.url), 'utf8')));
+const odd = src.flatMap(x => [...x.matchAll(/\bf: \{([^}]*)\}/g)].flatMap(m => [...m[1].matchAll(/: '([^']*)'/g)].map(q => q[1])).filter(q => /[^\w .:-]/.test(q))); ok(!odd.length, 'nothing written down for later has turned into a sentence' + (odd.length ? ': ' + odd.slice(0, 5) : ''));
 const START = Date.now();
 for (let i = 0; i < N; i++) {
   const who = names[i % names.length], hero = HEROES[(i >> 3) % 4]; let count = 0, last = ''; const pages = new Map();

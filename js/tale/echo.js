@@ -50,6 +50,6 @@ export const ECHO = [
   ['boar', , 'There’s a pub that’s named after that boar. On the sign it’s winning.'],
 ];
 /** those that fit and have not been told yet */
-export const echoes = t => ECHO.filter(([k, v], i) => t.f[k] !== undefined && t.f[k] !== false && (v === undefined || t.f[k] === v) && !(t.told || []).includes(i));
+export const echoes = t => ECHO.filter(([k, v], i) => !(k === 'aldo' && t.end?.id === 'unwritten') && t.f[k] !== undefined && t.f[k] !== false && (v === undefined || t.f[k] === v) && !(t.told || []).includes(i));
 /** tell one: gives the words, and remembers that it has been told */
 export function tell(t, r) { const l = echoes(t); if (!l.length) return ''; const e = l[Math.floor(r * l.length)]; t.told = [...(t.told || []), ECHO.indexOf(e)]; return e[2]; }
