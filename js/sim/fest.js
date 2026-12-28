@@ -2,7 +2,7 @@
 // What happens is decided by js/tale/ exactly as in the text: w.run.tale is its state, and every choice made here is one of its choices (`pickIt`). Here stands only how it looks when people do it: who says what, and where.
 // Few words. Nobody tells what one can see, people talk to each other, and whoever is played is “me”.
 import { begin as open, view, choose as pickIt } from '../tale/weaver.js'; import { PEOPLE } from '../tale/cast.js';
-import { MODES } from './story.js'; import { emit } from './sim.js'; import { B } from './data.js'; import { hyp, wrap, turnTo, chart, nav, resolve, walkable } from './geo.js'; import { GATE, ROAD, KNOTS, COOK, TABLES } from './haven.js';
+import { MODES } from './story.js'; import { emit } from './sim.js'; import { B } from './data.js'; import { hyp, wrap, clamp, turnTo, chart, nav, resolve, walkable } from './geo.js'; import { GATE, ROAD, KNOTS, COOK, TABLES, BALC, LADDERS } from './haven.js';
 import { rnd } from './sim.js';
 
 /** whose body and whose way of moving */
@@ -79,10 +79,11 @@ const SQUARE = {
 const NAME = { guard: 'The gate guard', clerk: 'The paymaster', pear: 'The man with the pears', boy: 'A small boy', wenna: 'Wenna', clerk2: 'The paymaster' };
 
 // ---- what one hears in passing. It hangs over whoever says it, and is only there for those who come near (js/ui/hud.js)
+const mid = (a, b) => ({ x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 });
 const at = (x, z) => { let b = KNOTS[0], d = 1e9; for (const k of KNOTS) { const q = hyp(k.x - x, k.z - z); if (q < d && !k.told) { d = q; b = k; } } b.told = true; return { x: b.x, z: b.z, y: 2.15 }; };
 export const HEARD = [
   { x: -150, z: -108.6, y: 2.1, s: ['Four days, we’ve walked.', 'And how long have we stood here?', 'Five.'] }, { x: -179, z: -108.6, y: 2.1, s: ['Is it true that it’s free?', 'It was free last year.', 'And who pays?', 'Shh.'] },
-  { x: -72.4, z: -82.8, y: 4.6, s: ['Nell! Your milk’s boiling over!', 'Well, take it OFF, then!'] }, { x: -99, z: -96.2, y: 4.4, s: ['Left a bit. Left! My left.', 'That’s where it was before.'] }, { x: -57.6, z: -66.6, y: 4.4, s: ['Is that lantern straight?', 'It’s a lantern. It’s round.'] },
+  { ...mid(BALC[0], BALC[1]), y: 4.9, s: ['Nell! Your milk’s boiling over!', 'Well, take it OFF, then!'] }, { x: LADDERS[0].x, z: LADDERS[0].z, y: 3.7, s: ['Left a bit. Left! My left.', 'That’s where it was before.'] }, { x: LADDERS[1].x, z: LADDERS[1].z, y: 3.7, s: ['Is that lantern straight?', 'It’s a lantern. It’s round.'] },
   { ...at(-118, -109), s: ['You’ve got straw in your hair.', 'It’s a festival.', 'It’s straw.'] }, { ...at(-110, -98), s: ['Third barn’s full as well.', 'What did you plant?', 'Nothing. I didn’t plant a thing.'] }, { ...at(-174, -114), s: ['Look at it. How does it stay up?', 'Same as your trousers.'] },
   { ...at(-38, -14), s: ['She’s coming out on the steps, they say. When the horn goes.', 'The Queen? In person?', 'In a hat, I should think.'] }, { ...at(-50, 20), s: ['My brother didn’t see last summer.', 'I know. Have a drink with me.'] }, { ...at(0, 20), s: ['Who’s that up there with the sword?', 'The first king. Or a different one.'] }, { ...at(18, 18), s: ['I don’t like it. Where did it all come from?', 'It came from the ground, like always.', 'I dug that ground.'] },
   { ...at(-16, 30), s: ['Try this one.', 'What is it?', 'It’s on a stick.'] }, { ...at(35, 30), s: ['He says he can guess your weight.', 'He can keep it to himself.'] }, { ...at(28, -10), s: ['He’s only letting them win because they’re small.', 'He let ME win.', 'Yes.'] }, { ...at(-52, -20), s: ['Are you going to ask her to dance?', 'I’m waiting for the right tune.', 'That’s four tunes.'] },
@@ -97,10 +98,10 @@ export function begin(w) {
   const h = w.hero || 'rhea', p = me(w); chart('haven');
   w.run = { stage: 'before', facts: {}, chron: [], log: [], promises: {}, anchor: null, setbacks: 0, rested: 0, end: null, t: 0, tale: open(w.seed, h), pan: PAN, play: null, was: false, chat: [], chatT: 0, far: {} }; w.mod.gate = 'shut';
   p.look = HERO[h].kind; p.name = PEOPLE[h].n; p.x = -192; p.z = -103.4; p.yaw = W;
-  body(w, 'guard', -136.4, -101.6, E - .3); body(w, 'guard2', -136.4, -106.4, E + .2, { kind: 'guard', name: 'The other guard' }); body(w, 'clerk', R.desk.x, R.desk.z + 1.1, Math.PI); body(w, 'pear', R.cart.x + 1, R.cart.z + 1.5, -.3); body(w, 'varek', -139.6, -96.2, -2.2);
+  body(w, 'guard', -136.4, -101.6, E - .3); body(w, 'guard2', -136.4, -106.4, E + .2, { kind: 'guard', name: 'The other guard' }); body(w, 'clerk', R.desk.x, R.desk.z + 1.1, Math.PI); body(w, 'pear', R.cart.x + 1, R.cart.z + 1.5, -.3); body(w, 'varek', -140, -98.6, -2.2);
   if (h !== 'lyra') body(w, 'lyra', h === 'bram' ? -153.6 : -138.4, h === 'bram' ? -100.6 : -101.9, h === 'bram' ? -.9 : W + .1);
   if (h !== 'idris') body(w, 'idris', ...({ rhea: [-147.4, -105.6, 2.9], lyra: [-140.8, -106, 1.1], bram: [-148, -100.6, .6] }[h]));
-  if (h !== 'rhea') body(w, 'rhea', ...({ idris: [-143.2, -105.6, -.9], lyra: [-141, -104.6, 1.4], bram: [-149.8, -99.4, .5] }[h]));
+  if (h !== 'rhea') body(w, 'rhea', ...({ idris: [-143.2, -105.6, -.9], lyra: [-141, -104.6, 1.4], bram: [-149.8, -100.3, .5] }[h]));
   if (h === 'rhea') body(w, 'boy', R.trough.x + 2.2, R.trough.z - 1.3, -1.8); if (h === 'lyra') body(w, 'caelan', -144.6, -99.8, -.6);
   if (h === 'bram') { body(w, 'marrow', -163.4, -97.4, -2); body(w, 'wenna', -152.6, -102.2, .5); body(w, 'colm', -155.2, -101.4, 1.3, { name: 'Colm' }); body(w, 'mother', -155.6, -102.9, .9, { name: 'Colm’s mother' }); } else body(w, 'marrow', COOK.x + 1.4, COOK.z - 2.5, Math.PI);
   body(w, 'ada', SQUARE.ada.x, SQUARE.ada.z, SQUARE.ada.yaw, { name: SQUARE.ada.n }); for (const id of ['mira', 'garran', 'tovin']) body(w, id, SQUARE[id].x, SQUARE[id].z, SQUARE[id].yaw);
@@ -152,24 +153,30 @@ export function tick(w) {
   if (r.stage === 'before' && !r.facts.told && !r.play && !r.pan && r.t > (r.pe || 0) + 80 && h !== 'idris' && hyp(p.x - R.cart.x, p.z - R.cart.z) < 7.5) used(w, p, 'told');
   if (r.stage === 'walk' && p.z > -44 && p.x > -54) { r.stage = 'square'; emit(w, 'grand', {}); const f = w.npcs.find(n => n.follow); if (f && OH[f.id]) { r.chat = [[f.id, OH[f.id], 'point']]; r.chatT = 100; } emit(w, 'stage', {}); }
   if (r.stage === 'square' && r.chat.length === 0 && !r.play && hyp(p.x + 20, p.z + 18) < 30) for (const n of w.npcs) if (n.follow && r.chatT <= 0) send(w, n.id); if (r.chatT > 0 && !r.chat.length) r.chatT--;
-  for (const n of w.npcs) move(w, n, p);
+  { const v = hyp(p.x - (r.lx ?? p.x), p.z - (r.lz ?? p.z)) * 60; for (const [k, c] of [['pvx', p.x - (r.lx ?? p.x)], ['pvz', p.z - (r.lz ?? p.z)]]) r[k] = (r[k] || 0) + ((v < 9 ? c * 60 : 0) - (r[k] || 0)) * .15; r.lx = p.x; r.lz = p.z; } for (const n of w.npcs) move(w, n, p);
 }
 /** whoever comes along walks at one's side, not in one's way: from behind one would only see their back. In a narrow place they fall behind. Two of them take a side each */
 function beside(w, n, p) {
-  if (!(n.sd > 0)) { n.sd = 20; const y = p.yaw, side = w.npcs.filter(o => o.follow).indexOf(n) % 2 ? -1 : 1, at = s => [p.x + Math.cos(y) * 1.75 * s + Math.sin(y) * .7, p.z - Math.sin(y) * 1.75 * s + Math.cos(y) * .7]; n.side = [side, -side].find(s => walkable(w.mod, p.x, p.z, ...at(s), .4)) || 0; n.at = n.side ? at(n.side) : [p.x, p.z]; n.at = [n.at[0] - p.x, n.at[1] - p.z]; } n.sd--;
+  if (!(n.sd > 0)) { n.sd = 20; const y = p.yaw, side = w.npcs.filter(o => o.follow).indexOf(n) % 2 ? -1 : 1, at = s => [p.x + Math.cos(y) * 1.75 * s + Math.sin(y) * .7, p.z - Math.sin(y) * 1.75 * s + Math.cos(y) * .7]; n.side = [side, -side].find(s => walkable(w.mod, p.x, p.z, ...at(s), .4)) || 0; n.to = n.side ? at(n.side) : [p.x, p.z]; n.to = [n.to[0] - p.x, n.to[1] - p.z]; n.at ||= [n.x - p.x, n.z - p.z]; } n.sd--; for (const i of [0, 1]) n.at[i] += (n.to[i] - n.at[i]) * .08;
   return [p.x + n.at[0], p.z + n.at[1]];
 }
 /** those who walk: after somebody, or to a place. Everybody else turns to whoever is close */
 function move(w, n, p) {
-  if (n.actT > 0 && --n.actT <= 0) n.act = ''; const to = n.go || n.follow && beside(w, n, p); n.walk = false;
+  if (n.actT > 0 && --n.actT <= 0) n.act = ''; const to = n.go || n.follow && beside(w, n, p); n.walk = false; n.v ||= 0;
   if (to) {
-    const d = hyp(to[0] - n.x, to[1] - n.z), stop = n.go ? .35 : n.side ? .5 : 2.1; if (n.go && d < stop) { n.go = null; n.hy = n.end; } else if (d > stop) {
-      if (!(n.nt > 0)) { n.nt = 12; const q = nav(w.mod, n.x, n.z, to[0], to[1]); n.nx = q ? q[0] : to[0]; n.nz = q ? q[1] : to[1]; } n.nt--; const far = hyp(p.x - n.x, p.z - n.z), v = n.follow ? Math.min(6.9, 2.2 + (d - stop) * 1.6) : 4.1, a = Math.atan2(n.nx - n.x, n.nz - n.z); n.yaw = turnTo(n.yaw, a, .14);
-      const b = { x: n.x + Math.sin(a) * v / 60, z: n.z + Math.cos(a) * v / 60, r: .4 }, thru = n.thru > 0; if (thru) n.thru--; else for (const o of w.npcs) if (o !== n) { const c = hyp(b.x - o.x, b.z - o.z); if (c < .85 && c > .01) { b.x += (b.x - o.x) / c * .03; b.z += (b.z - o.z) / c * .03; } } if (!thru) resolve(w.mod, b, .4);
-      // whoever has got no further for a second goes straight on, past what is in the way: nobody may stand at a corner for ever
-      if (w.tick % 60 === 0) { if (n.ox !== undefined && hyp(n.x - n.ox, n.z - n.oz) < .7) n.thru = 50; n.ox = n.x; n.oz = n.z; } n.x = b.x; n.z = b.z; n.walk = true; n.far = far; return; }
-  }
-  const d = hyp(p.x - n.x, p.z - n.z), a = Math.atan2(p.x - n.x, p.z - n.z); n.hy ??= n.yaw; if (d < .75 && d > .01) { p.x += (p.x - n.x) / d * .04; p.z += (p.z - n.z) / d * .04; }
+    // they set off, slow down and turn like people: how fast they go only ever changes little by little, or it looks like stuttering
+    const d = hyp(to[0] - n.x, to[1] - n.z), stop = n.go ? .3 : n.side ? .5 : 2.1; if (n.go && d < stop) { n.go = null; n.hy = n.end; }
+    let want = n.go ? Math.min(4.1, .7 + d * 2.4) : !n.follow || d < stop || n.v < .05 && d < stop + .6 ? 0 : Math.min(6.9, hyp(w.run.pvx, w.run.pvz) * .92 + (d - stop) * 1.7);
+    if (want > 0 || n.v > .05) {
+      if (!(n.nt > 0)) { n.nt = 10; const q = nav(w.mod, n.x, n.z, to[0], to[1]); n.nx = q ? q[0] : to[0]; n.nz = q ? q[1] : to[1]; n.st8 = n.nx === to[0] && n.nz === to[1]; } n.nt--; const near = hyp(n.nx - n.x, n.nz - n.z), side = n.follow && n.side && !n.go && d < 5 && n.st8 || n.follow && n.side && !n.go && d < 1.6, vx = side ? w.run.pvx + (to[0] - n.x) * 1.5 : 0, vz = side ? w.run.pvz + (to[1] - n.z) * 1.5 : 0;
+      // close to somebody's side one goes the way they go, and only drifts to one's place. Going for the place itself one would turn to and fro all the time
+      if (side) { const v = hyp(vx, vz); want = Math.min(6.9, v < .5 ? 0 : v); } const a = side ? want > 0 ? Math.atan2(vx, vz) : n.hd ?? n.yaw : near < .25 ? n.hd ?? n.yaw : Math.atan2(n.nx - n.x, n.nz - n.z); if (n.v < .3) n.hd = n.yaw; const off = Math.abs(wrap(a - (n.hd ?? n.yaw))); if (off > .9) want = Math.min(want, 1.4);
+      n.v += clamp(want - n.v, -.16, .12); n.hd = turnTo(n.hd ?? n.yaw, a, n.v < 1.6 ? .2 : .13); n.yaw = turnTo(n.yaw, n.hd, .1); const far = hyp(p.x - n.x, p.z - n.z), b = { x: n.x + Math.sin(n.hd) * n.v / 60, z: n.z + Math.cos(n.hd) * n.v / 60, r: .4 }; for (const o of w.npcs) if (o !== n) { const c = hyp(b.x - o.x, b.z - o.z); if (c < .85 && c > .01) { const k = (.85 - c) * .12 / c; b.x += (b.x - o.x) * k; b.z += (b.z - o.z) * k; } }
+      // nobody may stand at a corner for ever. Whoever has got no further for two seconds goes straight on, but only where nobody sees it: nobody walks through a wall
+      if (n.thru > 0 && far > 30) n.thru--; else { n.thru = 0; resolve(w.mod, b, .3); } if (w.tick % 60 === 0) { if (want > 1 && n.ox !== undefined && hyp(n.x - n.ox, n.z - n.oz) < .7) n.stuck = (n.stuck || 0) + 1; else n.stuck = 0; if (n.stuck > 1) n.thru = 50; n.ox = n.x; n.oz = n.z; } n.x = b.x; n.z = b.z; n.walk = n.v > .12; n.far = far; if (n.walk) return;
+    }
+  } else n.v = 0;
+  const d = hyp(p.x - n.x, p.z - n.z), a = Math.atan2(p.x - n.x, p.z - n.z); n.hy ??= n.yaw; if (d < .75 && d > .01) { const k = (.75 - d) * .16 / d; p.x += (p.x - n.x) * k; p.z += (p.z - n.z) * k; }
   n.yaw = turnTo(n.yaw, n.act && d < 6 || n.follow ? a : n.hy, .06);
 }
 export function goal(w) {

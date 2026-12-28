@@ -5,6 +5,7 @@ and a boss. On top of it the campaign is being built in 3D, one chapter at a tim
 
     node serve.mjs            # then open http://localhost:8080
     node tests/all.mjs        # the rules, whole adventures played by bots, the whole text story 2000 times, two machines over a bad line (two minutes)
+    node tests/town.mjs       # the town: nobody floats, nothing in the way, no backs of houses; also: walk
     node tests/page.mjs keys  # the real page by keys and mouse; also: pad, kits, fest keys, fest pad, fest all, run rift 2, run way 2 (needs Playwright)
     node tests/look.mjs shots title,arena,rift-l1-15-enforcer-side      # pictures of set moments
     node tests/hitch.mjs      # is anything made in the middle of play that would stop the picture

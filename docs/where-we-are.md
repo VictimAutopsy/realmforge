@@ -7,7 +7,8 @@ Bring it up to date whenever one of those changes. Last: 28 December 2026, versi
 - **Version 18 is out** (`update/latest.json`), and a check fetched it the way an installed game does. The owner plays on a Steam Deck.
 - **In 3D** there is one short adventure through Whisperwood: three heroes, companions, gear, mastery, a guardian in three stages, settings, saves. The owner has played it and beaten the guardian:
   the difficulty feels good, the freezes are gone. Gear, mastery and Lyra came after that, and nothing has been heard about them yet.
-- **The festival in 3D, step 1 of 9** (version 18): the road before the east gate, the gate, Shutter Row, and the market square before the castle at dusk, some 1,200 people. All four heroes, up to the supper; then the same story goes on as text.
+- **Version 19** put right what the owner found on the Deck in version 18: people floating, walls in the walkway, houses seen from behind, people stuttering and walking through walls. Causes: two rows of houses built the wrong way round in the yard, the market's corner standing in the street, people placed in the air, and those with a name drawn between where they had started and where they were. Not heard yet whether it is right on the Deck.
+- **The festival in 3D, step 1 of 9** (version 18, 19): the road before the east gate, the gate, Shutter Row, and the market square before the castle at dusk, some 1,200 people. All four heroes, up to the supper; then the same story goes on as text.
   The owner has not seen it yet. **No step after this one without the owner's word.**
 - **As text** there is the whole campaign: a prologue, three acts and an ending, about 45,000 words and 210 choices from beginning to end, five endings.
 - Playing together works in the same house in the tests. No two real people have tried it.
