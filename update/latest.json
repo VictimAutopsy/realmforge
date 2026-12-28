@@ -1,12 +1,12 @@
 {
  "v": 1,
- "n": 16,
+ "n": 17,
  "shell": 1,
  "notes": [
-  "The text story now carries you from one page to the next: you read how you got there, who is with you, and why it matters.",
-  "It remembers better what you did. Places you came to too late, people who died and people in prison stay that way on the pages after."
+  "About seventy small slips in the text story are fixed: days that did not add up, people nobody had introduced, and results that did not fit what you had done.",
+  "You hear what became of Hob and Anneke, if you could not get them back."
  ],
- "at": "3b2b0677e71f6ca949415d547a04feb426e9736f",
+ "at": "3050d2813f9718680fe69e88192c7e0e683a2bdf",
  "files": {
   "fonts/OFL.txt": {
    "bytes": 4583,
@@ -113,48 +113,48 @@
    "sha256": "4b0d1f8dc2e8488d372f20106a4ef0a164891c91ed4b1e33a23c7e466c9e8ee3"
   },
   "js/tale/act1.js": {
-   "bytes": 101093,
-   "sha256": "9bcf2219a31353c53818358ae4743355c6cd326a277e0177e242c20ae867c53a"
+   "bytes": 101484,
+   "sha256": "0d821a1131d6cd914d18d0e65914f0d5e9e918d090802edb14cafcb67de41214"
   },
   "js/tale/act2.js": {
-   "bytes": 114462,
-   "sha256": "dc669c5530c3e6cb0d4778a0a9c13d1398cb809e6b5761dab72583072391f558"
+   "bytes": 114752,
+   "sha256": "776ea9f157c3d662eb2b8a8463c9be5e513307e3491ca44d72f6804a5f394130"
   },
   "js/tale/act3.js": {
-   "bytes": 96794,
-   "sha256": "790ae978291de730cec29466b8217efdcdf1fcef179c98b66669675b5acc5f24"
+   "bytes": 96920,
+   "sha256": "ae7715f18476db44fdba4d51ab2c1abe3a6a9c2bc207337be7897cd0b169a131"
   },
   "js/tale/arcs.js": {
-   "bytes": 100369,
-   "sha256": "3160914a8d3892dab575dcd7a8cd0c28525419df5e239c42e29251cdaf4b83bb"
+   "bytes": 100814,
+   "sha256": "ba1fa1f4f4fbfebc0f8f785c86c160e48dffb6c8ce835b19b17725459532c454"
   },
   "js/tale/between.js": {
-   "bytes": 54916,
-   "sha256": "45c491dea5c58ba85f53bd5d8c50dfa4c54bd772efb81533780da73fada96fc5"
+   "bytes": 55240,
+   "sha256": "e477c1e25551df076c8657a2b8a894a74bf168997736d29c3feab56d1d479a44"
   },
   "js/tale/book.js": {
-   "bytes": 13463,
-   "sha256": "008f05e34d55c46e4f4f51f4730e987ea04b0dc90a822de7a12e832cf2e65910"
+   "bytes": 13597,
+   "sha256": "3fbae13d2856fd3988648a85844bb96c217fcf193aea7a6d36b27c3982ef6bc1"
   },
   "js/tale/cast.js": {
-   "bytes": 17138,
-   "sha256": "e59e1045941f466ccee4b9f67c5725623c4a54d97cd9f0c57b2571134ded3876"
+   "bytes": 17167,
+   "sha256": "4e9eec9580f5766f56f09297b7033121cab9028490af4e2b4bd3288198706176"
   },
   "js/tale/change.js": {
-   "bytes": 24821,
-   "sha256": "337e83a892abbe1abc4a4ead7ef1cca613259e1b23d59848d89dd262837e429a"
+   "bytes": 24849,
+   "sha256": "b46ef0d1b1aeac1dea124f321e3d51684a9ad769178b9102f3b45a43a772fe00"
   },
   "js/tale/chat.js": {
    "bytes": 20596,
    "sha256": "860a78414bdcd2b6f28c803289358596e766698d93fc830fc6f12b0b54892bf7"
   },
   "js/tale/echo.js": {
-   "bytes": 7545,
-   "sha256": "dabee0776603e6276dc57b9a16ebaedbaf91ddd1a0d7c32948a943b642b56f28"
+   "bytes": 7787,
+   "sha256": "7adfccb147d1c30379237c73640581abaaab1101521a82148f4e58dc3152c5a5"
   },
   "js/tale/end.js": {
-   "bytes": 12240,
-   "sha256": "36afa8bca6e92e8ed35591aa555a06eadeaa171a84f34335d84ab4fd4be9194b"
+   "bytes": 12320,
+   "sha256": "676c376c6b7d76bb236aed94eb99808597457bb62ae4ba448f7d6c0436b31df6"
   },
   "js/tale/known.js": {
    "bytes": 11622,
@@ -169,60 +169,60 @@
    "sha256": "f8b3ed36603b6813bf5d9a0aecda6bd636ad84018f6b7e3c47a3fd3fbc57a50a"
   },
   "js/tale/pages/ash.js": {
-   "bytes": 13535,
-   "sha256": "bbe1c589c3d9c4b8412f4f8ff6c40eacd3ca8beb4d44a00d28c4f08e52c0cf1f"
+   "bytes": 13592,
+   "sha256": "7ce48c445bc3340465d9012aaf787fe371f346f4f201c77a2cf5a273585dce53"
   },
   "js/tale/pages/between.js": {
-   "bytes": 34643,
-   "sha256": "83a9daf65809c7c9fa14a1af58199fe8911bc4678720a6eea85c42fb1f33633c"
+   "bytes": 35306,
+   "sha256": "5b230087cb7364512bcd6d96c89ee4c9a4fcb0bfd8ef0ea4af4c2516d1729c65"
   },
   "js/tale/pages/city.js": {
-   "bytes": 16014,
-   "sha256": "4650fe7b6dca812de872a420a766c2a58f53ad0be76e4a204d03f67cfecf02ae"
+   "bytes": 16078,
+   "sha256": "20183544597906cd9cce560806b4650ea79ee62f0c9d732b52794635f7f54505"
   },
   "js/tale/pages/festival.js": {
-   "bytes": 28384,
-   "sha256": "183d0d31e38699164ca3335784d9ead5b90882b167d37f8cb04808839e18cfb4"
+   "bytes": 28400,
+   "sha256": "84a13d398368d78e028c1844c7b350dade0ddf871a37d3f17ca4ada7b0a75e63"
   },
   "js/tale/pages/forest.js": {
-   "bytes": 15888,
-   "sha256": "1b0fa61bf35f36bab1681493f1138d8020ec1ac59a06d752468ac88931ee60df"
+   "bytes": 15949,
+   "sha256": "d64cc37b28a3493fd3768209dfcf47949ace6d59c66c125f0e8dedf511bbb13d"
   },
   "js/tale/pages/hearts.js": {
    "bytes": 11674,
    "sha256": "494c8710350cbfc13c3044804559841bf7be3e70b8be7a3b2cfac091366d6a74"
   },
   "js/tale/pages/hollow.js": {
-   "bytes": 14527,
-   "sha256": "f9fb3044abbe330ad963c80f8e53d2b644645ee4f858f9917e2d048c22250fc8"
+   "bytes": 14618,
+   "sha256": "8f350f0ab339cea661060531b67ff1fdb5e4562a148f2c6b756701c54e5bfbe7"
   },
   "js/tale/pages/middle.js": {
-   "bytes": 40679,
-   "sha256": "e53ef93abf5708848d6c13d36252dedd3155ec7a4f6f937aed6aa5ecc6f4ad33"
+   "bytes": 40763,
+   "sha256": "1531a59bb62abe5367098364e691087f5667e68b22904928544664b87461b79a"
   },
   "js/tale/pages/peak.js": {
    "bytes": 14268,
    "sha256": "0c138c1c4e17ad5cf0f9981a9784011f913db19168ecfa61b1bfb0d722f4795b"
   },
   "js/tale/pages/road.js": {
-   "bytes": 19399,
-   "sha256": "fee4070f3730060f0bc54eda0aa75cddadda128e0b17e77e5d27f0a8147a1b60"
+   "bytes": 19548,
+   "sha256": "6132581672b10c73d276d529b9807ef582c6d2486f19e646d85c6d51c7936123"
   },
   "js/tale/pages/siege.js": {
    "bytes": 15625,
    "sha256": "79637bb438e1eb49b9ac9a895ad6e54f4d0ff456d7824d1e788b4447540eb696"
   },
   "js/tale/pages/tide.js": {
-   "bytes": 11974,
-   "sha256": "5db1d9cab4ef510b9f90636cd40e34e7ae1363fa2d340d259752988c92669e5b"
+   "bytes": 11976,
+   "sha256": "b5e51580bf5f5d45dd5a988f6b91da9d58e4b33088e260cbc99062633537aa23"
   },
   "js/tale/sofar.js": {
-   "bytes": 20576,
-   "sha256": "63267d473c142f1993af11c2e1324e134663320f88178b0d24c501ebebe924a0"
+   "bytes": 20581,
+   "sha256": "2b950a72a1d8ee3306d2f82591a176c7740fca17cac146109413ca7be1f286b7"
   },
   "js/tale/turns.js": {
-   "bytes": 79789,
-   "sha256": "d7fb6b29c276fa03fa288f3dff43e0e2ea78e5051036c0fc7df5c13b5b5c7069"
+   "bytes": 80195,
+   "sha256": "3a6553fe4826c41aa31ba57a4411c87eda41206bae346a2722e21dfb4a529f00"
   },
   "js/tale/weaver.js": {
    "bytes": 26503,
@@ -257,8 +257,8 @@
    "sha256": "05c1210f60664ddb245a90a96eb8ee27143c3491bcddf2f85d628892b41444b7"
   },
   "js/version.js": {
-   "bytes": 4394,
-   "sha256": "4c4d22093b915447d2312637ae4a197690b772b38c2ed4ba70d8aaff9dbbe2c8"
+   "bytes": 4639,
+   "sha256": "4088950225ecfb8684beb73e741ab4490a70d97f04578f376b3afabff245a4da"
   },
   "js/view/fx.js": {
    "bytes": 14895,
