@@ -78,10 +78,10 @@ export const PROMISES = {
   brood: { n: 'The brood of Whisperwolves', close: () => 'The Edgewater wolves have got puppies again. The village has got a better fence.' },
 };
 /** the pieces a campaign is made of. q: what it asks, steps: how it goes, opens: how many of its places there is time for, inter: how many visitors, troubles and quiet hours the Director may put in */
-const usual = ['arrive', 'walk', 'open', 'turn', 'night', 'climax', 'after', 'home', 'talk'];
+const usual = ['walk', 'arrive', 'open', 'turn', 'night', 'climax', 'after', 'home', 'talk'];
 export const PIECES = {
   festival: { n: 'The Festival of Threads', act: 0, land: 'haven', q: 'If you could change one thing, what would it be?', steps: ['before', 'gate', 'supper', 'asking', 'open', 'lantern', 'ceremony', 'quiet', 'break', 'choice', 'route', 'refuge', 'sum', 'trust'], opens: 3, inter: 0, ask: '“We’ll keep you a place for the ceremony,” they say. You’ve got an hour, and everything’s lit up. Where do you go?', late: 'There’s a horn, up on the castle steps. The stalls are emptying.' },
-  road: { n: 'The North Road', act: 1, land: 'wood', q: 'Can you find Caelan before the Crown does?', steps: usual, opens: 3, inter: 1, meal: true, ask: 'So this is South Whisperwood. You aren’t going to get round all of it today.', late: 'It’s getting dark. Whatever you didn’t get to has happened without you.' },
+  road: { n: 'The North Road', act: 1, land: 'wood', q: 'Can you find Caelan before the Crown does?', steps: ['arrive', 'walk', ...usual.slice(2)], opens: 3, inter: 1, meal: true, ask: 'So this is South Whisperwood. You aren’t going to get round all of it today.', late: 'It’s getting dark. Whatever you didn’t get to has happened without you.' },
   forest: { n: 'The Living Forest', act: 1, land: 'wood', q: 'Can you heal it, and who’s going to have to stop?', steps: usual, opens: 3, inter: 1, meal: true, ask: 'There’s more than one thing wrong in the deep wood. Where do you go?', late: 'There’s smoke over the trees. You don’t get to choose any more.' },
   city: { n: 'The City Under Law', act: 1, land: 'haven', q: 'What does the Crown know, and who ought to hear about it?', steps: usual, opens: 3, inter: 1, meal: true, ask: 'Curfew’s at sundown. Who do you go and see?', late: 'That’s the curfew bell. If you haven’t seen it by now, you’re not going to.' },
   calls: { n: 'Three calls', act: 1, land: 'wood', q: '', steps: ['calls', 'talk'], opens: 0, inter: 0 },
