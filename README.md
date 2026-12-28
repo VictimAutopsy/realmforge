@@ -4,6 +4,8 @@ One short road through Whisperwood that proves the core of the game before anyth
 and a boss. On top of it the campaign is being built in 3D, one chapter at a time, beginning with the Festival of Threads before the castle of Havenreach; what is not in 3D yet goes on as text. Runs in a browser. Three.js is the only library, kept in `js/lib`; every model, texture and sound is made in code.
 The sounds of the town are recordings: `sound/CREDITS.txt` says where each is from. Some were made with [ElevenLabs](https://elevenlabs.io) on a free account and are **not for commercial use**.
 
+The people of the town are built on the free bodies of MakeHuman (CC0): see `art/people/CREDITS.txt`.
+
     node serve.mjs            # then open http://localhost:8080
     node tests/all.mjs        # the rules, whole adventures played by bots, the whole text story 2000 times, two machines over a bad line (two minutes)
     node tests/hang.mjs       # does anything in the town hang in the air

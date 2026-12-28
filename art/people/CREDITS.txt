@@ -1,0 +1,5 @@
+The people of the town were made with tools/art/people from the base body, shapes, hair, shoes and
+skins of MakeHuman (http://www.makehumancommunity.org), released under CC0 1.0 (public domain):
+Data Collection AB, Joel Palmius, Jonas Hauquier; and from the MakeHuman community asset packs, also
+CC0 1.0: Margaret Toigo, Elvaerwyn, culturalibre, RehmanPolanski and others.
+Their clothes, the cloth's weave, how they move, and everything they carry were made for this game.
