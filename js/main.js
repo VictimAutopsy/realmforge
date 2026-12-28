@@ -1,7 +1,7 @@
 import { HANDS } from './sim/vote.js';
 import { VERSION, NEWS } from './version.js'; import { newWorld, step, snapshot, restore, alive, foeOk, WEAR, VERSION as RULES_V } from './sim/sim.js'; import { B, CLASSES, DIFF, FOES } from './sim/data.js'; import { hyp, wrap, nav, chart, FIRES } from './sim/geo.js'; import { goal, yardSpawn } from './sim/story.js'; import { Kits } from './ui/kits.js';
 import { Door, digits } from './net/link.js'; import { Hosting, Joining, gather, HELPER, MOST } from './net/together.js';
-import { Show } from './view/show.js'; import { Input } from './ui/input.js'; import { named, names, rumble } from './ui/pads.js'; import { PAGES, load, row, moved, at, rebind, reset, shown as value } from './ui/settings.js'; import { Hud, esc, $ } from './ui/hud.js'; import { wake, volume, town, snd, sample, hush, gains } from './ui/audio.js';
+import { surfaces } from './view/surf.js'; import { Show, QUAL } from './view/show.js'; import { Input } from './ui/input.js'; import { named, names, rumble } from './ui/pads.js'; import { PAGES, load, row, moved, at, rebind, reset, shown as value } from './ui/settings.js'; import { Hud, esc, $ } from './ui/hud.js'; import { wake, volume, town, snd, sample, hush, gains } from './ui/audio.js';
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('realmforge.' + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('realmforge.' + k, JSON.stringify(v)); } catch { } } };
 const KIT = new Kits(store); let gained = 0, giftAt = 0, giftThen = null, who = 'rift';   // what is owned and learned, and what is being chosen
 const set = load(store.get('set', {})), keep = () => store.set('set', set);
@@ -101,7 +101,7 @@ M.addEventListener('pointerdown', e => { const s = e.target.closest('.sl'), b = 
 /** the forest again, in another quality: a new canvas and a new Show, while the world waits */
 let busy = false; function grow(then, place = show.place) {
   if (busy) return; busy = true; const l = document.createElement('div'), i = sel; l.id = 'load'; l.innerHTML = `<b>Realmforge</b><span>${place ? 'Lighting the lanterns…' : show.place ? 'Growing the forest…' : 'Growing the forest again…'}</span>`; document.body.append(l);
-  setTimeout(() => { const old = show, { yaw, pit, onHit, flash } = old, make = () => { const c = document.createElement('canvas'), o = $('#c'); c.id = 'c'; o.replaceWith(c); inp.attach(c); chart(place); show = new Show(c, set, place); show.warm(); }; old.end();
+  setTimeout(async () => { if (place) await surfaces(QUAL[set.quality]?.low ? 512 : 1024); const old = show, { yaw, pit, onHit, flash } = old, make = () => { const c = document.createElement('canvas'), o = $('#c'); c.id = 'c'; o.replaceWith(c); inp.attach(c); chart(place); show = new Show(c, set, place); show.warm(); }; old.end();
     try { make(); } catch (e) { console.warn(e); set.quality = grown; keep(); make(); } grown = set.quality; Object.assign(show, { yaw, pit, onHit, flash }); l.remove(); busy = false; if (then) then(); else if (M.querySelector('.set')) { settings(); sel = i; mark(); } }, 60);
 }
 const leave = f => { if (set.quality !== grown) grow(f); else f(); };

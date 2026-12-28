@@ -1,15 +1,15 @@
 // Materials and shapes. Paint, not plastic: every material gets broad drifting colour, a darker foot and a soft edge of light.
-import * as THREE from '../lib/three.module.min.js';
+import * as THREE from '../lib/three.module.min.js'; import { SURF, SURF_V, SURF_F, SURF_C, SURF_N } from './surf.js';
 export { THREE };
 export const PAL = { midnight: 0x17212d, gold: 0xc5a36a, moss: 0x4c6245, parch: 0xded1b4, ember: 0xb5533c, violet: 0x7865a8 };
 export const U = { t: { value: 0 }, wind: { value: 1 } };
 /** Havenreach in the evening. Its hundreds of lanterns are not lights of the renderer, those would be far too many: how bright it is where stands in one small picture of the whole town, seen from above, and every material reads it there.
  *  red: how much light, green and blue: from which side, alpha: how far up it reaches. js/view/city.js makes it. In the forest none of this is in the shaders. */
-export const CITY = { on: false, x0: -210, z0: -150, s: 360, n: 512 }; U.lamp = { value: null };
-export const LAMP = `uniform sampler2D uLamp;vec3 lampAt(vec3 p,vec3 n){vec4 l=texture2D(uLamp,(p.xz-vec2(${CITY.x0.toFixed(1)},${CITY.z0.toFixed(1)}))/${CITY.s.toFixed(1)});float k=.34+.66*max(0.,dot(n,normalize(vec3(l.g*2.-1.004,.5,l.b*2.-1.004))));return l.r*4.*exp(-max(0.,p.y-3.2)/(1.5+l.a*60.))*k*vec3(1.,.53,.22);}`;
-// what walls are made of, by a number at each corner: 1 blocks, 2 tiles, 3 the stones of the square, 4 boards, 5 the great blocks of the castle, 6 straw. Far away it fades into its own middle colour
-const TOWN = `float hh(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-vec3 brick(vec2 u,vec2 s,float g,float amt){vec2 q=u/s;float r=floor(q.y);q.x+=.5*mod(r,2.)+hh(vec2(r,3.))*.3;vec2 f=fract(q),w=fwidth(u)/s;float k=1.-smoothstep(.2,.7,max(w.x,w.y));vec2 e=min(f,1.-f)*s;float m=smoothstep(g*.35,g,min(e.x,e.y));float t=hh(vec2(floor(q.x),r));return vec3(mix(1.,mix(.5,1.,m)*(1.-amt*.5+amt*t)*(.93+.14*f.y),k),t*k,k);}`;
+export const CITY = { on: false, x0: -210, z0: -150, s: 360, n: 512 }; U.lamp = { value: null }; U.open = { value: null };
+/** open: how much sky one sees from there, by how high the town stands round about. haze: smoke and dust that hang over a feast, lit from below where the lanterns are */
+export const LAMP = `uniform sampler2D uLamp,uOpen;float openAt(vec3 p){vec2 h=texture2D(uOpen,(p.xz-vec2(${CITY.x0.toFixed(1)},${CITY.z0.toFixed(1)}))/${CITY.s.toFixed(1)}).rg*64.;return 1./(1.+max(0.,h.r-p.y)*.05+max(0.,h.g-p.y)*.11);}
+vec3 haze(vec3 c,vec3 p,vec3 e){vec3 d=p-e;float l=length(d),y=max(0.,(p.y+e.y)*.5),k=(1.-exp(-l*.004*exp(-y*.035)))*(1.-smoothstep(260.,520.,l));vec3 m=e+d*.62;vec4 q=texture2D(uLamp,(m.xz-vec2(${CITY.x0.toFixed(1)},${CITY.z0.toFixed(1)}))/${CITY.s.toFixed(1)});return mix(c,vec3(.19,.135,.25)+vec3(.62,.27,.10)*min(1.2,q.r*2.6)*exp(-y*.05),k);}
+vec3 lampAt(vec3 p,vec3 n){vec4 l=texture2D(uLamp,(p.xz-vec2(${CITY.x0.toFixed(1)},${CITY.z0.toFixed(1)}))/${CITY.s.toFixed(1)});float k=.34+.66*max(0.,dot(n,normalize(vec3(l.g*2.-1.004,.5,l.b*2.-1.004))));return l.r*4.*exp(-max(0.,p.y-3.2)/(1.5+l.a*60.))*k*vec3(1.,.53,.22);}`;
 const NOISE = `
 float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
@@ -17,22 +17,19 @@ float n3(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 export function paint(m, { scale = 2.2, amt = .22, world = false, rim = .22, wind = 0, warm = 0x000000, town = false } = {}) {
   const bl = wind && m.side === THREE.DoubleSide;   // blades: lit like the ground they grow from, on both faces, dark at the root
   m.onBeforeCompile = s => { const city = CITY.on;   // asked when it is made ready for the chip: the same material can be used in both places
-    s.uniforms.uT = U.t; s.uniforms.uW = U.wind; if (city) { s.uniforms.uLamp = U.lamp; s.uniforms.uTf = U.t; } m.userData.sh = s;
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPn;varying float vH;uniform float uT,uW;' + (city ? 'varying vec3 vPw;' : '') + (town ? 'attribute float kd;varying float vK;varying vec3 vNf;' : '')).replace('#include <begin_vertex>', `#include <begin_vertex>
+    s.uniforms.uT = U.t; s.uniforms.uW = U.wind; if (town) { s.uniforms.sC = { value: SURF.col }; s.uniforms.sN = { value: SURF.nor }; } if (city) { s.uniforms.uLamp = U.lamp; s.uniforms.uOpen = U.open; s.uniforms.uTf = U.t; } m.userData.sh = s;
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPn;varying float vH;uniform float uT,uW;' + (city ? 'varying vec3 vPw;' : '') + (town ? SURF_V + 'varying vec3 vNf;' : '')).replace('#include <begin_vertex>', `#include <begin_vertex>
       vH=position.y;vec4 pw_=vec4(transformed,1.);
       #ifdef USE_INSTANCING
       pw_=instanceMatrix*pw_;
       #endif
-      pw_=modelMatrix*pw_; ${city ? 'vPw=pw_.xyz;' : ''}${town ? 'vK=kd;vNf=normal;' : ''} vPn=${world ? 'pw_.xyz' : 'position'};
+      pw_=modelMatrix*pw_; ${city ? 'vPw=pw_.xyz;' : ''}${town ? 'vK=int(tc.w+.5);vTc=tc.rgb;vTu=tu;vEd=ed;vNf=normal;' : ''} vPn=${world ? 'pw_.xyz' : 'position'};
       ${wind ? `float k_=max(0.,transformed.y)*${wind.toFixed(3)};transformed.x+=k_*(sin(uT*1.3+pw_.x*.35+pw_.z*.2)+.4*sin(uT*3.1+pw_.x*1.7))*uW;transformed.z+=k_*.6*cos(uT*1.1+pw_.z*.4)*uW;` : ''}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPn;varying float vH;' + (city ? 'varying vec3 vPw;uniform float uTf;' + LAMP : '') + (town ? 'varying float vK;varying vec3 vNf;' + TOWN : '') + NOISE).replace('#include <color_fragment>', `#include <color_fragment>${town ? `
-      {vec3 nf=normalize(vNf);vec2 uw=vec2(dot(vPn.xz,vec2(-nf.z,nf.x))/max(.05,length(nf.xz)),vPn.y/max(.25,length(nf.xz)));if(abs(nf.y)>.9)uw=vPn.xz;vec3 b=vec3(1.);
-      if(vK>.5&&vK<1.5)b=brick(uw,vec2(.82,.4),.05,.34);else if(vK>1.5&&vK<2.5)b=brick(uw,vec2(.36,.3),.06,.5);else if(vK>2.5&&vK<3.5){vec2 g=vPn.xz;g.x+=sin(g.y*.8)*.35;b=mix(vec3(1.),brick(g,vec2(.27,.17),.045,.5),.72);}else if(vK>3.5&&vK<4.5)b=brick(uw.yx,vec2(3.1,.21),.03,.3);else if(vK>4.5&&vK<5.5)b=brick(uw,vec2(1.7,.8),.08,.3);else if(vK>5.5)b=brick(uw.yx,vec2(.7,.07),.03,.6);
-      diffuseColor.rgb*=b.x;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.12,.96,.86),b.y*.5);}` : ''}
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPn;varying float vH;' + (city ? 'varying vec3 vPw;uniform float uTf;' + LAMP : '') + (town ? SURF_F + 'varying vec3 vNf;' : '') + NOISE).replace('#include <color_fragment>', `#include <color_fragment>${town ? SURF_C + `` : ''}
       float a_=n3(vPn*${scale.toFixed(2)}),b_=n3(vPn*${(scale * 3.7).toFixed(2)}+7.);
       diffuseColor.rgb*=1.+(a_-.5)*${(amt * 2).toFixed(2)}+(b_-.5)*${amt.toFixed(2)};
       diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.09,1.,.88),smoothstep(.45,.8,a_));${bl ? 'diffuseColor.rgb*=mix(.42,1.12,smoothstep(0.,.36,vH));' : ''}`)
-      .replace('#include <normal_fragment_begin>', bl ? 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;' : '#include <normal_fragment_begin>').replace('#include <opaque_fragment>', `float r_=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=diffuseColor.rgb*r_*${rim.toFixed(2)}*vec3(1.,.93,.78)*(.4+.6*saturate(normal.y+.5));${city ? `\nvec3 nw_=inverseTransformDirection(normal,viewMatrix);outgoingLight+=diffuseColor.rgb*lampAt(vPw,nw_)*(1.+.05*sin(uTf*9.+vPw.x*.7+vPw.z*.9));${town ? 'outgoingLight+=diffuseColor.rgb*vec3(1.5,.5,.2)*smoothstep(9.,24.,vPw.y)*(.1+pow(max(0.,dot(nw_,normalize(vec3(.92,.2,-.32)))),1.2))*.95;' : ''}` : ''}\n#include <opaque_fragment>`);
+      .replace('#include <normal_fragment_begin>', bl ? 'vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;' : '#include <normal_fragment_begin>\n' + (town ? SURF_N : '')).replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + (town ? 'roughnessFactor=clamp(1.-sGl*(.35+.65*sAo),.3,1.);' : '')).replace('#include <aomap_fragment>', '#include <aomap_fragment>\n' + (city ? 'float op_=openAt(vPw);reflectedLight.indirectDiffuse*=op_;reflectedLight.directDiffuse*=.35+.65*op_;' : '') + (town ? 'reflectedLight.indirectDiffuse*=.4+.6*sAo;reflectedLight.directDiffuse*=.6+.4*sAo;' : '')).replace('#include <opaque_fragment>', `float r_=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.);outgoingLight+=diffuseColor.rgb*r_*${rim.toFixed(2)}*vec3(1.,.93,.78)*(.4+.6*saturate(normal.y+.5));${city ? `\nvec3 nw_=inverseTransformDirection(normal,viewMatrix);outgoingLight+=diffuseColor.rgb*${town ? '(.5+.5*sAo)*' : ''}lampAt(vPw,nw_)*(1.+.05*sin(uTf*9.+vPw.x*.7+vPw.z*.9));${town ? '{vec3 V_=normalize(cameraPosition-vPw);vec4 l_=texture2D(uLamp,(vPw.xz-vec2('+CITY.x0.toFixed(1)+','+CITY.z0.toFixed(1)+'))/'+CITY.s.toFixed(1)+');vec3 h_=normalize(V_+normalize(vec3(l_.g*2.-1.004,.42,l_.b*2.-1.004)));float q_=max(0.,dot(nw_,h_));outgoingLight+=sGl*sAo*l_.r*4.*exp(-max(0.,vPw.y-3.2)/(1.5+l_.a*60.))*(pow(q_,28.)*.55+pow(q_,6.)*.06)*vec3(1.,.55,.25);}outgoingLight+=diffuseColor.rgb*vec3(1.5,.5,.2)*smoothstep(9.,24.,vPw.y)*(.1+pow(max(0.,dot(nw_,normalize(vec3(.92,.2,-.32)))),1.2))*.95;' : ''}` : ''}\n#include <opaque_fragment>`).replace('#include <fog_fragment>', (city ? 'gl_FragColor.rgb=haze(gl_FragColor.rgb,vPw,cameraPosition);\n' : '') + '#include <fog_fragment>');
   };
   m.customProgramCacheKey = () => [scale, amt, world, rim, wind, bl, CITY.on, town].join(); return m;
 }
