@@ -1,12 +1,13 @@
 {
  "v": 1,
- "n": 20,
+ "n": 21,
  "shell": 1,
  "notes": [
-  "The people of the town sound like people now, and the band like a band. What thumped there like a machine is gone.",
-  "Everything that hangs overhead is tied to something: ropes to iron hooks in the walls, lanterns to their ropes, goods to the stalls."
+  "The town has real sounds. The crowd that was made by the computer is gone; now it is recordings, each at its own place: the fountain, the tables, the fires, people calling out what they sell, children at the puppets, a horse on the road.",
+  "The band plays three tunes on real instruments, stops for applause, and starts again. In the streets you hear it round the corner before you see it.",
+  "This is the first part of making the whole town over. How it looks is next."
  ],
- "at": "9d3c4ba1f7866fb5e1b3815e88ddfd643db3c77a",
+ "at": "3d213ef88b089649c788fd6ea16145948b37ab3a",
  "files": {
   "fonts/OFL.txt": {
    "bytes": 4583,
@@ -61,8 +62,8 @@
    "sha256": "36a60b0120335f89a80a0dab70292292b0ec414b3d05e83cd09a3ea428c6712a"
   },
   "js/main.js": {
-   "bytes": 56784,
-   "sha256": "8a54392e6883ebddd7e1169eaa6dbd991580c04a258fb90ecd51b183ebc0e0f4"
+   "bytes": 56536,
+   "sha256": "950017113dd5bb4adabe9d8602a2f48706aa2d4fab328047f403744286635134"
   },
   "js/net/link.js": {
    "bytes": 8777,
@@ -237,20 +238,12 @@
    "sha256": "3aa9e1132ef4f180d08ad290a4903bdac967eadb1b724954697436192fea1c61"
   },
   "js/ui/audio.js": {
-   "bytes": 12330,
-   "sha256": "ff48ad2fa7b9313963e516a2400a5297523ecf31073d89120c997ea347be8bac"
+   "bytes": 10437,
+   "sha256": "e7d7c4ae0dd33963bbb6849ec09c097294a4ca90b03548540aaa83b8724ef341"
   },
   "js/ui/evening.js": {
    "bytes": 3994,
    "sha256": "00a57cd040f5d9fcb24ea1cf362813bd7ebc8f4177d644d9d6cf69f73c1276ce"
-  },
-  "js/ui/folk.js": {
-   "bytes": 11514,
-   "sha256": "13f30b2220fa9e0cb88331e8b5be89bd94e9834dfbc5284941416cdd81d10833"
-  },
-  "js/ui/folkwork.js": {
-   "bytes": 361,
-   "sha256": "e6df65ac30fe6c604322495916dedd4becff6033eb43c6442367176eed416dba"
   },
   "js/ui/hud.js": {
    "bytes": 9913,
@@ -269,16 +262,20 @@
    "sha256": "97bf6cbb2a5ceed51b80c83821fa85add100566ac2035a8cb95ce2df41d501be"
   },
   "js/ui/settings.js": {
-   "bytes": 9878,
-   "sha256": "74ebca8b27117fe32a713b47153a907f475964ed839eb344cb820052d6ef1728"
+   "bytes": 9888,
+   "sha256": "0d9240ce819564ebb8ba0f239e5601d92f79dbfb98c5c0609d2c73641a984e1a"
   },
   "js/ui/tale.js": {
    "bytes": 10681,
    "sha256": "05c1210f60664ddb245a90a96eb8ee27143c3491bcddf2f85d628892b41444b7"
   },
+  "js/ui/town.js": {
+   "bytes": 11431,
+   "sha256": "e4ca6c1aeeea7780c95ced547c6d9925723da55f3a7426c05bc4b09dd0f050ea"
+  },
   "js/version.js": {
-   "bytes": 5663,
-   "sha256": "5db06430d3d875b079419e21d9483a71a396708d3c40fb139ae2fef256d248d5"
+   "bytes": 6143,
+   "sha256": "70f0bcd10832af79168493436ea74f96da0d3f5dae82efb7722fdb3c18429fc9"
   },
   "js/view/city.js": {
    "bytes": 77413,
@@ -305,12 +302,252 @@
    "sha256": "2afebfb3f699a139b7619071419fc7edd5f8303b2fb47915b59a44ea80ec0eed"
   },
   "js/view/show.js": {
-   "bytes": 30249,
-   "sha256": "d1b8db59656055fe102ab262ce81eadb3ce31a1355c7122f498f0179707f475c"
+   "bytes": 30259,
+   "sha256": "58d305f14099f424d00c7f87c27db7ec074d666805e1e19bc7b630297f6ffb28"
   },
   "js/view/world.js": {
    "bytes": 24557,
    "sha256": "b1d95e9b314cc018894839365b39ad4eb8ba1efd9aa748f98f51c82db6351669"
+  },
+  "sound/CREDITS.txt": {
+   "bytes": 816,
+   "sha256": "f9ceba7d56a37e22332666ed8bcc5d08eecd9677d9f57d1c20f3794bc094e69c"
+  },
+  "sound/air.ogg": {
+   "bytes": 870363,
+   "sha256": "e8a9a49bf14d42f03bc8cba6f8e5797133e39d96f16babd3b2a0e00c7ce85018"
+  },
+  "sound/branle.ogg": {
+   "bytes": 1083777,
+   "sha256": "d0954d86cb77d027149ad639d6d33168497d8558093367114f6eda8d29b17b69"
+  },
+  "sound/cart.ogg": {
+   "bytes": 62105,
+   "sha256": "2549f916fcbba744aaa4b185a532fae160e9fc548cb9a207af6441473579039b"
+  },
+  "sound/cat.ogg": {
+   "bytes": 15228,
+   "sha256": "0abfb87fbbf4f97e4f02e2170d58fab2985ceb1cb076223b793979899bfe4893"
+  },
+  "sound/cheer.ogg": {
+   "bytes": 85767,
+   "sha256": "eecff9eebc57757e25bd5800cade9f0295f58e62d1aaa05fa5ede11e480b6efe"
+  },
+  "sound/chop.ogg": {
+   "bytes": 16243,
+   "sha256": "4246ee47d1faedaef58a8da9a43b4d29ffb52dd2fdcfb7034673c98bb7545f7b"
+  },
+  "sound/clink1.ogg": {
+   "bytes": 4975,
+   "sha256": "c829e83f4ff32e586a4543b77e38c668fabade30dcbd079114a8921512103441"
+  },
+  "sound/clink2.ogg": {
+   "bytes": 9991,
+   "sha256": "8e8d00fd929f8034c2c03c79f3950a1fb9d1566515ad9966df33803edac9fb1f"
+  },
+  "sound/cloth.ogg": {
+   "bytes": 60221,
+   "sha256": "024f235648934dda58db8d7ae91542e195b816d5b680775144881c2d04a4ffa8"
+  },
+  "sound/coins.ogg": {
+   "bytes": 11731,
+   "sha256": "90fe0fe09ab8c504b5cc510760310dcf3b8651eb863f7e8c10e27724e341c9c4"
+  },
+  "sound/coins2.ogg": {
+   "bytes": 7232,
+   "sha256": "a11fc6ea65a8c13b86dde493b7d99475cdc42c546fe1fe07dd28007bf849f734"
+  },
+  "sound/creak.ogg": {
+   "bytes": 9119,
+   "sha256": "61e33c3c7d6f4a7a5c00831c5bef0ec22d6c7d0beb488211a72560e9c68bd3c4"
+  },
+  "sound/crow.ogg": {
+   "bytes": 7687,
+   "sha256": "a38abe1734a1755edad95063882f33989277afc11fec824e9637ef7457d15d5b"
+  },
+  "sound/crowd1.ogg": {
+   "bytes": 292870,
+   "sha256": "c8dc8c071f0b196d44aeeadcaf8ed69f433b0edf6a2d76e37866e7d41a91eabe"
+  },
+  "sound/crowd2.ogg": {
+   "bytes": 260084,
+   "sha256": "9972e7fe79d11d19d686d06764a460131dfa80e27284330b6469b9e7081b2840"
+  },
+  "sound/dishes1.ogg": {
+   "bytes": 15463,
+   "sha256": "186a130380005ecb1a7b4f8a3da514778b66ee1ff276467bf92612564a42f241"
+  },
+  "sound/dishes2.ogg": {
+   "bytes": 8410,
+   "sha256": "95c8aa1849aa182d0310dafc29f0cccd8aebaff488870e0f0460972af6a79049"
+  },
+  "sound/dog1.ogg": {
+   "bytes": 4617,
+   "sha256": "7ef833d6810bfb9c9a78645a307f35bba0d970bae0a1e8ac85f1bea66e756d03"
+  },
+  "sound/dog2.ogg": {
+   "bytes": 5678,
+   "sha256": "75b2b1a94c29fc0b29e283f9b208680ba7b48e6bc2c971eeafad60a329b25717"
+  },
+  "sound/door1.ogg": {
+   "bytes": 8802,
+   "sha256": "8f853e4db698e07e67bd0e93bc9dc4c0e8183bfdf8f25aa9a952225c161d9a50"
+  },
+  "sound/door2.ogg": {
+   "bytes": 15004,
+   "sha256": "ca6f0120f1280786946527b4b0ecaaf8f3a3d99df1a34eaab3bb24ebca5c5605"
+  },
+  "sound/dusk.ogg": {
+   "bytes": 105089,
+   "sha256": "31c3e0f22be3dc8a80ac18d94fcaeafc09a94e8fb7bd2f3e52034933071e76fb"
+  },
+  "sound/fire.ogg": {
+   "bytes": 128553,
+   "sha256": "d1f98fa579bd9672ea7be0a335e83d9f814187b818c941d4c17261c536810e03"
+  },
+  "sound/fountain.ogg": {
+   "bytes": 102090,
+   "sha256": "56c4e949968bfe02d2aa88b09fee83aa78612672ac1e9148deee9407fb8a0763"
+  },
+  "sound/hawk1.ogg": {
+   "bytes": 23816,
+   "sha256": "8168d2c0548b617213d4696fec908a6236737b60608cd34a0ef7338cf31e1124"
+  },
+  "sound/hawk2.ogg": {
+   "bytes": 16504,
+   "sha256": "f7017e7698a3b918724dffb0ba1aff17b984a3763ffa00ec5da3061581692d78"
+  },
+  "sound/hawk3.ogg": {
+   "bytes": 12101,
+   "sha256": "e0b2901ff926b968e4e6e33b1e10f5e90c9cb680ec146412b0215896addc50a9"
+  },
+  "sound/hawkw1.ogg": {
+   "bytes": 37740,
+   "sha256": "c6094d3f613dff0f2f507163b05604c0c230a23e21df6c9cb898655cd74fb0aa"
+  },
+  "sound/hawkw2.ogg": {
+   "bytes": 33090,
+   "sha256": "a46b95bb0946a98c8368954978e5bb0d6d9acb75a75e97f9bb54cb211469dddd"
+  },
+  "sound/hen1.ogg": {
+   "bytes": 16627,
+   "sha256": "b6abf1d0480ba9d5d7668730d42d4f9a413b854d8bb2ce251f15bac8307d9930"
+  },
+  "sound/hen2.ogg": {
+   "bytes": 19762,
+   "sha256": "1b5d453db3f4dab4485c4349c35b9395a1b93fc629b75fecc63ea2b021bd202d"
+  },
+  "sound/horse.ogg": {
+   "bytes": 74421,
+   "sha256": "0e2cf0ccbf3fb010ec8ebafaa3dac34a77193bb01ed0bbe5b7c59b586f2abde8"
+  },
+  "sound/jig.ogg": {
+   "bytes": 731973,
+   "sha256": "5dda6b54e19939ccf173f2354a96e043800300b750d1342782c3f2371f188cea"
+  },
+  "sound/kids.ogg": {
+   "bytes": 85265,
+   "sha256": "3a5e6a2e730bf85c100ebea044fb6b5363a64e06fa46fa6c7623a7bd9800941a"
+  },
+  "sound/men.ogg": {
+   "bytes": 42020,
+   "sha256": "fc4257893ddb92ad97fd66388bce2ce7b6c56f0ab4114a0d36da4d22ef21ae42"
+  },
+  "sound/ooh.ogg": {
+   "bytes": 59080,
+   "sha256": "49bea7fa0566f02640af3a12384fb1243dbd14f3973c627f33571496d9bd5368"
+  },
+  "sound/owl.ogg": {
+   "bytes": 42392,
+   "sha256": "371c6b9dc4fe09ac652d3343ba2adfef381e080d4ff3b8e2a8b54e7494daddf3"
+  },
+  "sound/pot.ogg": {
+   "bytes": 9760,
+   "sha256": "2b22cebde25ead7662be1ab64ecb110936d3de5f0ab75ddbc3a9ce5295e302e4"
+  },
+  "sound/pour.ogg": {
+   "bytes": 43388,
+   "sha256": "0dd8c0008be2019a1e24ce9b607565f17b549cc90feb2afe41532d2853612288"
+  },
+  "sound/roast.ogg": {
+   "bytes": 86106,
+   "sha256": "2af34ba80db79122ccc7054b466d30d7614a2ff871cfbcf286ddb9677ab428aa"
+  },
+  "sound/step_earth1.ogg": {
+   "bytes": 4905,
+   "sha256": "750b502e5190a16800fc14e7f0b98c4f2ecc0d95b54ff0210ab0e0f3ae8d0204"
+  },
+  "sound/step_earth2.ogg": {
+   "bytes": 4872,
+   "sha256": "7a9c44980acd122148d924f044672057977a9545402c056d3421f109c5a2d5a8"
+  },
+  "sound/step_earth3.ogg": {
+   "bytes": 4850,
+   "sha256": "7e6ace6b0c6498306a919b008b46651cd49a1eb1a839bd035f1b1f47307d3bee"
+  },
+  "sound/step_earth4.ogg": {
+   "bytes": 4799,
+   "sha256": "8d3c4dc812dd414f4c782bc919717026dddc09e046fbb72e691f87eac5554551"
+  },
+  "sound/step_earth5.ogg": {
+   "bytes": 4630,
+   "sha256": "09f46d81d29cb21bda1dd557075c72d80fc8bce1d6783527e30b42bc34f90e37"
+  },
+  "sound/step_stone1.ogg": {
+   "bytes": 4041,
+   "sha256": "b74c1189f0ffe3f5ee7e9413edd2c98578aa69d9a16ff43e9c3b22ff6a0aeac9"
+  },
+  "sound/step_stone2.ogg": {
+   "bytes": 4065,
+   "sha256": "b45154713db11bef98617ae65b25f85f4446f24a9848611e72b77a22a9030ef1"
+  },
+  "sound/step_stone3.ogg": {
+   "bytes": 4086,
+   "sha256": "b45a3fb849a3b5b17ed1198c9f439ed9ba5800521a4d9ae84b923d6cf161c6b1"
+  },
+  "sound/step_stone4.ogg": {
+   "bytes": 4050,
+   "sha256": "d7d1691c0b0f1662b6f4b7c940bf3fbd693783e292201cd54f7f7b9634143e06"
+  },
+  "sound/step_stone5.ogg": {
+   "bytes": 4090,
+   "sha256": "3b903ac30ea7504f9a1f82aecbfd2db25e480ebd1293fd254d535cf847c30e4c"
+  },
+  "sound/step_wood1.ogg": {
+   "bytes": 3876,
+   "sha256": "8076f5ebeaf1f52a4facf9e7735727beb6ad011e15d8249ac4d487acfbbaced6"
+  },
+  "sound/step_wood2.ogg": {
+   "bytes": 3914,
+   "sha256": "9141b97a8d2c3ecab97fdacd444543cd49b114b6a6dbe342a036e33a67e35cd1"
+  },
+  "sound/step_wood3.ogg": {
+   "bytes": 3906,
+   "sha256": "03264df8da41cf8f9d28e32d769f85af9e29cf8f261a17cc58ccfa5b8989617b"
+  },
+  "sound/step_wood4.ogg": {
+   "bytes": 4012,
+   "sha256": "4fa89876a1a6a6b6d8020491b3515fe6e52257e74745e72c624d56dd2a8beb94"
+  },
+  "sound/step_wood5.ogg": {
+   "bytes": 4011,
+   "sha256": "328e3af4b4edd096e4686732078308604c57100b3bb4017ba6f53764f7ad62a4"
+  },
+  "sound/tables.ogg": {
+   "bytes": 108873,
+   "sha256": "731575e101ede815addd394ef8a1b8e3122b4c0613126efc559ce0b624a88fa6"
+  },
+  "sound/women.ogg": {
+   "bytes": 33303,
+   "sha256": "a1fefc07d8488c4ee54ac949e45e2a203ed33fe773e82a2f83ac0e3a2102977b"
+  },
+  "sound/wood1.ogg": {
+   "bytes": 4105,
+   "sha256": "9e197c59ab0dafe1947a27e94d0db5d25fe080d69f2c1f41a447ca8a3c06a484"
+  },
+  "sound/wood2.ogg": {
+   "bytes": 4062,
+   "sha256": "7f836bf76ae97a2180bb9ed4a46a26fe81550d49c3f9395ccf3c14f6e7172037"
   }
  }
 }
