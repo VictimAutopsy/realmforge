@@ -26,7 +26,7 @@ def _mesh(name, V, Q, uv, mats, which=None):
     m.update(); o = bpy.data.objects.new(name, m); bpy.context.scene.collection.objects.link(o); return o
 def image(name, a, data=False):
     """numbers (from above, 0 to 1) as a picture kept with the character"""
-    h, w = a.shape[:2]; a = np.dstack([a, np.ones((h, w))]) if a.shape[2] == 3 else a; i = bpy.data.images.new(name, w, h, alpha=False, is_data=data); i.pixels.foreach_set(a[::-1].astype('f4').ravel()); i.pack(); return i
+    h, w = a.shape[:2]; clear = a.shape[2] == 4; a = a if clear else np.dstack([a, np.ones((h, w))]); i = bpy.data.images.new(name, w, h, alpha=clear, is_data=data); i.pixels.foreach_set(a[::-1].astype('f4').ravel()); i.pack(); return i
 def read(f): i = bpy.data.images.load(f, check_existing=False); w, h = i.size; a = np.empty(w * h * 4, 'f4'); i.pixels.foreach_get(a); bpy.data.images.remove(i); return a.reshape(h, w, 4)[::-1].copy()
 def blur(a, r):
     for ax in (0, 1):

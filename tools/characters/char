@@ -14,7 +14,7 @@ run() { local r=0; "$B" -b --factory-startup --python-exit-code 9 --python tools
 sum() { sha256sum "$1" | cut -d' ' -f1; }; is() { [ -f "$1" ] && [ -f "$M" ] && [ "$(cat "$1")" = "$(sum "$M")" ]; }
 case $C in
   make) [ -f "tools/characters/people/$N.py" ] || die "There is no tools/characters/people/$N.py"; echo old > "$P/drawn"; echo old > "$P/ok"; run make "$N" || die "It was not made. All of it: $W/$N.log"; exec "$0" again "$N" ;;
-  again) [ -f "$M" ] || die "First: char make $N"; touch "$P/begun"; run draw "$N" || die "It could not be drawn. All of it: $W/$N.log"; for v in front three_quarter side face sheet; do [ "$P/$v.png" -nt "$P/begun" ] || die "The picture $v is missing."; done; sum "$M" > "$P/drawn"; echo "Look at $P/sheet.png before anything else." ;;
+  again) [ -f "$M" ] || die "First: char make $N"; touch "$P/begun"; run draw "$N" || die "It could not be drawn. All of it: $W/$N.log"; [ -z "${SHOTS:-}" ] || { echo "Only $SHOTS, to try things out: this does not count as looked at."; exit 0; }; for v in front three_quarter side back face sheet; do [ "$P/$v.png" -nt "$P/begun" ] || die "The picture $v is missing."; done; sum "$M" > "$P/drawn"; echo "Look at $P/sheet.png before anything else." ;;
   ok) is "$P/drawn" || die "There are no pictures of what $N is now. First: char again $N"; cp "$P/drawn" "$P/ok"; echo "Good. Now: char export $N" ;;
   export) is "$P/ok" || die "Nobody has looked at what $N is now. Look at $P/sheet.png, then: char ok $N"; run export "$N" || die "It was not exported. All of it: $W/$N.log"; node tools/characters/open.mjs "$N" ;;
   *) die "char make|again|ok|export <name>" ;;

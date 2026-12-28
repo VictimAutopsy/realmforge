@@ -1,6 +1,7 @@
 # What Blender runs, without a window: make | draw | export <name>. Called by tools/characters/char, never by hand
 import sys, os, importlib.util
 R = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')); sys.path.insert(0, os.path.join(R, 'tools', 'characters'))
+sys.path.append(os.path.join(R, '.tools', 'py'))   # scipy and Pillow, for figure.py
 import bpy, studio
 what, name = sys.argv[sys.argv.index('--') + 1:][:2]; blend = f'{R}/assets_src/work/{name}.blend'
 if what == 'make':

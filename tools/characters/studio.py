@@ -1,11 +1,12 @@
 # The room every character is looked at in, always the same, so that two pictures can be compared; and the way out into the game
-import bpy, math, os, numpy as np
+import bpy, json, math, os, numpy as np
 from mathutils import Vector
 def bodies(): return [o for o in bpy.context.scene.objects if o.type == 'MESH' and not o.name.startswith('_')]
 def bounds():
     dg = bpy.context.evaluated_depsgraph_get(); P = []
     for o in bodies(): e = o.evaluated_get(dg); m = e.to_mesh(); a = np.empty(len(m.vertices) * 3); m.vertices.foreach_get('co', a); M = np.array(o.matrix_world); P.append(a.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]); e.to_mesh_clear()
-    P = np.concatenate(P); return P.min(0), P.max(0)
+    P = np.concatenate(P); a, b = P.min(0), P.max(0); h = bpy.context.scene.get('tall')   # a character that is not finished yet still stands where it will
+    return (np.array([a[0], a[1], 0]), np.array([b[0], b[1], h])) if h else (a, b)
 def count():
     dg = bpy.context.evaluated_depsgraph_get(); t = 0
     for o in bodies(): e = o.evaluated_get(dg); m = e.to_mesh(); m.calc_loop_triangles(); t += len(m.loop_triangles); e.to_mesh_clear()
@@ -44,8 +45,26 @@ def draw(out):
     def shot(name, yaw, at, dist, high, lens, size, more=1.):
         if r.engine == 'CYCLES': s.cycles.samples = int(few * more)
         c.lens = lens; piv.rotation_euler = (0, 0, yaw * .55); fl.rotation_euler = (0, 0, yaw); cam.location = at + Vector((math.sin(yaw), -math.cos(yaw), 0)) * dist + Vector((0, 0, high)); cam.rotation_euler = (at - cam.location).to_track_quat('-Z', 'Y').to_euler(); r.resolution_x, r.resolution_y = size; r.filepath = f'{out}/{name}.png'; bpy.ops.render.render(write_still=True)
-    for n, y in (('front', 0), ('three_quarter', 40), ('side', 90)): shot(n, math.radians(y), mid, h * 1.14 * 70 / 24, .10 * k, 70, (920, 1200))
-    shot('face', math.radians(24), face(a, b), .40 * k * 85 / 24, .02 * k, 85, (1200, 1200), 1.5); sheet(out)
+    only = os.environ.get('SHOTS', '').split(); allshot = shot   # SHOTS='face' draws only that one, for trying things out: then there is no sheet
+    def shot(n, *q): return allshot(n, *q) if not only or n in only else None
+    for n, y in (('front', 0), ('three_quarter', 40), ('side', 90), ('back', 180)): shot(n, math.radians(y), mid, h * 1.14 * 70 / 24, .10 * k, 70, (920, 1200))
+    shot('face', math.radians(24), face(a, b), .40 * k * 85 / 24, .02 * k, 85, (1200, 1200), 1.5); shot('face_front', 0., face(a, b), .36 * k * 85 / 24, 0., 85, (1200, 1200)) if only else None; shot('face_side', math.radians(90), face(a, b), .40 * k * 85 / 24, 0., 85, (1200, 1200)) if only else None; shot('chest', math.radians(-15), Vector((0, 0, h * .72)), .62 * k * 85 / 24, .05 * k, 85, (1200, 1200)) if only else None
+    if s.get('pose') and (not only or 'pose' in only or 'pose_back' in only): rest = stand(json.loads(s['pose'])); shot('pose', math.radians(-14), mid, h * 1.10 * 70 / 24, .06 * k, 70, (920, 1200), 1.5); shot('pose_back', math.radians(150), mid, h * 1.10 * 70 / 24, .06 * k, 70, (920, 1200)) if 'pose_back' in only else None; rest()
+    if not only: sheet(out)
+def stand(P):
+    """puts the bones as said: (name, axis of the world or 'curl', degrees), parents first. Gives back how to undo it. It also shows whether the weights are right"""
+    from mathutils import Matrix
+    r = next(o for o in bpy.context.scene.objects if o.type == 'ARMATURE')
+    for n, ax, a in P:
+        b = r.pose.bones.get(n)
+        if not b: continue
+        if ax == 'curl': d = (b.tail - b.head).normalized(); pn = b.parent; k = r.pose.bones.get('finger2-1.' + n[-1]); l = r.pose.bones.get('finger5-1.' + n[-1]); v = (l.head - k.head).normalized(); v = v if n[-1] == 'L' else -v
+        else: v = Vector({'x': (1, 0, 0), 'y': (0, 1, 0), 'z': (0, 0, 1)}[ax])
+        h = Matrix.Translation(b.head); b.matrix = h @ Matrix.Rotation(math.radians(a), 4, v) @ h.inverted() @ b.matrix; bpy.context.view_layer.update()
+    def rest():
+        for b in r.pose.bones: b.matrix_basis = Matrix()
+        bpy.context.view_layer.update()
+    return rest
 def face(a, b):
     for o in bpy.context.scene.objects:
         if o.type == 'ARMATURE':
@@ -55,7 +74,7 @@ def face(a, b):
 def sheet(out):
     """all of them side by side, for one look"""
     def px(n): i = bpy.data.images.load(f'{out}/{n}.png', check_existing=False); w, h = i.size; a = np.empty(w * h * 4, 'f4'); i.pixels.foreach_get(a); bpy.data.images.remove(i); return a.reshape(h, w, 4)
-    A = np.concatenate([px(n) for n in ('front', 'three_quarter', 'side', 'face')], 1); i = bpy.data.images.new('_sheet', A.shape[1], A.shape[0], alpha=False); i.pixels.foreach_set(A.ravel()); i.filepath_raw = f'{out}/sheet.png'; i.file_format = 'PNG'; i.save()
+    A = np.concatenate([px(n) for n in ('front', 'three_quarter', 'side', 'back', 'face')], 1); i = bpy.data.images.new('_sheet', A.shape[1], A.shape[0], alpha=False); i.pixels.foreach_set(A.ravel()); i.filepath_raw = f'{out}/sheet.png'; i.file_format = 'PNG'; i.save()
 def export(path, root):
     for o in bpy.context.scene.objects: o.select_set(not o.name.startswith('_') and o.type in ('MESH', 'ARMATURE', 'EMPTY'))
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', use_selection=True, export_apply=False, export_yup=True, export_image_format='WEBP', export_image_quality=88, export_skins=True, export_morph=True, export_animations=True, export_draco_mesh_compression_enable=True, export_draco_mesh_compression_level=6, export_draco_position_quantization=14, export_draco_normal_quantization=10, export_draco_texcoord_quantization=12, export_draco_generic_quantization=12)
