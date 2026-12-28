@@ -1,14 +1,155 @@
 {
  "v": 1,
- "n": 21,
+ "n": 22,
  "shell": 1,
  "notes": [
-  "The town has real sounds. The crowd that was made by the computer is gone; now it is recordings, each at its own place: the fountain, the tables, the fires, people calling out what they sell, children at the puppets, a horse on the road.",
-  "The band plays three tunes on real instruments, stops for applause, and starts again. In the streets you hear it round the corner before you see it.",
-  "This is the first part of making the whole town over. How it looks is next."
+  "The town is painted anew. Stone, plaster, timber, tiles, straw, cobbles, grass and cloth each have a surface of their own, and light plays over every one of them.",
+  "The windows are leaded glass with a candle behind them, and sometimes somebody walks past.",
+  "New light: flames spill over, corners and narrow streets lie in shade, and smoke hangs warm over the square.",
+  "The people and the smaller things come next. They still look the way they did."
  ],
- "at": "3d213ef88b089649c788fd6ea16145948b37ab3a",
+ "at": "31310a0b52d7a2b35a63426c38c7b04f6c9ebbe1",
  "files": {
+  "art/surf/ashlar.c.webp": {
+   "bytes": 137174,
+   "sha256": "0326a7e2ae9e08720d04c942eddbb00bb3ea1d0b769a9278c72f0bd05738d234"
+  },
+  "art/surf/ashlar.n.webp": {
+   "bytes": 601776,
+   "sha256": "c46816b5f801c8d0ea22e6bb5e6b31dbd58575c9457f1952b5dcb3e100293782"
+  },
+  "art/surf/beam.c.webp": {
+   "bytes": 113176,
+   "sha256": "624b5be85d0e2fe1f943a2094307df32ebdb9506e51833aaaafdbf66cb734018"
+  },
+  "art/surf/beam.n.webp": {
+   "bytes": 217646,
+   "sha256": "8dcdac11622c378312b0b85a73e179262f83480d19a2d8977e5b6b909c07196b"
+  },
+  "art/surf/block.c.webp": {
+   "bytes": 170866,
+   "sha256": "92c2ec4cca282f1a4ff20f08fa27b0d6a5a18eac0f0331475d48e490f557870f"
+  },
+  "art/surf/block.n.webp": {
+   "bytes": 655558,
+   "sha256": "befe2fe4195d4dc0d83880c4169adc6b6420a8fa6a2b492b13d8e80ec0aee33a"
+  },
+  "art/surf/boards.c.webp": {
+   "bytes": 81388,
+   "sha256": "351ca43000f095ab4574d5b1a02a31d959141bf03c1edd811f10b16ae59af745"
+  },
+  "art/surf/boards.n.webp": {
+   "bytes": 183860,
+   "sha256": "6fd4f5927960cb56970ddaa5b7594e8d20fd2d6c87403ffa267e57c8c7612adc"
+  },
+  "art/surf/castle.c.webp": {
+   "bytes": 102818,
+   "sha256": "c2bb3213c7e6c3d105d25bd25f8ff701a4c29834656609b9805973289b267c2c"
+  },
+  "art/surf/castle.n.webp": {
+   "bytes": 490954,
+   "sha256": "a926108575b7521c5783b47a87741017968ca5f4527c119025cfa93c761d9bdb"
+  },
+  "art/surf/cloth.c.webp": {
+   "bytes": 85644,
+   "sha256": "a8d14db62acb198b99f330786409280f58c83b84eef81c3cd35ad2c24ebc67b0"
+  },
+  "art/surf/cloth.n.webp": {
+   "bytes": 405504,
+   "sha256": "3537da99f28475f361829191c095e58887564259dd0c40ae9452ba9cd723b39b"
+  },
+  "art/surf/cobble.c.webp": {
+   "bytes": 132788,
+   "sha256": "9f6fb328ad6b00d4634d360fec9d47066af61363cc60c87dcc7d0d30695ae124"
+  },
+  "art/surf/cobble.n.webp": {
+   "bytes": 544910,
+   "sha256": "8170a2eb755b296deca250884cadfe610b4b8202eb65f8ea34985c8d4b03d3ed"
+  },
+  "art/surf/earth.c.webp": {
+   "bytes": 159666,
+   "sha256": "93cbc2f7e5b0b2862182794daf930a7fafdb2de6710179abab95afa9c76120cd"
+  },
+  "art/surf/earth.n.webp": {
+   "bytes": 382300,
+   "sha256": "ed6b686d764359d96fc018ce5755635a7f992682a3225645d1729841c753c187"
+  },
+  "art/surf/flags.c.webp": {
+   "bytes": 117844,
+   "sha256": "548ca0747a41c082b4b74978a01eb0367ee15c66732a6c9ac3d12388f14efe08"
+  },
+  "art/surf/flags.n.webp": {
+   "bytes": 551866,
+   "sha256": "c98263b9a74ae444a01f2e01c62ade83835526cd39304fe111f660ff3a5c303d"
+  },
+  "art/surf/index.json": {
+   "bytes": 716,
+   "sha256": "d2ec860c5ff2b51b35c2026ae1e7eb0ea55aec16ff6d2b618f02bfcca3b16f6f"
+  },
+  "art/surf/iron.c.webp": {
+   "bytes": 90550,
+   "sha256": "792bd0b1e85546af171184847fe409413dffee489754b225bd22ca837cbd6641"
+  },
+  "art/surf/iron.n.webp": {
+   "bytes": 453906,
+   "sha256": "230411707c38b748438f153f736c2ca33dea0bc8dd1a0e683eabb4af1767dc7c"
+  },
+  "art/surf/painted.c.webp": {
+   "bytes": 94708,
+   "sha256": "7d5a0fd78cb7e2ea7d4684f3d6a62a724c6b70c10889c84227255fb0074da9ec"
+  },
+  "art/surf/painted.n.webp": {
+   "bytes": 227384,
+   "sha256": "33bdb100a631db73462b04c0702addb920f6db860c5033095affd99a6109c846"
+  },
+  "art/surf/plaster.c.webp": {
+   "bytes": 57324,
+   "sha256": "f05b1e0592321ae67122ae246fbd0c364b23a58ea4c6192faedb2abdb577f4ab"
+  },
+  "art/surf/plaster.n.webp": {
+   "bytes": 422576,
+   "sha256": "d32be147e71f61ac026d192bb4f6d771ff967777922d7e2d788b4904f72b5593"
+  },
+  "art/surf/roof.c.webp": {
+   "bytes": 109202,
+   "sha256": "92abbb538a8a1b934c49a00180067b9a87d2b5273e938a7539c97fb3d223480d"
+  },
+  "art/surf/roof.n.webp": {
+   "bytes": 507462,
+   "sha256": "ef17475abab25a5444482e3dae802738f5d425024a12f3ecda09af7fd900932a"
+  },
+  "art/surf/rubble.c.webp": {
+   "bytes": 159484,
+   "sha256": "caf3d0ba244ba1aa05055662525847f2eea21c1efa1d47933d3f3ec2a31e9f1a"
+  },
+  "art/surf/rubble.n.webp": {
+   "bytes": 625646,
+   "sha256": "ba38e0d9b117761f9df6c7b8f8d6368977f91be4c246b5543455e5aa05cde2c9"
+  },
+  "art/surf/slate.c.webp": {
+   "bytes": 83750,
+   "sha256": "29a1e99537307466db0735d9adb5e37be7900fb0f7ba1608a5af2fbcf525f328"
+  },
+  "art/surf/slate.n.webp": {
+   "bytes": 463342,
+   "sha256": "e27b7c5c0aa4c366ef473a18664fd62269ab7b4716812a18b6107ec74023b937"
+  },
+  "art/surf/straw.c.webp": {
+   "bytes": 387338,
+   "sha256": "51f31d5ade4989392e4d4d83ee3f18f6c9b2f085166d3f20a9e2097fd5b389ad"
+  },
+  "art/surf/straw.n.webp": {
+   "bytes": 819938,
+   "sha256": "1ad607325d118ab1bd24a01c51a9b1318a95922e1f5bca9d9e208d4e6706bd3f"
+  },
+  "art/surf/turf.c.webp": {
+   "bytes": 289992,
+   "sha256": "dfcca29d090b9de3c775da038c79176a4e53c62ef786c31f9a38754996309668"
+  },
+  "art/surf/turf.n.webp": {
+   "bytes": 701618,
+   "sha256": "3d55c805f98f6584c956f31eced42111db46d160cb54db2028e05e71e64a9576"
+  },
   "fonts/OFL.txt": {
    "bytes": 4583,
    "sha256": "1523ed46e49ab089e5e49e202a9146edd1a6e95b888896ea4cce425eda537a13"
@@ -62,8 +203,8 @@
    "sha256": "36a60b0120335f89a80a0dab70292292b0ec414b3d05e83cd09a3ea428c6712a"
   },
   "js/main.js": {
-   "bytes": 56536,
-   "sha256": "950017113dd5bb4adabe9d8602a2f48706aa2d4fab328047f403744286635134"
+   "bytes": 56655,
+   "sha256": "b6818a7bbdb0571b9b3a30d907ac8e86ecc7af63a05bc66777ab2022ce8d473b"
   },
   "js/net/link.js": {
    "bytes": 8777,
@@ -274,12 +415,12 @@
    "sha256": "e4ca6c1aeeea7780c95ced547c6d9925723da55f3a7426c05bc4b09dd0f050ea"
   },
   "js/version.js": {
-   "bytes": 6143,
-   "sha256": "70f0bcd10832af79168493436ea74f96da0d3f5dae82efb7722fdb3c18429fc9"
+   "bytes": 6605,
+   "sha256": "660d71f85a92a14176f6780b928154d544926816a500e136c10ee1bb37192334"
   },
   "js/view/city.js": {
-   "bytes": 77413,
-   "sha256": "de31b12627c7c18e6ad5712f4c5165eecfa1217d9b10d6dc79bfb00ba57313e8"
+   "bytes": 86471,
+   "sha256": "c4234d30c672a768a3c881534da87d3e20cf3eea8a4fd192770209a5fd901046"
   },
   "js/view/crowd.js": {
    "bytes": 27209,
@@ -290,8 +431,12 @@
    "sha256": "35cb2c0fd717ad0e5c4f8dd8d7b65271097b9e3efc487072374b0e08da492f4f"
   },
   "js/view/kit.js": {
-   "bytes": 9282,
-   "sha256": "0747a47016e6e1415e96e220ff96bd6b1b5a7a9b62377bb5320a05a966522f33"
+   "bytes": 9894,
+   "sha256": "5b87365b94949ea64cba15829323126d603bb1fe7c84a733be97db70f0c37991"
+  },
+  "js/view/lens.js": {
+   "bytes": 7358,
+   "sha256": "f7462e076507d2cfcae04443a920a7f4efc72d9599d0de9880cedb3fc5bdc1e9"
   },
   "js/view/models.js": {
    "bytes": 50865,
@@ -302,8 +447,12 @@
    "sha256": "2afebfb3f699a139b7619071419fc7edd5f8303b2fb47915b59a44ea80ec0eed"
   },
   "js/view/show.js": {
-   "bytes": 30259,
-   "sha256": "58d305f14099f424d00c7f87c27db7ec074d666805e1e19bc7b630297f6ffb28"
+   "bytes": 30489,
+   "sha256": "1ab581057a603dcab22b467c38219dd6b14d6242288b19f619381c00394197f5"
+  },
+  "js/view/surf.js": {
+   "bytes": 4637,
+   "sha256": "f69b34e25b4b36d8d9d1d1e782df213b69686049fb342eeaf547e8e76a0664ef"
   },
   "js/view/world.js": {
    "bytes": 24557,
