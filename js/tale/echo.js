@@ -1,8 +1,9 @@
 // Small deeds that come back: a gamemaster remembers what everybody else has forgotten. One is told at the fire between two chapters, some of the rest at the very end.
+import { PEOPLE } from './cast.js';
 // [the fact, what it has to be (or nothing: anything), the line]
 export const ECHO = [
   ['cake', , 'One of the children at the refuge is teaching the others how to race lanterns. If you win you get a cake. “That’s the RULES,” she says. She got that from you.'],
-  ['market', 'lost', 'Somebody’s put a dropped lantern up on a post in the market at Havenreach. Someone else goes and lights it every evening. You know whose it was.'],
+  ['market', 'lost', 'Somebody’s put a dropped lantern up on a post in the market at Havenreach. It was lying there the night the street broke. Someone else goes and lights it every evening.'],
   ['families', 3, 'Three of the families from the market hall have opened a laundry. You get your shirts back folded. They won’t tell you what you owe them.'],
   ['company', 'half', 'What’s left of Varek’s old company meets up on the first of the month. They put out chairs for all of them.'],
   ['promised', , 'Marrow hasn’t forgotten what you promised her that first morning. She’s never mentioned it. She mentions everything else.'],
@@ -11,7 +12,7 @@ export const ECHO = [
   ['burners', 'gone', 'No one’s lit the kilns in the south wood again. The air’s very clear there. You wish it wasn’t.'],
   ['covered', , 'That cold camp you covered up has never been found. Well, a robin found it. It’s moved in.'],
   ['milestone', , 'Someone’s scrubbed the moss off a milestone over the river. SEVEN, it says. And there’s another one now, farther on, that says six.'],
-  ['statues', 1, 'Ada’s got all the half lines from the statues pinned up on a board, and she’s worked out how they go together. There’s a gap in the middle. She has her tea in front of it.'],
+  ['statues', 1, 'Somebody at the refuge has got all the half lines from the statues pinned up on a board, and has worked out how they go together. There’s a gap in the middle. People have their tea in front of it.'],
   ['bread', 'given', 'You can buy a loaf in the east streets that’s called a four-hander. It’s named after you. It’s a bit flat.'],
   ['justiciar', 'doubts', 'There’s a justiciar who’s handed in his robes. He mends clocks now. He’s dreadful at it, and he asks everybody what they think.'],
   ['alarm', , 'There are two guards on the grain store at Havenreach now, because of you. They’re both asleep.'],
@@ -50,6 +51,6 @@ export const ECHO = [
   ['boar', , 'There’s a pub that’s named after that boar. On the sign it’s winning.'],
 ];
 /** those that fit and have not been told yet */
-export const echoes = t => ECHO.filter(([k, v], i) => !(k === 'aldo' && t.end?.id === 'unwritten') && t.f[k] !== undefined && t.f[k] !== false && (v === undefined || t.f[k] === v) && !(t.told || []).includes(i));
+export const echoes = t => ECHO.filter(([k, v], i) => !(k === 'aldo' && t.end?.id === 'unwritten') && !(k === 'crew' && (t.f.mine === 'fallen' || t.f.returned)) && !Object.keys(t.p).some(p => t.p[p] === 'dead' && PEOPLE[p] && ECHO[i][2].includes(PEOPLE[p].s)) && t.f[k] !== undefined && t.f[k] !== false && (v === undefined || t.f[k] === v) && !(t.told || []).includes(i));
 /** tell one: gives the words, and remembers that it has been told */
 export function tell(t, r) { const l = echoes(t); if (!l.length) return ''; const e = l[Math.floor(r * l.length)]; t.told = [...(t.told || []), ECHO.indexOf(e)]; return e[2]; }

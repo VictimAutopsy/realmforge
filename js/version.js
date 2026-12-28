@@ -1,6 +1,7 @@
 // The number of this version of the game, and what is new in it, in plain words. SHELL: what it needs from the desktop program (desktop/update.js).
-export const VERSION = 16, SHELL = 1;
+export const VERSION = 17, SHELL = 1;
 export const NEWS = {
+  17: ['About seventy small slips in the text story are fixed: days that did not add up, people nobody had introduced, and results that did not fit what you had done.', 'You hear what became of Hob and Anneke, if you could not get them back.'],
   16: ['The text story now carries you from one page to the next: you read how you got there, who is with you, and why it matters.', 'It remembers better what you did. Places you came to too late, people who died and people in prison stay that way on the pages after.'],
   15: ['The text story has been read through from the first page to the last, every choice and every result, and about forty places that did not make sense are fixed.', 'What a choice has changed is said more plainly, and nobody is named there before you have heard of them.'],
   14: ['The story as text now works like a book where you choose what happens. Every page says where you are, how you got there, and what there is to decide.', 'After every choice you see what came of it and what it changed. Every chapter begins with the story so far.', 'You can start over from any page. Begin a new story to see all of it.'],
