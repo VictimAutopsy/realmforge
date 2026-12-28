@@ -68,7 +68,7 @@ export function botInput(w, p) {
     return o;
   }
   // 5. the road
-  if (!lead) { const g = goal(w); if (w.talk) { if (w.tick % 60 === 0) { o.choice = p.bot.pick ? p.bot.pick(w) : 1; if (w.talk.o[o.choice - 1]?.[2] === false) o.choice = 3; } return o; } if (g && go(g.x, g.z, g.near || 1.2, true) && g.use) { if (p.st !== 'usedone') o.b |= B.USE; } return o; }
+  if (!lead) { const g = goal(w); if (w.talk) { if (w.tick % 60 === 0 && w.talk.rps) o.choice = 1 + (Math.floor(w.tick / 60) * (p.id + 1) + p.id) % 3; else if (w.tick % 60 === 0) { o.choice = p.bot.pick ? p.bot.pick(w) : 1; if (w.talk.o[o.choice - 1]?.[2] === false) o.choice = 3; } return o; } if (g && go(g.x, g.z, g.near || 1.2, true) && g.use) { if (p.st !== 'usedone') o.b |= B.USE; } return o; }
   const d = hyp(lead.x - p.x, lead.z - p.z), i = w.players.indexOf(p); if (d > 3.2 + i * .7 || a.go) { a.go = d > 2.2 + i * .5; go(lead.x, lead.z, 1.8 + i * .4, d > 5.5); }
   return o;
 }

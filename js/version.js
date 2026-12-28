@@ -1,6 +1,7 @@
 // The number of this version of the game, and what is new in it, in plain words. SHELL: what it needs from the desktop program (desktop/update.js).
-export const VERSION = 11, SHELL = 1;
+export const VERSION = 12, SHELL = 1;
 export const NEWS = {
+  12: ['The whole story, as text: four acts from the festival to the last thread, with every choice and what comes of it. Five endings. It is on the title screen.', 'The Weaver, the mind that leads the game, is awake in it. It learns what you value, thinks ahead, and builds the story for you. You can watch it think.', 'Playing with a friend: you vote on every choice. When it is a tie, rock, paper, scissors decides.'],
   11: ['Things to find. A chest in the grove, once it is quiet, and what the guardian was guarding: you choose one of two, and it is yours for good.', 'They change how a hero fights, not how strong they are: three weapons for each, and six charms for anybody.', 'Mastery. Fights you win teach your hero, and fighting well teaches more. Three times it lets you choose another way to use a move. It is all under Gear and mastery.', 'Playing with a friend: a slow line no longer makes the friend stop, or loses what they said.'],
   10: ['A third hero: Lyra Sable, the Threadbinder. Her needles leave threads on whatever they hit, and she pulls them all tight at once.', 'Her knot ties a whole group together. Her ward, held up at the last moment, ties the attacker to it or sends a bolt back.', 'With three heroes, two companions can come along again.'],
   9: ['This version installs by itself again. Only playing with a friend needs the newer download.'],

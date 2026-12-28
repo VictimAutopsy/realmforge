@@ -4,7 +4,7 @@ One short road through Whisperwood that proves the core of the game before anyth
 and a boss. Runs in a browser. Three.js is the only library, kept in `js/lib`; every model, texture and sound is made in code.
 
     node serve.mjs            # then open http://localhost:8080
-    node tests/all.mjs        # the rules, whole adventures played by bots, two machines over a bad line (15 s)
+    node tests/all.mjs        # the rules, whole adventures played by bots, the whole text story 2000 times, two machines over a bad line (two minutes)
     node tests/page.mjs keys  # the real page by keys and mouse; also: pad, kits, run rift 2, run way 2 (needs Playwright)
     node tests/look.mjs shots title,arena,rift-l1-15-enforcer-side      # pictures of set moments
     node tests/hitch.mjs      # is anything made in the middle of play that would stop the picture
@@ -23,6 +23,9 @@ the game from Gaming Mode.
 
 It keeps itself up to date from then on. Settings has "Frames a second" for telling how it runs. Saves are in `~/.config/Realmforge`.
 
+## The whole story, as text
+On the title screen: four acts to read and choose through, with five endings, led by the Weaver. Fights are only told. "Watch the Weaver" shows what it thinks of you while you play. `node tests/tale.mjs 240` plays it 240 times.
+
 ## How the enemies fight
 Each kind has four or five attacks and seldom repeats itself: single blows, strings of two or three, rushes, feints, and blows it holds back for whoever dodges too soon (a glint shows when it lets go).
 Whoever drinks in front of them is attacked, whoever only knows the light blow is answered from behind the shield. More enemies come for more people.
@@ -36,7 +39,7 @@ A chest in the grove and the guardian each offer two things, and you take one: a
 Fights you win teach your hero, more so when you fight well: at 40, 120 and 240 you choose between two ways to use a move, and may change your mind whenever you like. In a fight nothing changes until it is over.
 
 ## Playing with friends
-One for each hero, and no hero twice: three for now, a fourth with the next hero (`MOST` in `js/net/together.js`). One opens a game, the others come in with six digits, or without any when they are in the same house. They may come and go in the middle of an adventure: a companion has the empty place meanwhile.
+One for each hero, and no hero twice: three for now, a fourth with the next hero (`MOST` in `js/net/together.js`). One opens a game, the others come in with six digits, or without any when they are in the same house. What the story asks is voted on, and a tie is settled with rock, paper, scissors. They may come and go in the middle of an adventure: a companion has the empty place meanwhile.
 The machines talk to each other directly where they can. How they meet over the internet: `server/README.md`.
 
 ## Settings
@@ -59,7 +62,7 @@ To carry this to Unreal later: `js/sim` and `data.js` are the specification. The
 |---|---|---|
 | Unreal 5 | Browser first | The question is whether the core is fun. This answers it from a link, and the rules carry over |
 | Moves live in the engine's ability and animation systems | Moves are tables of steps; animation follows them | Both cameras, every machine and every test then agree on when a blow lands |
-| A small language model may help the Weaver | No model: story pieces with conditions, a stress measure, a book of promises | It can be tested. 120 whole runs left no promise hanging. A model could be added for wording later |
+| A small language model may help the Weaver | A mind of the game's own (`js/tale/mind.js`): it learns what each party values, guesses, and thinks ahead with the real rules. It chooses among written scenes and invents nothing | It works without internet and can be tested: thousands of campaigns, none of them stuck, no promise forgotten |
 | Two cameras, one set of rules | The same, and a foe you cannot see warns for longer before it strikes | First person sees less, and would otherwise be the harder way to play |
 
 Kept from the bible and built: the combat verbs, input buffering, capped group attacks, fail-forward, two ways to learn what matters, host decides and guests

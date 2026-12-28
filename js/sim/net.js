@@ -51,7 +51,7 @@ export class Host {
 }
 
 /** what the story says is only ever said by the host: a guess could be wrong, and it cannot be taken back */
-const TOLD = new Set(['say', 'found', 'chronicle', 'rest', 'clear', 'chose', 'end', 'phase', 'setback', 'still', 'bossend', 'talk', 'lost', 'howl', 'fight', 'bridge', 'gift', 'learn', 'kill', 'down', 'rise', 'open']);
+const TOLD = new Set(['say', 'found', 'chronicle', 'rest', 'clear', 'chose', 'end', 'phase', 'setback', 'still', 'bossend', 'talk', 'lost', 'howl', 'fight', 'bridge', 'gift', 'learn', 'kill', 'down', 'rise', 'open', 'tie']);
 const same = e => e.k + '|' + (e.id ?? '') + '|' + (e.by ?? '') + '|' + (e.mv ?? '');
 export class Guest {
   /** lead: how many steps ahead of the host's last word one runs */

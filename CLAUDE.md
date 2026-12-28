@@ -46,6 +46,18 @@ A new hero needs: an entry in `CLASSES`, its moves in `MOVES`, poses in `SWING` 
 - Ask `moveOf(p, mv)`, `drawOf`, `cdOf` and `hpOf`, not the tables, wherever a player is meant. A gift that is not chosen yet waits in `Kits.owed`, also after the game was closed.
 - The lists in `GEAR`, `CHARMS` and `MASTERY` are only ever added to at the end: their places are in people's saves. `pack` has room for three weapons a hero and seven charms; more needs another sum.
 
+## The whole story as text, and the Weaver
+`js/tale` is the campaign from the festival to the last thread, played as words (title screen, `js/ui/tale.js`). It is the plan of the 3D chapters made playable, and the same Weaver is meant to lead them. The festival in 3D waits for the owner's word on it.
+- `cast.js` people, sides, truths, promises and the sixteen pieces with their steps; `act1`–`act3`, `turns` (other versions, chosen by deeds), `between` (calm, trouble, visits) the scenes; `book.js` explains how a scene is written and has what the powers do; `echo.js` small deeds that come back; `end.js` the endings.
+- `weaver.js` is the gamemaster in three minds: the Author (which scene, who becomes the enemy), the Director (when to leave people alone), the Architect (the powers move by themselves). `mind.js` is what it thinks with: it learns what these people value from every choice and from what they left lying,
+  guesses what they will do, looks for the choice that would be hard for *them*, and plays ahead in its head with the real rules (`dream`). It is **built in**: no internet, no outside model, no key (the owner asked for an AI of the game's own). It chooses among written scenes and never invents a fact.
+- Everything is plain data, `replay(seed, hero, picks)` gives the same campaign again. A change to scenes makes older picks mean something else, so one step back is only offered in the version a story was begun in; `TALE` goes up when an old state cannot go on at all.
+- `tests/tale.mjs` plays hundreds of campaigns as eight kinds of people: no dead ends, every truth known, every promise closed, all endings, all enemies, nobody dead walks about, two who act differently share at most half of their scenes. Run it after every new scene, and read one through.
+
+## Deciding together
+`js/sim/vote.js` (the owner's rule): only real people vote, companions never; alone one decides at once. Most votes win. A tie is rock, paper, scissors between whoever first spoke for each side, and the winner's answer is what happens.
+Hands are hidden until all are in. Whoever says nothing for ten seconds, or leaves, throws whatever comes. `tests/rules.mjs` has every case, `tests/friends.mjs vote` two real pages, one of them with a controller.
+
 ## Playing together
 **On hold** (the owner, 27 December: no way to test it yet). It is built and works in the same house. Still to do: the owner sets up the room (`server/README.md`), its address goes into `js/net/where.json`, then two real machines try it.
 `SHELL` stays 1 in `js/version.js`, so that older programs keep updating: without `desktop.near` and without an address the menu entry is simply not there. The newer program is SHELL 2.
@@ -60,7 +72,7 @@ A new hero needs: an entry in `CLASSES`, its moves in `MOVES`, poses in `SWING` 
 - Both sides need the same version of the game.
 
 ## Checks
-`node tests/friends.mjs menus|pad|play|run` (two or three pages together) · `node tests/rooms.mjs` · `desk.mjs … friends` (two real programs) · `node tests/all.mjs` (15 s) · `node tests/page.mjs keys|pad|kits|run rift 2|run way 2` · `node tests/hitch.mjs` (80 s) · `xvfb-run -a node tests/desk.mjs <folder>/Realmforge` · pictures: `tests/look.mjs`
+`node tests/friends.mjs menus|pad|vote|play|run` (two or three pages together) · `node tests/rooms.mjs` · `desk.mjs … friends` (two real programs) · `node tests/all.mjs` (two minutes) · `node tests/page.mjs keys|pad|tale|kits|run rift 2|run way 2` · `node tests/hitch.mjs` (80 s) · `xvfb-run -a node tests/desk.mjs <folder>/Realmforge` · pictures: `tests/look.mjs`
 
 ## Sending a version to installed games
 1. Raise `VERSION` in `js/version.js`, say what is new in `NEWS`. Commit.

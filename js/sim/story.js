@@ -1,5 +1,6 @@
 // The run: what waits on the road, what is asked of you, and what follows from it.
 // The director only chooses between written pieces whose conditions are true, and only at safe moments. It never touches a fight in progress.
+import { vote, count, hand, play, WAIT } from './vote.js';
 import { RULES as R, CLASSES, FOES } from './data.js';
 import { hyp, PLACES, FIRES, RIVER } from './geo.js';
 import { rnd, emit, alive, stand, foeOk, makePlayer } from './sim.js';
@@ -98,12 +99,13 @@ export function used(w, p, id) {
 }
 function learn(w, from) { const f = facts(w); if (!f.words) { f.words = from; promise(w, 'words', 'developed'); tell(w, 'You learned the keeper’s words from ' + from + '.'); emit(w, 'found', { s: 'The keeper’s words. Speak them when it kneels, near the end.' }); } }
 
-/** choices belong to the people playing; companions follow. More than one person: most votes, and the one who asked breaks a tie. */
+/** choices belong to the people playing; companions follow. More than one person: they vote, and a tie is played out (vote.js) */
+const people = w => w.players.filter(q => !q.bot || q.bot.lead);
 export function choose(w, p, n) {
-  const T = w.talk; if (!T || !T.o[n - 1] || T.o[n - 1][2] === false) return; T.votes[p.id] = n;
-  const v = w.players.filter(q => !q.bot || q.bot.lead); if (v.some(q => !T.votes[q.id]) && T.t < 1200) return;
-  const c = {}; for (const k in T.votes) c[T.votes[k]] = (c[T.votes[k]] || 0) + (+k === T.by ? 1.5 : 1); decide(w, T.id, +Object.keys(c).sort((a, b) => c[b] - c[a])[0]);
+  const T = w.talk; if (!T || !people(w).includes(p)) return; if (T.rps) return hand(T, p.id, n); if (!T.o[n - 1] || T.o[n - 1][2] === false) return; vote(T, p.id, n); poll(w);
 }
+function poll(w) { const T = w.talk, v = people(w); if (!Object.keys(T.votes).length || (v.some(q => !T.votes[q.id]) && T.t < WAIT)) return; const n = count(T); if (n) decide(w, T.id, n); else emit(w, 'tie', {}); }
+function talking(w) { const T = w.talk; T.t++; if (!T.rps) return poll(w); const n = play(T, () => rnd(w), id => !people(w).some(q => q.id === id)); if (n) decide(w, T.id, n); }
 function decide(w, id, n) {
   const f = facts(w); w.talk = null; emit(w, 'chose', { id, n });
   const g = w.foes.filter(e => e.enc === 'wagon' && foeOk(e)), E = w.encs.find(e => e.id === 'wagon');
@@ -129,7 +131,7 @@ export function tick(w) {
   if (w.mode === 'yard') {
     if (w.players.every(p => p.st === 'down' && p.t > 90)) { for (const e of w.foes.filter(foeOk)) { const n = makeFoe(w, e.kind, e.hx, e.hz, e.enc); w.foes.pop(); Object.assign(e, n, { id: e.id, st: 'move', cd: 90 }); } w.zones = []; w.shots = []; }   // practice begins again as well
     for (const p of w.players) { if (p.st === 'down' && p.t > 90) stand(w, p, 1); p.flasks = flasksOf(p); if (w.tick % 30 === 0 && !w.foes.some(foeOk)) p.hp = p.maxHp; } return; }
-  if (w.talk && ++w.talk.t > 1200 && Object.keys(w.talk.votes).length) choose(w, w.players.find(p => w.talk.votes[p.id]), Object.values(w.talk.votes)[0]);
+  if (w.talk) talking(w);
   if (w.ev.some(e => e.k === 'provoke' && e.enc === 'wagon')) fight(w);
   const up = w.players.filter(alive);
   for (const E of w.encs) {
