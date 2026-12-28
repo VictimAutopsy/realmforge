@@ -1,13 +1,12 @@
 {
  "v": 1,
- "n": 14,
+ "n": 15,
  "shell": 1,
  "notes": [
-  "The story as text now works like a book where you choose what happens. Every page says where you are, how you got there, and what there is to decide.",
-  "After every choice you see what came of it and what it changed. Every chapter begins with the story so far.",
-  "You can start over from any page. Begin a new story to see all of it."
+  "The text story has been read through from the first page to the last, every choice and every result, and about forty places that did not make sense are fixed.",
+  "What a choice has changed is said more plainly, and nobody is named there before you have heard of them."
  ],
- "at": "64806b9c70fa7c3712456067a1c4b10efdc58ad0",
+ "at": "4e918c0808029717665d19f52a63dc2ed69369db",
  "files": {
   "fonts/OFL.txt": {
    "bytes": 4583,
@@ -114,24 +113,24 @@
    "sha256": "4b0d1f8dc2e8488d372f20106a4ef0a164891c91ed4b1e33a23c7e466c9e8ee3"
   },
   "js/tale/act1.js": {
-   "bytes": 96655,
-   "sha256": "cd144557c0593519d539bc2ff07a2ae2a5b5d9978ae1747dadcc90af1f03ad92"
+   "bytes": 96765,
+   "sha256": "7265e3f4b23e28f66b044a3880bbe4c7cccf6190d250eb18673635a8c990ad27"
   },
   "js/tale/act2.js": {
-   "bytes": 108217,
-   "sha256": "7609ab60c74de0db3b919f3c16d1778e69896e7db3685f5ee8a80627876850a6"
+   "bytes": 108574,
+   "sha256": "cc16484f2e309802e370ab0c1f1829a301b26173a2172182da7ba3ad40b38b8a"
   },
   "js/tale/act3.js": {
-   "bytes": 89042,
-   "sha256": "5d9e624f0d53e126f45ae6b21ad6fe964022ee309b153f7790d022cfc70c2090"
+   "bytes": 89377,
+   "sha256": "8638dfc317dbf9437583f1eda6aeb1761016b846d298d9772ea54a307bf67620"
   },
   "js/tale/arcs.js": {
    "bytes": 97716,
    "sha256": "e30d0cf89079b66ee79617f78ed349cbb9b12fc6e3f6def0c7dad968c52d7a0c"
   },
   "js/tale/between.js": {
-   "bytes": 53514,
-   "sha256": "af28a2076f4cbbc24f23242f8361d5216cac32a76b7466d718c8fde739c33c5f"
+   "bytes": 53756,
+   "sha256": "843407919158e4d6ecfb27448db325237691ca29f4389837e3212d8023cab836"
   },
   "js/tale/book.js": {
    "bytes": 13232,
@@ -142,8 +141,8 @@
    "sha256": "66ab88308dc783c9d7701317febb9c89c3bc0d3e1a2f561b07ef231594f5c0a9"
   },
   "js/tale/change.js": {
-   "bytes": 23652,
-   "sha256": "eb4a8b531fb3be69462c35fe94041a7a477ef709cd8c86fd680460582b4a39f8"
+   "bytes": 24748,
+   "sha256": "40ccd9f566fd45826ec47ad84fdb8f66f3995f70a789c3e14485e05721fc096e"
   },
   "js/tale/chat.js": {
    "bytes": 20534,
@@ -158,8 +157,8 @@
    "sha256": "4c6932f3561c2e8b427bc250023b6b205c5c85d8245de82d7346e1b73207d59e"
   },
   "js/tale/known.js": {
-   "bytes": 11343,
-   "sha256": "8b6e3ab429f610b8dadac81fda50cbe216802d68004c5ea0a674777c8922daf7"
+   "bytes": 11622,
+   "sha256": "d7d8f689792a3a7646150de6a10ee1580b51d51e05c122a844274c16e9b2a412"
   },
   "js/tale/mind.js": {
    "bytes": 7974,
@@ -170,16 +169,16 @@
    "sha256": "86e55a136c66149d12512b810908bfbe4db148a641ebfdfda5f32af9e7548e0a"
   },
   "js/tale/pages/ash.js": {
-   "bytes": 11990,
-   "sha256": "38e0d5c530dad2b162ddec3452dac4d83076f1a29c77aabf20e568405eff048d"
+   "bytes": 11976,
+   "sha256": "f8f27d2304d75df8adbfd4529169d9d7a2b00c784001e0453b61f87ba2241775"
   },
   "js/tale/pages/between.js": {
-   "bytes": 33933,
-   "sha256": "3deb79528019d20831497e7f4d7aa1fa79636ffe205e33b781a69d0b4e4065ea"
+   "bytes": 34091,
+   "sha256": "923e6398a01dda613d5ee1362f39186ac65a4e16dc3755bc219f9f24b7bbd7ff"
   },
   "js/tale/pages/city.js": {
-   "bytes": 14485,
-   "sha256": "5f60fe0d866c2a993891aac5a82cd7f1980b776999498e1aff441d1b89f441ae"
+   "bytes": 14638,
+   "sha256": "a526fb69240e2b581b879f060407f4cfef265b6d3cfc4b2ad2c2fa5cb5bbdbbf"
   },
   "js/tale/pages/festival.js": {
    "bytes": 18985,
@@ -194,40 +193,40 @@
    "sha256": "ee3ad628e4397ad39f3da515baad56f49aa1f159b424a826ab2ff00c24044b4f"
   },
   "js/tale/pages/hollow.js": {
-   "bytes": 13632,
-   "sha256": "ca0a017ddbbe6b6b5ad376e3663cbbd51bb5ab117ea08b2e2738e4f4f56cca30"
+   "bytes": 13678,
+   "sha256": "80c6ea79ef68eae47d84664247b2b34a0b4138b6c2f9d4be4ef8e6c9a8854924"
   },
   "js/tale/pages/middle.js": {
-   "bytes": 38412,
-   "sha256": "a15230b39823865fbef72387915d6b199e173d5175986921a50a2ad54417dc06"
+   "bytes": 38431,
+   "sha256": "23c1b1bddee4a4f6ef149cd12398e15aae93beeab7733451c5003d4a1f649632"
   },
   "js/tale/pages/peak.js": {
-   "bytes": 12077,
-   "sha256": "c6e85899e7b5a904ef8e1945eefd1f6caed763f4ac5dbb6109b7bfac3faa94b6"
+   "bytes": 12078,
+   "sha256": "2a7edd4a9bfdf326bff36711de54321b0db1dd62e378f9255edf27985642ff99"
   },
   "js/tale/pages/road.js": {
    "bytes": 16765,
    "sha256": "94139339a7b90aab0c8fe7bac1fa08559714d29d28e5f4ee2f6ab8f8a53e8384"
   },
   "js/tale/pages/siege.js": {
-   "bytes": 14174,
-   "sha256": "da39ce5cd01304b2ca2e022a3cf1c3663a5b476b7aab875ab75d24588b250f4a"
+   "bytes": 14333,
+   "sha256": "a45430db74a0741fecb58f8f40fdda7b682ac632d5071beccfcfbd16acf0f79f"
   },
   "js/tale/pages/tide.js": {
    "bytes": 11053,
    "sha256": "54af2955cf58f51e5cb179e73de8f96dba2c52d1f8fd61940c2fb08d6bfd298b"
   },
   "js/tale/sofar.js": {
-   "bytes": 17951,
-   "sha256": "3a22929df22ccbf3dce709e244cdc260b4327b00aede276aae52e1c1f589991a"
+   "bytes": 17910,
+   "sha256": "5d4418e377c387783b686f20482c624008305987a5a521e5d3f976cc00b84b9e"
   },
   "js/tale/turns.js": {
-   "bytes": 77424,
-   "sha256": "3079193ec66b3109b1fed152d11b43891d3f111446d4bed3ae74777f8181ced6"
+   "bytes": 77914,
+   "sha256": "73b3cd153486ef402fa2c6107f739675c4b48c9125abb5cffa6bbdea593aa557"
   },
   "js/tale/weaver.js": {
-   "bytes": 26026,
-   "sha256": "5b1af5f2f8abcfe17d21a119a71036f2409a1984490989579b8e8d4e6e5108e5"
+   "bytes": 26039,
+   "sha256": "8edc3938032c230497b20db333dd1a59faa6406e79f982849a7c6ae32158affb"
   },
   "js/ui/audio.js": {
    "bytes": 8284,
@@ -258,8 +257,8 @@
    "sha256": "05c1210f60664ddb245a90a96eb8ee27143c3491bcddf2f85d628892b41444b7"
   },
   "js/version.js": {
-   "bytes": 3845,
-   "sha256": "ec5190016ad30484936dbe1fe5227acf4f747d043c1fda6e54d0a66e5052e27d"
+   "bytes": 4123,
+   "sha256": "3a36884a43175ab8c861efcc9d5419a84bb11b795bd0785c2fccd8827cbd4f77"
   },
   "js/view/fx.js": {
    "bytes": 14895,
