@@ -1,13 +1,13 @@
 {
  "v": 1,
- "n": 18,
+ "n": 19,
  "shell": 1,
  "notes": [
-  "The story has begun in 3D: the evening of the Festival of Threads, before the castle of Havenreach. The road, the gate, the blue street and the market square, with more than a thousand people in them.",
-  "All four heroes can go there, Bram too. You talk, you choose, and from the supper on the same story goes on as text.",
-  "The adventure in Whisperwood is still there, further down on the title screen."
+  "The town is put right. The houses inside the gate stood in the yard with their backs to you; now they stand round it, and no wall is in the way any more.",
+  "Nobody floats: everybody stands, sits or leans on something.",
+  "Those who walk with you no longer jump and stutter, and people walk round things and one another, not through them."
  ],
- "at": "30ac315857704ce13d3a48f27c5ade96e995ac4c",
+ "at": "bbf014aa59846088d0f999eeb8669b1f8218914a",
  "files": {
   "fonts/OFL.txt": {
    "bytes": 4583,
@@ -90,16 +90,16 @@
    "sha256": "9f649a9c1774e22d56bdd55a64b603c7593490a9900890498356d69d8f0b0481"
   },
   "js/sim/fest.js": {
-   "bytes": 27567,
-   "sha256": "26d50749ccf4debe042e61c1fc4202aac214f239d51625aa69f06f5243528f16"
+   "bytes": 29314,
+   "sha256": "0677076057f8737760c40472719e9bb2a1181bcb6789751cc1217ee878430d71"
   },
   "js/sim/geo.js": {
    "bytes": 9836,
    "sha256": "5a59a86b0df813247e9f84e914cd4688f27ba2aad15e56fc47e08f7abdb1a6b1"
   },
   "js/sim/haven.js": {
-   "bytes": 8042,
-   "sha256": "a26527346182638622aa3692f47275ef24200d46ae3b2f72db97fa758a8e2fef"
+   "bytes": 9118,
+   "sha256": "044057b725f62eca9d55749698d62315cd7b9ee50f5940a82ca040e17224139e"
   },
   "js/sim/kit.js": {
    "bytes": 7965,
@@ -270,16 +270,16 @@
    "sha256": "05c1210f60664ddb245a90a96eb8ee27143c3491bcddf2f85d628892b41444b7"
   },
   "js/version.js": {
-   "bytes": 5053,
-   "sha256": "8f48eebde11d9318a9f8ca853fb66bea1577eca2dd135ae6f3b6745c84934627"
+   "bytes": 5401,
+   "sha256": "13bd90b747debe5563d9d6e041c2a3136af1d9ec88b26c8b5ad62d90197c568a"
   },
   "js/view/city.js": {
-   "bytes": 70225,
-   "sha256": "0220e16a5db1a5d5f761a0f82ba334009b27519ac1160c45d9c727addd05382c"
+   "bytes": 73781,
+   "sha256": "1867e55867aaee7b748eafe0a16f231ae3399525e41a325c3929cf806b8c62a5"
   },
   "js/view/crowd.js": {
-   "bytes": 24540,
-   "sha256": "1e2c935618291bb233d674e682fa2f1d37468ac896b18a4c32497f54e8381148"
+   "bytes": 27209,
+   "sha256": "6b701c46bf4405e0a4194f6fd671b905d16fd3d9fe8ba760dc9ca597936e4540"
   },
   "js/view/fx.js": {
    "bytes": 14895,
@@ -298,8 +298,8 @@
    "sha256": "2afebfb3f699a139b7619071419fc7edd5f8303b2fb47915b59a44ea80ec0eed"
   },
   "js/view/show.js": {
-   "bytes": 30136,
-   "sha256": "0e50ffeb5c4b8adfad3325901f025f1a555ea82d58ad2ca190d2f193523160aa"
+   "bytes": 30249,
+   "sha256": "d1b8db59656055fe102ab262ce81eadb3ce31a1355c7122f498f0179707f475c"
   },
   "js/view/world.js": {
    "bytes": 24557,
