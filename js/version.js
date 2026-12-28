@@ -1,6 +1,7 @@
 // The number of this version of the game, and what is new in it, in plain words. SHELL: what it needs from the desktop program (desktop/update.js).
-export const VERSION = 20, SHELL = 1;
+export const VERSION = 21, SHELL = 1;
 export const NEWS = {
+  21: ['The town has real sounds. The crowd that was made by the computer is gone; now it is recordings, each at its own place: the fountain, the tables, the fires, people calling out what they sell, children at the puppets, a horse on the road.', 'The band plays three tunes on real instruments, stops for applause, and starts again. In the streets you hear it round the corner before you see it.', 'This is the first part of making the whole town over. How it looks is next.'],
   20: ['The people of the town sound like people now, and the band like a band. What thumped there like a machine is gone.', 'Everything that hangs overhead is tied to something: ropes to iron hooks in the walls, lanterns to their ropes, goods to the stalls.'],
   19: ['The town is put right. The houses inside the gate stood in the yard with their backs to you; now they stand round it, and no wall is in the way any more.', 'Nobody floats: everybody stands, sits or leans on something.', 'Those who walk with you no longer jump and stutter, and people walk round things and one another, not through them.'],
   18: ['The story has begun in 3D: the evening of the Festival of Threads, before the castle of Havenreach. The road, the gate, the blue street and the market square, with more than a thousand people in them.', 'All four heroes can go there, Bram too. You talk, you choose, and from the supper on the same story goes on as text.', 'The adventure in Whisperwood is still there, further down on the title screen.'],

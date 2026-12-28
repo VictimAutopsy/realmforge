@@ -1,12 +1,14 @@
 # Where we are
 
 For whoever goes on with this next. The rules of working on it are in `CLAUDE.md`; this page says what the state is, what the owner has decided, and what is open.
-Bring it up to date whenever one of those changes. Last: 28 December 2026, version 18.
+Bring it up to date whenever one of those changes. Last: 28 December 2026, version 21.
 
 ## The state
-- **Version 18 is out** (`update/latest.json`), and a check fetched it the way an installed game does. The owner plays on a Steam Deck.
+- **Version 21 is out** (`update/latest.json`), and a check fetched it the way an installed game does. The owner plays on a Steam Deck.
 - **In 3D** there is one short adventure through Whisperwood: three heroes, companions, gear, mastery, a guardian in three stages, settings, saves. The owner has played it and beaten the guardian:
   the difficulty feels good, the freezes are gone. Gear, mastery and Lyra came after that, and nothing has been heard about them yet.
+- **The owner's word now**: the whole opening area is made over before any mission goes on: every asset one by one, as detailed as can be, in the painted style of the Bible, with realistic sound. In order: sound (version 21), surfaces, light, houses and gate and castle, things, people.
+- **Version 21**: recordings instead of a crowd worked out by the computer, which the owner found awful twice. The band has three tunes of its own on sampled instruments. Before the game is ever sold, what came from ElevenLabs' free plan has to be made again on a paid one or replaced.
 - **Version 20** put right what the owner found in version 19: wires overhead that were tied to nothing, and a town that sounded "like a constant heart beat coming from a machine". Ropes ended short of the walls since those had been moved; stall goods and lanterns hung below their cloth. The crowd was hiss that swelled 2.9 times a second, and all one heard of the band from afar was its drum. Now the crowd is made of voices (`js/ui/folk.js`), worked out in a worker, and the drum is only heard near the band. Measured, not listened to: whether it sounds right on the Deck is still to be heard from the owner.
 - **Version 19** put right what the owner found on the Deck in version 18: people floating, walls in the walkway, houses seen from behind, people stuttering and walking through walls. Causes: two rows of houses built the wrong way round in the yard, the market's corner standing in the street, people placed in the air, and those with a name drawn between where they had started and where they were. The owner says it seems to be fixed.
 - **The festival in 3D, step 1 of 9** (version 18, 19): the road before the east gate, the gate, Shutter Row, and the market square before the castle at dusk, some 1,200 people. All four heroes, up to the supper; then the same story goes on as text.

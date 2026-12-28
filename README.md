@@ -2,11 +2,12 @@
 
 One short road through Whisperwood that proves the core of the game before anything is built on it: moving, fighting, companions, choices that come back,
 and a boss. On top of it the campaign is being built in 3D, one chapter at a time, beginning with the Festival of Threads before the castle of Havenreach; what is not in 3D yet goes on as text. Runs in a browser. Three.js is the only library, kept in `js/lib`; every model, texture and sound is made in code.
+The sounds of the town are recordings: `sound/CREDITS.txt` says where each is from. Some were made with [ElevenLabs](https://elevenlabs.io) on a free account and are **not for commercial use**.
 
     node serve.mjs            # then open http://localhost:8080
     node tests/all.mjs        # the rules, whole adventures played by bots, the whole text story 2000 times, two machines over a bad line (two minutes)
     node tests/hang.mjs       # does anything in the town hang in the air
-    node tests/sound.mjs      # the town's sounds: no beat in the crowd, no boom in the band
+    node tests/sound.mjs      # the town's sounds: all there, named, no beat in the crowd
     node tests/town.mjs       # the town: nobody floats, nothing in the way, no backs of houses; also: walk
     node tests/page.mjs keys  # the real page by keys and mouse; also: pad, kits, fest keys, fest pad, fest all, run rift 2, run way 2 (needs Playwright)
     node tests/look.mjs shots title,arena,rift-l1-15-enforcer-side      # pictures of set moments

@@ -1,0 +1,10 @@
+Where the sounds are from
+
+Made with ElevenLabs (elevenlabs.io), sound effects, on a free account: not for commercial use, and named here because their terms ask for it.
+  crowd1 crowd2 tables fountain roast cloth hawk1 hawk2 hawk3 hawkw1 hawkw2 kids ooh cheer men women horse cart
+
+Recordings given away by the people who made them (CC0 1.0), through the package game-sound-effects 0.2.6: by Kenney (kenney.nl), and by authors on OpenGameArt and Freesound.
+  fire dusk dishes1 dishes2 clink1 clink2 chop coins coins2 dog1 dog2 cat hen1 hen2 door1 door2 creak owl crow pour wood1 wood2 pot, and all the footsteps (step_...)
+
+The band: tunes of our own (tools/sound/band.py), played on the recorded instruments of MuseScore_General (MIT; S. Christian Collins, Michael Cowgill, Frank Wen and others).
+  jig air branle

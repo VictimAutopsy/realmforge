@@ -1,14 +1,15 @@
-// Every sound is made here. What matters most is the first sound of a blow being prepared: it has to be heard with your back turned.
-import { murmur, dance, RATE } from './folk.js';
-let T = null, C, out, amb, drum, fx, warn, bus, noise, on = 0, V = { vol: .7, volFx: 1, volWarn: 1, volMus: 1, volAmb: 1 }, quiet = false; const g = v => { const n = C.createGain(); n.gain.value = v; return n; };
+// The sounds of a fight are made here, those of the town are recordings (town.js). What matters most is the first sound of a blow being prepared: it has to be heard with your back turned.
+import { Town } from './town.js';
+let T = null, cityA, done, C, out, amb, drum, fx, warn, bus, noise, on = 0, V = { vol: .7, volFx: 1, volWarn: 1, volMus: 1, volAmb: 1 }, quiet = false; const g = v => { const n = C.createGain(); n.gain.value = v; return n; };
 export function wake() {
   if (C) { C.resume?.(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { C = new A(); } catch { return; } out = g(quiet ? 0 : V.vol); fx = bus = g(V.volFx); fx.connect(out); warn = g(V.volWarn); warn.connect(out); const cp = C.createDynamicsCompressor(); out.connect(cp); cp.connect(C.destination);
   noise = C.createBuffer(1, C.sampleRate * 2, C.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  amb = g(.05 * V.volAmb); amb.connect(out); const s = C.createBufferSource(); s.buffer = noise; s.loop = true; const f = C.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = .4; const l = C.createOscillator(), lg = g(180); l.frequency.value = .11; l.connect(lg); lg.connect(f.frequency); l.start(); s.connect(f); f.connect(amb); s.start(); drum = g(V.volMus); drum.connect(out); beat(); hire();
+  amb = g(.05 * V.volAmb); amb.connect(out); const s = C.createBufferSource(); s.buffer = noise; s.loop = true; const f = C.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 420; f.Q.value = .4; const l = C.createOscillator(), lg = g(180); l.frequency.value = .11; l.connect(lg); lg.connect(f.frequency); l.start(); s.connect(f); f.connect(amb); s.start(); drum = g(V.volMus); drum.connect(out); beat(); T = new Town(C, cityA = g(V.volAmb), drum, '../../sound'); cityA.connect(out); T.ready.then(done); setInterval(() => { if (T.in && performance.now() - T.live > 600) { T.leave(); amb.gain.setTargetAtTime(wind(), C.currentTime, .5); } }, 200);
 }
-const wind = () => (T?.in ? .008 : .05) * V.volAmb, put = (n, v) => n.gain.setTargetAtTime(v, C.currentTime, .02);
+export const ready = new Promise(r => { done = r; });
+const wind = () => (T?.in ? 0 : .05) * V.volAmb, put = (n, v) => n.gain.setTargetAtTime(v, C.currentTime, .02);
 /** how loud each kind is: everything, blows, warnings, drums, the forest */
-export function volume(s) { V = s; if (!C) return; put(out, quiet ? 0 : V.vol); put(fx, V.volFx); put(warn, V.volWarn); put(drum, V.volMus); put(amb, wind()); }
+export function volume(s) { V = s; if (!C) return; put(out, quiet ? 0 : V.vol); put(fx, V.volFx); put(warn, V.volWarn); put(drum, V.volMus); put(amb, wind()); put(cityA, V.volAmb); }
 export function hush(v) { quiet = v; if (C) put(out, v ? 0 : V.vol); }
 export const gains = () => C && [out, fx, warn, drum, amb].map(n => n.gain.value);
 function env(n, t, a, d, v) { n.gain.setValueAtTime(.0001, t); n.gain.linearRampToValueAtTime(v, t + a); n.gain.exponentialRampToValueAtTime(.0001, t + a + d); }
@@ -18,7 +19,7 @@ function link(e, pan) { if (pan && C.createStereoPanner) { const p = C.createSte
 const S = {
   swing: (p, k) => hiss(500 + 300 / k, 1500, .16 * k, .22, 1.2, 'bandpass', 0, p), hit: (p, k) => { tone(150, 48, .16, .5 * k, 'sine', 0, p); hiss(1800, 400, .1, .3 * k, .8, 'bandpass', 0, p); }, stone: (p, k) => { tone(210, 70, .1, .35 * k, 'triangle', 0, p); hiss(3200, 900, .09, .35 * k, 1, 'bandpass', 0, p); },
   parry: p => { for (const [f, v] of [[1240, .22], [1868, .16], [2790, .1], [3720, .05]]) tone(f, f * .995, .75, v, 'sine', 0, p); hiss(5000, 2500, .06, .4, .8, 'highpass', 0, p); }, clank: p => { tone(620, 380, .13, .16, 'square', 0, p); hiss(2600, 1400, .08, .25, 1, 'bandpass', 0, p); }, blocked: p => { tone(260, 120, .16, .4, 'triangle', 0, p); hiss(1500, 600, .1, .3, 1, 'bandpass', 0, p); },
-  hurt: () => { tone(120, 45, .24, .6); hiss(900, 200, .2, .4, .7); }, dodge: () => hiss(900, 300, .22, .16, .8), evade: () => { tone(900, 1500, .16, .08); tone(1350, 2200, .2, .05, 'sine', .04); }, step: (p, k) => hiss(360, 160, .07, .06 * k, .9, 'lowpass', 0, p),
+  hurt: () => { tone(120, 45, .24, .6); hiss(900, 200, .2, .4, .7); }, dodge: () => hiss(900, 300, .22, .16, .8), evade: () => { tone(900, 1500, .16, .08); tone(1350, 2200, .2, .05, 'sine', .04); }, step: (p, k, at) => { const b = T?.B[`step_${T.in && at ? T.under(at.x, at.z) : 'earth'}${1 + (Math.random() * 5 | 0)}`]; if (!b) return hiss(360, 160, .07, .06 * k, .9, 'lowpass', 0, p); const s = C.createBufferSource(), e = g(.16 * k * (.8 + .4 * Math.random())); s.buffer = b; s.playbackRate.value = .92 + .16 * Math.random(); s.connect(e); link(e, p); s.start(); },
   hound: p => { tone(92, 150, .5, .32, 'sawtooth', 0, p, .1); tone(46, 75, .5, .3, 'square', 0, p, .1); }, heavy: p => { tone(170, 250, .42, .2, 'sawtooth', 0, p, .12); }, crank: p => { for (let i = 0; i < 4; i++) tone(700 + i * 90, 600, .04, .12, 'square', i * .1, p); }, root: p => { hiss(180, 420, .8, .5, 2, 'bandpass', 0, p); tone(60, 95, .8, .3, 'sawtooth', 0, p, .2); }, deep: p => { tone(52, 88, .9, .5, 'sawtooth', 0, p, .25); tone(104, 172, .9, .18, 'triangle', 0, p, .25); },
   snap: p => { tone(210, 420, .16, .2, 'sawtooth', 0, p, .02); hiss(900, 2200, .12, .16, 1.4, 'bandpass', 0, p); }, quick: p => { tone(240, 400, .2, .2, 'sawtooth', 0, p, .03); }, ram: p => { tone(110, 240, .55, .26, 'sawtooth', 0, p, .2); hiss(300, 900, .5, .2, 1, 'bandpass', 0, p); }, rise2: p => { tone(55, 165, 1.1, .4, 'sawtooth', 0, p, .5); tone(220, 440, 1.1, .12, 'triangle', 0, p, .5); }, glint: p => { tone(1900, 2500, .16, .16, 'triangle', 0, p); tone(3100, 3900, .1, .07, 'sine', .03, p); },
   needle: (p, k) => { tone(880, 1320, .09, .1 * k, 'triangle', 0, p); hiss(2400, 5200, .08, .07 * k, 2, 'bandpass', 0, p); }, pluck: (p, n) => { const f = [392, 440, 523, 587, 784][Math.min(4, n - 1)]; tone(f, f * .995, .22, .12, 'triangle', 0, p); tone(f * 2, f * 2, .1, .05, 'sine', 0, p); },
@@ -28,28 +29,14 @@ const S = {
   gate: () => { hiss(300, 700, .7, .12, 6); tone(90, 150, .8, .12, 'sawtooth', 0, 0, .2); tone(80, 40, .3, .4, 'sine', .8); }, purr: () => { for (let i = 0; i < 26; i++) hiss(150, 95, .035, .22, 2, 'lowpass', .1 + i * .044 + (i > 12 ? .16 : 0)); },
   good: () => { [294, 370, 440, 587].forEach((f, i) => tone(f, f, 1.1, .09, 'triangle', i * .11, 0, .03)); }, open: () => { [220, 330, 554].forEach((f, i) => tone(f, f * 1.01, 1.4, .13, 'sine', i * .03, 0, .05)); }, fall: () => { for (let i = 0; i < 9; i++) hiss(700 - i * 40, 200, .2, .35, 1, 'bandpass', i * .11 + Math.random() * .06); tone(70, 30, 1.2, .5); }, die: p => { hiss(900, 120, .5, .3, .8, 'bandpass', 0, p); tone(130, 40, .5, .3, 'triangle', 0, p); },
 };
-export function snd(k, pan = 0, v = 1) { if (C && C.state === 'running' && S[k]) { bus = WARN.has(k) ? warn : fx; S[k](Math.max(-.9, Math.min(.9, pan)), v); bus = fx; } }
+export function snd(k, pan = 0, v = 1, at) { if (C && C.state === 'running' && S[k]) { bus = WARN.has(k) ? warn : fx; S[k](Math.max(-.9, Math.min(.9, pan)), v, at); bus = fx; } }
 export function sample(k) { if (!C || C.state !== 'running') return; if (k === 'volMus') { bus = drum; for (const [i, f] of [[0, 72], [1, 60], [2, 60]]) tone(f, 38, .3, .28, 'sine', i * .27); bus = fx; } else if (k === 'volWarn') snd('heavy'); else if (k !== 'volAmb') snd('hit'); }
 // the sounds of something being prepared: they have a loudness of their own
 const WARN = new Set(['hound', 'snap', 'heavy', 'quick', 'ram', 'crank', 'root', 'deep', 'rise2', 'glint']);
-// ---- the town: hundreds of people talking at once, and a band that plays (folk.js). Both are worked out on another processor as soon as there is sound, and only played here
-let W = null, alone = false; const got = {}; let done; export const ready = new Promise(r => { done = r; });
-function hire() {
-  if (W) return; W = 1; const take = (k, l) => { const b = C.createBuffer(l.length, l[0].length, RATE); l.forEach((x, i) => b.copyToChannel(x, i)); got[k] = b; if (got.far && got.near && got.band) done(); };
-  // without a helper it is done here, a voice at a time, while nothing else is going on
-  const self = () => { alone = true; const q = [['far', () => murmur(true)], ['near', () => murmur(false)], ['band', dance]].filter(([k]) => !got[k]); let g = null; const go = () => { if (!q.length) return; g ||= q[0][1](); const s = g.next(); if (s.done) { take(q.shift()[0], s.value); g = null; } setTimeout(go, 40); }; go(); };
-  try { W = new Worker(new URL('./folkwork.js', import.meta.url), { type: 'module' }); W.onmessage = e => { take(e.data.k, e.data.l); if (got.far && got.near && got.band) W.terminate(); }; W.onerror = e => { e.preventDefault?.(); W.onerror = null; self(); }; } catch { self(); }
-}
-/** on: is one there. near: how close the band is. folk: how many people are around. pan: on which side the band is */
-export function town(on, near = 0, folk = 0, pan = 0) {
-  if (!C || C.state !== 'running') return; if (!T) { if (!on) return; const hp = C.createBiquadFilter(), lp = C.createBiquadFilter(), p = C.createStereoPanner(); hp.type = 'highpass'; lp.type = 'lowpass'; T = { hp, lp, p, far: g(0), near: g(0), band: g(0), tune: g(1), drum: g(0), on: {} }; const two = T.two = C.createChannelSplitter(2); two.connect(T.tune, 0); two.connect(T.drum, 1); T.tune.connect(T.band); T.drum.connect(T.band); T.band.connect(hp); hp.connect(lp); lp.connect(p); p.connect(out); T.far.connect(out); T.near.connect(out); setInterval(() => { if (T.in && performance.now() - T.last > 600) { T.in = 0; for (const k of ['far', 'near', 'band']) T[k].gain.setTargetAtTime(0, C.currentTime, .3); amb.gain.setTargetAtTime(wind(), C.currentTime, .5); } }, 200); }
-  for (const k in got) if (!T.on[k]) { const s = T.on[k] = C.createBufferSource(); s.buffer = got[k]; s.loop = true; s.connect(k === 'band' ? T.two : T[k]); s.start(); }
-  T.last = performance.now(); if (!T.in) { T.in = 1; amb.gain.setTargetAtTime(wind(), C.currentTime, .5); } const t = C.currentTime, set = (p, v) => p.setTargetAtTime(v, t, .35); set(T.far.gain, on * folk * .44 * V.volAmb); set(T.near.gain, on * (.1 + .2 * folk) * V.volAmb); set(T.band.gain, on * near * .55 * V.volMus); set(T.drum.gain, Math.max(0, (near - .3) / .7)); set(T.p.pan, Math.max(-.7, Math.min(.7, pan)) * (1 - near * .5));
-  // from far off one hears the tune and not the drum: a thump that carries by itself sounds like a heart
-  set(T.hp.frequency, 60 + 340 * (1 - near)); set(T.lp.frequency, 1500 + 8500 * near);
-}
+/** the town, from where one stands in it. e: a camera of three.js. quiet: less of it, under a page one reads */
+export function town(cam, quiet = 1) { if (!C || C.state !== 'running') return; const e = cam.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1, was = T.in; T.update({ x: e[12], y: e[13], z: e[14], fx: -e[8] / l, fz: -e[10] / l }, quiet); if (!was) amb.gain.setTargetAtTime(wind(), C.currentTime, .5); }
 /** for the checks */
-export const playing = () => ({ state: C?.state, got: Object.keys(got), alone, wind: amb?.gain.value, ...(T && { in: T.in, on: Object.keys(T.on), far: T.far.gain.value, near: T.near.gain.value, band: T.band.gain.value }) });
+export const playing = () => ({ state: C?.state, got: Object.keys(T?.B || {}).length, fails: T?.fails, wind: amb?.gain.value, in: T?.in, loops: T?.loops.length, tune: !!T?.tune, fired: { ...T?.fired } });
 let fight = 0; export const setFight = v => { fight = v; };
 // low drums that come in with a fight and go with it
 function beat() { let n = 0; setInterval(() => { if (!C || C.state !== 'running') return; on += (fight - on) * .2; if (on > .06) { bus = drum; const p = n % 8; if ([0, 3, 6].includes(p) || (fight > 1 && p % 2 === 0)) tone(p === 0 ? 72 : 60, 38, .3, .28 * Math.min(1, on)); if (p === 4) hiss(260, 120, .12, .16 * Math.min(1, on), 1, 'lowpass'); if (n % 32 === 0) tone(73.4, 73.4, 3.2, .07 * on, 'sawtooth', 0, 0, .8); bus = fx; } n++; }, 270); }
