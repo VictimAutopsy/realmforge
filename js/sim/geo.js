@@ -20,13 +20,18 @@ export const FIRES = [
   { id: 'fire0', x: 0, z: 2.5, name: 'the refuge' }, { id: 'fire1', x: -6.5, z: 77, name: 'the south bank' }, { id: 'fire2', x: 3.2, z: 130, name: 'the ruin door' },
 ];
 
-const segD = (x, z, c) => {
+// Another country has a map of its own (js/sim/haven.js). Which one is meant stands in the world: w.mod.map. Without one it is Whisperwood, and everything below is about that.
+export const CHARTS = {}; let M = null;
+export function chart(id) { M = CHARTS[id] || null; return M; }
+export const places = () => M ? M.places : PLACES;
+
+export const segD = (x, z, c) => {
   const dx = c.x1 - c.x0, dz = c.z1 - c.z0, l = dx * dx + dz * dz;
   const t = l ? clamp(((x - c.x0) * dx + (z - c.z0) * dz) / l, 0, 1) : 0;
   const px = c.x0 + dx * t, pz = c.z0 + dz * t; return [hyp(x - px, z - pz), px, pz];
 };
 /** less than 0 inside the land one can walk, more than 0 in the thick forest */
-export function areaD(x, z) { let d = 1e9; for (const c of AREA) d = Math.min(d, segD(x, z, c)[0] - c.r); return d; }
+export function areaD(x, z) { if (M) return M.areaD(x, z); let d = 1e9; for (const c of AREA) d = Math.min(d, segD(x, z, c)[0] - c.r); return d; }
 export const riverOpen = (mod, x) => (mod.bridge === 'whole' && Math.abs(x) < RIVER.bridge) || Math.abs(x - RIVER.fordX) < RIVER.ford;
 
 const C = (x, z, r, h = 5, k = 'tree') => ({ x, z, r, h, k });
@@ -41,11 +46,11 @@ const SOLID = [
   X(-3.9, 134, .9, .9, 0, 6, 'pillar'), X(3.9, 134, .9, .9, 0, 6, 'pillar'),
   ...Array.from({ length: 8 }, (_, i) => { const a = (i + .5) / 8 * Math.PI * 2; return X(Math.sin(a) * 16.5, 157 + Math.cos(a) * 16.5, .85, .85, a, i % 3 ? 5 : 2.4, 'pillar'); }),
 ];
-export const solids = () => SOLID;
+export const solids = () => M ? M.solids : SOLID;
 
 /** put a body of radius r back where it may stand */
 export function resolve(mod, a, r = a.r) {
-  for (const s of SOLID) {
+  for (const s of solids()) {
     if (s.hx === undefined) {
       const dx = a.x - s.x, dz = a.z - s.z, d = hyp(dx, dz), m = s.r + r;
       if (d < m) { if (d < 1e-4) a.x += m; else { a.x = s.x + dx / d * m; a.z = s.z + dz / d * m; } }
@@ -60,6 +65,7 @@ export function resolve(mod, a, r = a.r) {
       a.x = s.x + lx * c + lz * n; a.z = s.z - lx * n + lz * c;
     }
   }
+  if (M) return M.edge(mod, a, r);
   // the edge of the forest
   let best = 1e9, bx = 0, bz = 0, br = 0;
   for (const c of AREA) { const [d, px, pz] = segD(a.x, a.z, c); if (d - c.r < best) { best = d - c.r; bx = px; bz = pz; br = c.r; } }
@@ -76,7 +82,7 @@ export function resolve(mod, a, r = a.r) {
 export function sight(x0, z0, x1, z1, y = 1.2) {
   const L = hyp(x1 - x0, z1 - z0); if (L < .01) return true;
   const ux = (x1 - x0) / L, uz = (z1 - z0) / L;
-  for (const s of SOLID) {
+  for (const s of solids()) {
     if (s.h < y) continue;
     const t = clamp((s.x - x0) * ux + (s.z - z0) * uz, 0, L), d = hyp(x0 + ux * t - s.x, z0 + uz * t - s.z);
     if (d < (s.hx === undefined ? s.r : Math.min(s.hx, s.hz)) && t > .1 && t < L - .1) return false;
@@ -89,23 +95,25 @@ export function walkable(mod, x0, z0, x1, z1, r = .45) {
   for (let i = 1; i < n; i++) {
     const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n;
     if (areaD(x, z) > -r * .6) return false;
-    if (z > RIVER.z0 - .3 && z < RIVER.z1 + .3 && !((mod.bridge === 'whole' && Math.abs(x) < RIVER.bridge - .2) || Math.abs(x - RIVER.fordX) < RIVER.ford - .3)) return false;
+    if (!M && z > RIVER.z0 - .3 && z < RIVER.z1 + .3 && !((mod.bridge === 'whole' && Math.abs(x) < RIVER.bridge - .2) || Math.abs(x - RIVER.fordX) < RIVER.ford - .3)) return false;
   }
-  for (const s of SOLID) {
+  for (const s of solids()) {
     const t = (s.x - x0) * ux + (s.z - z0) * uz; if (t < 0 || t > L) continue;
-    if (hyp(x0 + ux * t - s.x, z0 + uz * t - s.z) < s.r + r) return false;
+    if (hyp(x0 + ux * t - s.x, z0 + uz * t - s.z) >= s.r + r) continue; if (!M || s.hx === undefined) return false;
+    // long things, tables and stalls: by their real shape
+    const c = Math.cos(s.yaw), q = Math.sin(s.yaw); for (let i = Math.max(0, t - s.r - r); i <= Math.min(L, t + s.r + r); i += .4) { const dx = x0 + ux * i - s.x, dz = z0 + uz * i - s.z; if (Math.abs(dx * c - dz * q) < s.hx + r && Math.abs(dx * q + dz * c) < s.hz + r) return false; }
   }
   return true;
 }
-const NODES = [[0, 6.5], [0, -6], [4, 12], [0, 20], [0, 33], [3, 45], [-2, 47], [0, 58], [0, 64], [-1, 70], [-1, 76], [0, 81], [0, 97], [10, 48], [20, 53], [29, 57.5], [38, 58], [39, 66], [42, 72], [42, 82], [42, 97], [40, 104], [26, 108.5], [13, 111], [0, 104], [1, 112], [0, 122], [0, 128], [0, 134], [0, 140], [0, 150], [8, 157], [-8, 157], [0, 166], [-4, 73], [-1.5, 67], [40, 70.5], [30, 62], [35, 63.5], [8.4, 70.2], [8.6, 75], [6.5, 78.6], [3, 78], [2.6, 69.4], [7.2, 71]];
+const WOOD = [[0, 6.5], [0, -6], [4, 12], [0, 20], [0, 33], [3, 45], [-2, 47], [0, 58], [0, 64], [-1, 70], [-1, 76], [0, 81], [0, 97], [10, 48], [20, 53], [29, 57.5], [38, 58], [39, 66], [42, 72], [42, 82], [42, 97], [40, 104], [26, 108.5], [13, 111], [0, 104], [1, 112], [0, 122], [0, 128], [0, 134], [0, 140], [0, 150], [8, 157], [-8, 157], [0, 166], [-4, 73], [-1.5, 67], [40, 70.5], [30, 62], [35, 63.5], [8.4, 70.2], [8.6, 75], [6.5, 78.6], [3, 78], [2.6, 69.4], [7.2, 71]];
 const G = {};
 function graph(mod) {
-  const k = mod.bridge; if (G[k]) return G[k];
+  const NODES = M ? M.nodes : WOOD, k = M ? M.id : mod.bridge; if (G[k]) return G[k];
   return G[k] = NODES.map((a, i) => NODES.map((b, j) => [j, hyp(a[0] - b[0], a[1] - b[1])]).filter(([j, d]) => j !== i && d < 26 && walkable(mod, a[0], a[1], NODES[j][0], NODES[j][1])));
 }
 /** the next point to walk to on the way from a to b, or null when there is none */
 export function nav(mod, x, z, tx, tz) {
-  if (walkable(mod, x, z, tx, tz)) return [tx, tz];
+  const NODES = M ? M.nodes : WOOD; if (walkable(mod, x, z, tx, tz)) return [tx, tz];
   const g = graph(mod), D = NODES.map((n) => { const d = hyp(n[0] - tx, n[1] - tz); return d < 30 && walkable(mod, n[0], n[1], tx, tz, .3) ? d : 1e9; }), done = NODES.map(() => 0);
   if (D.every(d => d > 1e8)) NODES.forEach((n, i) => { const d = hyp(n[0] - tx, n[1] - tz); if (d < 9) D[i] = d + 4; });
   for (;;) { let u = -1; for (let i = 0; i < D.length; i++) if (!done[i] && D[i] < 1e8 && (u < 0 || D[i] < D[u])) u = i; if (u < 0) break; done[u] = 1; for (const [v, d] of g[u]) if (D[u] + d < D[v]) D[v] = D[u] + d; }
@@ -116,6 +124,7 @@ export function nav(mod, x, z, tx, tz) {
 }
 /** height of the ground; the same for arrows and for the picture */
 export function groundY(x, z) {
+  if (M) return M.groundY(x, z);
   const d = areaD(x, z);
   let y = Math.sin(x * .13 + 1) * Math.cos(z * .11) * .22 + Math.sin(x * .05 - z * .07) * .2;
   if (z > 134) y *= clamp((140 - z) / 6, 0, 1);
@@ -126,6 +135,7 @@ export function groundY(x, z) {
 }
 /** what feet stand on: the bridge deck where there is one */
 export function standY(mod, x, z) {
+  if (M) return M.groundY(x, z);
   if (mod.bridge === 'whole' && Math.abs(x) < 2.6 && z > RIVER.z0 - 2.6 && z < RIVER.z1 + 2.6) {
     const k = (z - (RIVER.z0 + RIVER.z1) / 2) / 6.1; return Math.max(groundY(x, z), .28 + (1 - k * k) * .42);
   }

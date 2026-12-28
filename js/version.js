@@ -1,6 +1,7 @@
 // The number of this version of the game, and what is new in it, in plain words. SHELL: what it needs from the desktop program (desktop/update.js).
-export const VERSION = 17, SHELL = 1;
+export const VERSION = 18, SHELL = 1;
 export const NEWS = {
+  18: ['The story has begun in 3D: the evening of the Festival of Threads, before the castle of Havenreach. The road, the gate, the blue street and the market square, with more than a thousand people in them.', 'All four heroes can go there, Bram too. You talk, you choose, and from the supper on the same story goes on as text.', 'The adventure in Whisperwood is still there, further down on the title screen.'],
   17: ['About seventy small slips in the text story are fixed: days that did not add up, people nobody had introduced, and results that did not fit what you had done.', 'You hear what became of Hob and Anneke, if you could not get them back.'],
   16: ['The text story now carries you from one page to the next: you read how you got there, who is with you, and why it matters.', 'It remembers better what you did. Places you came to too late, people who died and people in prison stay that way on the pages after.'],
   15: ['The text story has been read through from the first page to the last, every choice and every result, and about forty places that did not make sense are fixed.', 'What a choice has changed is said more plainly, and nobody is named there before you have heard of them.'],

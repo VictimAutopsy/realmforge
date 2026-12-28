@@ -2,7 +2,7 @@
 // It is what a host runs: players hand in what they pressed, the world answers with what happened (w.ev).
 // The same seed and the same presses always give the same fight, which is what makes it testable, savable and shareable.
 import { B, RULES as R, DIFF, CLASSES, MOVES, FOES } from './data.js';
-import { hyp, clamp, wrap, turnTo, resolve, sight, solids, standY, PLACES, RIVER } from './geo.js';
+import { hyp, clamp, wrap, turnTo, resolve, sight, solids, standY, PLACES, RIVER, chart } from './geo.js';
 import { stepFoe, foeHit, interrupt } from './ai.js';
 import { botInput } from './bot.js';
 import * as story from './story.js';
@@ -22,8 +22,8 @@ export function makePlayer(w, cls, name, bot, i, code = 0) {
     kit: q.kit, hp, maxHp: hp, stam: R.stamMax, stamW: 0, winded: false, st: 'free', t: 0, mv: null, hit: [], stop: 0, prev: 0, buf: null, chargeT: 0, block: false, blockT: 0, blockGap: 99, parryOk: false,
     safe: 0, root: 0, cd: 0, flasks: K.flasksOf(q), wind: 1, bleed: 0, use: null, near: null, lock: 0, rip: 0, well: 0, dx: 0, dz: 0, draw: 0, ai: null, stats: { dealt: 0, taken: 0, parry: 0, dodge: 0, down: 0, kills: 0, revive: 0 } };
 }
-export function newWorld({ seed = 1, diff = 'adventurer', party = [{ cls: 'rift' }], mode = 'run' } = {}) {
-  const w = { v: VERSION, tick: 0, seed, rs: seed | 0, nid: 1, diff, mode, players: [], foes: [], shots: [], zones: [], encs: [], npcs: [], mod: { bridge: 'whole' }, talk: null, stress: 0, lastAtk: -999, run: null, ev: [] };
+export function newWorld({ seed = 1, diff = 'adventurer', party = [{ cls: 'rift' }], mode = 'run', map = '', hero = '' } = {}) {
+  const w = { v: VERSION, tick: 0, seed, rs: seed | 0, nid: 1, diff, mode, players: [], foes: [], shots: [], zones: [], encs: [], npcs: [], mod: { bridge: 'whole' }, talk: null, stress: 0, lastAtk: -999, run: null, ev: [] }; if (map) w.mod.map = map; if (hero) w.hero = hero; chart(map);
   party.forEach((p, i) => w.players.push(makePlayer(w, p.cls, p.name, p.bot, i, p.kit)));
   story.begin(w);
   return w;
@@ -33,7 +33,7 @@ export const restore = s => { const w = JSON.parse(s); w.ev = []; return w; };
 
 /** inputs[i] = { mx, mz, yaw, pitch, b, choice } in the world's own directions; a player without one is played by the companion mind */
 export function step(w, inputs = []) {
-  w.ev = []; w.tick++;
+  w.ev = []; w.tick++; chart(w.mod.map);
   w.players.forEach((p, i) => stepPlayer(w, p, inputs[i] || (p.bot ? botInput(w, p) : NONE)));
   for (const e of w.foes) stepFoe(w, e);
   separate(w);
@@ -91,7 +91,7 @@ function stepPlayer(w, p, inp) {
     }
     case 'use': {
       const n = story.nearest(w, p); walk(w, p, 0, 0, .3); p.near = n;
-      if (!(held & B.USE) || !n || n.id !== p.use.id || (edge & (B.DODGE | B.LIGHT))) { p.use = null; go(p, 'free'); break; }
+      if (!(held & B.USE) && p.use.need > 1 || !n || n.id !== p.use.id || (edge & (B.DODGE | B.LIGHT))) { p.use = null; go(p, 'free'); break; }
       p.yaw = turnTo(p.yaw, Math.atan2(n.x - p.x, n.z - p.z), .15);
       if (++p.use.t >= p.use.need) { const id = p.use.id; p.use = null; go(p, 'usedone'); story.used(w, p, id); }
       break;

@@ -6,9 +6,12 @@ import { hyp, PLACES, FIRES, RIVER } from './geo.js';
 import { rnd, emit, alive, stand, foeOk, makePlayer } from './sim.js';
 import { makeFoe } from './ai.js'; import { flasksOf, learned, WORTH } from './kit.js';
 
+/** the parts of the story that have a file of their own: { begin, nearest, used, decide, tick, goal } by w.mode. js/sim/fest.js puts itself here when it is loaded */
+export const MODES = {};
 const P = PLACES, at = (p, a, r) => [p.x + Math.sin(a) * r, p.z + Math.cos(a) * r];
 export const CHEST = { x: 40.6, z: 68.4, yaw: -2.5 };
 export function begin(w) {
+  if (MODES[w.mode]) return MODES[w.mode].begin(w);
   w.run = { stage: 'road', facts: {}, chron: [], log: [], promises: {}, anchor: 'fire0', setbacks: 0, rested: 0, end: null, t: 0 };
   if (w.mode === 'yard') { w.run.stage = 'yard'; w.players.forEach((p, i) => { p.x = i * 1.5 - (w.players.length - 1) * .75; p.z = 36; }); return; }
   w.npcs.push({ id: 'marrow', kind: 'marrow', x: 2.4, z: 3.4, yaw: -2, name: 'Sister Marrow' });
@@ -38,7 +41,7 @@ export const STORYLETS = [
   { id: 'grove-asleep', slot: 'grove', when: () => true, score: () => 1, go: w => enc(w, 'grove', 'grove', [['rootbound', .5, 5, .5], ['hound', 1.6, 7, .7]]) },
   { id: 'grove-two', slot: 'grove', when: w => w.diff !== 'story', score: () => .8, go: w => enc(w, 'grove', 'grove', [['rootbound', .4, 6, .5], ['rootbound', 2, 6]]) },
 
-  { id: 'bridge-falls', slot: 'crossing', when: w => w.players.every(p => Math.abs(p.z - 89) > 7), score: w => facts(w).wagon === 'fought' ? 1.2 : .7, go: w => { w.mod.bridge = 'fallen'; facts(w).bridge = 'fallen'; emit(w, 'bridge', {}); tell(w, 'The old crossing gave way. The ford lies east, through the grove.'); } },
+  { id: 'bridge-falls', slot: 'crossing', when: w => w.players.every(p => Math.abs(p.z - 89) > 7), score: w => facts(w).wagon === 'fought' ? 1.2 : .7, go: w => { w.mod.bridge = 'fallen'; facts(w).bridge = 'fallen'; emit(w, 'bridge', {}); tell(w, 'The old crossing gave way. The ford lies west, through the grove.'); } },
   { id: 'bridge-holds', slot: 'crossing', when: () => true, score: w => w.stress > .5 ? 1.6 : 1, go: w => { facts(w).bridge = 'whole'; } },
 
   { id: 'crown-hunters', slot: 'approach', when: w => facts(w).wagon === 'fought' && facts(w).patrol !== 'spared', score: () => 1.5, go: w => { enc(w, 'approach', 'approach', [['enforcer', .3, 6], ['marksman', -.4, 10, .5], ['enforcer', -.8, 7, .7]]); facts(w).hunted = true; } },
@@ -56,6 +59,7 @@ export function direct(w, slot) {
 // ---- what can be used, and what using it does
 const REST = 40, STILL = 120;
 export function nearest(w, p) {
+  if (MODES[w.mode]) return MODES[w.mode].nearest(w, p);
   let b = null, bd = 1e9; const see = (id, x, z, r, label, t, dead) => { const d = hyp(x - p.x, z - p.z); if (d < r && d < bd) { bd = d; b = { id, x, z, label, t: t || 1 }; } };
   for (const q of w.players) if (q !== p && q.st === 'down') see('up:' + q.id, q.x, q.z, 2, 'Help ' + q.name.split(' ')[0] + ' up', R.reviveT);
   if (b) return b; if (w.mode === 'yard') return null; const f = facts(w), calm = !fighting(w);
@@ -85,6 +89,7 @@ const TALK = {
 };
 function say(w, who, s) { emit(w, 'say', { who, s }); }
 export function used(w, p, id) {
+  if (MODES[w.mode]) return MODES[w.mode].used(w, p, id);
   const f = facts(w);
   if (id.startsWith('up:')) { const q = w.players.find(o => 'up:' + o.id === id); if (q && q.st === 'down') { stand(w, q, R.reviveHp); p.stats.revive++; } return; }
   if (id.startsWith('still:')) { const e = w.foes.find(o => 'still:' + o.id === id); if (e) { e.st = 'yield'; e.t = 0; e.open = 0; emit(w, 'still', { id: e.id }); f.guardian = 'stilled'; bossEnd(w); } return; }
@@ -107,6 +112,7 @@ export function choose(w, p, n) {
 function poll(w) { const T = w.talk, v = people(w); if (!Object.keys(T.votes).length || (v.some(q => !T.votes[q.id]) && T.t < WAIT)) return; const n = count(T); if (n) decide(w, T.id, n); else emit(w, 'tie', {}); }
 function talking(w) { const T = w.talk; T.t++; if (!T.rps) return poll(w); const n = play(T, () => rnd(w), id => !people(w).some(q => q.id === id)); if (n) decide(w, T.id, n); }
 function decide(w, id, n) {
+  if (MODES[w.mode]) return MODES[w.mode].decide(w, id, n);
   const f = facts(w); w.talk = null; emit(w, 'chose', { id, n });
   const g = w.foes.filter(e => e.enc === 'wagon' && foeOk(e)), E = w.encs.find(e => e.id === 'wagon');
   if (id === 'sergeant') {
@@ -127,6 +133,7 @@ function crossing(w) { w.run.stage = 'cross'; direct(w, 'crossing'); }
 const roll = (w, E) => w.foes.filter(e => e.enc === E.id).map(e => ({ id: e.id, kind: e.kind, x: e.hx, z: e.hz, yaw: e.yaw }));
 /** once a tick: has something begun, ended, or gone wrong? */
 export function tick(w) {
+  if (MODES[w.mode]) { if (w.talk) talking(w); return MODES[w.mode].tick(w); }
   const r = w.run; r.t++;
   if (w.mode === 'yard') {
     if (w.players.every(p => p.st === 'down' && p.t > 90)) { for (const e of w.foes.filter(foeOk)) { const n = makeFoe(w, e.kind, e.hx, e.hz, e.enc); w.foes.pop(); Object.assign(e, n, { id: e.id, st: 'move', cd: 90 }); } w.zones = []; w.shots = []; }   // practice begins again as well
@@ -180,10 +187,11 @@ function finish(w) {
 }
 /** where the road leads next: for the marker on screen, and for whoever plays by themself */
 export function goal(w) {
+  if (MODES[w.mode]) return MODES[w.mode].goal(w);
   const r = w.run, f = facts(w), still = !!f.words; if (r.stage === 'yard') return { s: 'Practice', still };
   if (w.talk) return { x: w.players[0].x, z: w.players[0].z, s: 'Decide', still };
   if (r.stage === 'road') return { x: -.8, z: 74.2, near: 1.8, use: true, s: 'Find the wagon on the north road', still };
-  if (r.stage === 'cross') return f.saved && !f.words && f.askAda !== false && !fighting(w) && npc(w, 'ada') ? { x: npc(w, 'ada').x, z: npc(w, 'ada').z, near: 1.7, use: true, s: 'Ada has something to say', still } : w.mod.bridge === 'whole' ? { x: 0, z: 97, s: 'Cross the river', still } : { x: 42, z: 98, s: 'The bridge is down. Find the ford to the east', still };
+  if (r.stage === 'cross') return f.saved && !f.words && f.askAda !== false && !fighting(w) && npc(w, 'ada') ? { x: npc(w, 'ada').x, z: npc(w, 'ada').z, near: 1.7, use: true, s: 'Ada has something to say', still } : w.mod.bridge === 'whole' ? { x: 0, z: 97, s: 'Cross the river', still } : { x: 42, z: 98, s: 'The bridge is down. Find the ford to the west', still };
   if (r.stage === 'ruin') return r.anchor !== 'fire2' && w.players.some(p => p.z > 118) && !fighting(w) ? { x: 3.2, z: 130, near: 1.9, use: true, s: 'Rest at the ruin door', still } : { x: 0, z: 150, s: w.encs.some(e => e.id === 'arena' && e.st === 'live') ? 'Bring down the First Guardian' : 'Enter the ruin', still };
   if (r.stage === 'fragment') return { x: 0, z: 157, near: 1.8, use: true, s: 'Something is left where it stood', still };
   return { x: 0, z: 0, s: 'It is done', still };

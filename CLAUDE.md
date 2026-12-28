@@ -48,7 +48,7 @@ A new hero needs: an entry in `CLASSES`, its moves in `MOVES`, poses in `SWING` 
 - The lists in `GEAR`, `CHARMS` and `MASTERY` are only ever added to at the end: their places are in people's saves. `pack` has room for three weapons a hero and seven charms; more needs another sum.
 
 ## The whole story as text, and the Weaver
-`js/tale` is the campaign from the festival to the last thread, played as words (title screen, `js/ui/tale.js`). It is the plan of the 3D chapters made playable, and the same Weaver is meant to lead them. The festival in 3D waits for the owner's word on it.
+`js/tale` is the campaign from the festival to the last thread, played as words (title screen, `js/ui/tale.js`). It is the plan of the 3D chapters made playable, and the same Weaver is meant to lead them. The festival is being built in 3D, step by step (below).
 - `cast.js` people, sides, truths, promises and the sixteen pieces with their steps; `act1`–`act3`, `turns` (other versions, chosen by deeds), `between` (calm, trouble, visits) the scenes; `book.js` explains how a scene is written and has what the powers do; `echo.js` small deeds that come back; `end.js` the endings.
 - `arcs.js` is what becomes of people, asked for by the owner (“what makes a good story is the feelings the player builds about the character and world”). Each of the four has a story in five parts: who they are, what they want, a test, and what it made of them. The test is written down as `ofrhea` in/out, `ofidris` home/away, `oflyra` stop/build, `ofbram` lead/back, and the last evening, the battle, the last hour, the ending and the year after all ask for it. Whoever one plays has the same test in the second person (`own.*3`). The Weaver deals the parts out (`heart`: steps `walk` and `home`), always to whoever has had the least. There is also a meal in every land before it is hurt, somebody who minds what was done (`mind.*`, `rift`), pairs (`pair.*`), and `SIGN`: each of the five great ones seen going wrong while it can still be said.
 - **As text it is a choose-your-own-adventure book**, asked for by the owner, who could not follow it: “I make a decision and the next prompt it feels like I'm somewhere else.” Whoever reads has to understand where they are, what is going on, what each choice means and what it did. So every scene needs a page in `js/tale/pages/` (`pages.js` explains and puts them together):
@@ -74,6 +74,17 @@ The owner asked for writing that fits the setting and sounds as if a person wrot
 - About 130 words for a scene. A page that is still too full is set closer by itself (`tight`).
 - The pieces of the Loom are kept in "the tin", a biscuit tin.
 
+## The story in 3D
+One story, one save: `w.run.tale` **is** the state of the text, and a choice made in 3D is a choice of `js/tale` (`make` in `js/sim/fest.js`). Nothing is decided twice. `js/ui/evening.js` keeps both (`tale` for the text, `fest` for where one stands) and hands over at the end of what is built; whoever has read on is not sent back.
+- **Two places.** `CHARTS` in `js/sim/geo.js` says what is where: '' is Whisperwood, `haven` (`js/sim/haven.js`) the city. `chart(id)` changes over, for solids, ways and heights alike; `w.mod.map` says which one a world is in. +z is north, and **east is -x**.
+  `MODES` in `js/sim/story.js` says who leads a world: `fest.js` has its own `begin`, `nearest`, `used`, `decide`, `tick`, `goal`. It goes by `w.run.stage`: before, busy, gate, walk, square, supper.
+- `begin()` in `js/main.js` changes the picture (`grow(then, place)`) when a world is somewhere else than `show.place`. A page that starts a world is still `mode === 'title'` meanwhile: ask `busy` too.
+- `js/view/city.js` builds everything out of boxes and tubes into large pieces (`Yard`; helpers such as `brazier` or `tower` move its frame, so call `Y.at` again after them). It has four lights and no more: **windows, lanterns and fires shine through one picture seen from above** (`CITY`, `U.lamp` in `kit.js`), read by every painted material.
+  `kd` on each corner says which pattern it has (`TOWN`: stone, tiles, cobbles, boards, straw).
+- `js/view/crowd.js` is only looked at: four shapes drawn hundreds of times, moved in the shader, stepping aside for whoever is played. They are not in the world, so they cannot be touched or talked to. Whoever has something to say is an `npc` in `fest.js`, with a body in `PEOPLE` (`js/view/models.js`), baked into one piece per bone.
+- Words: a line of talk is short, at most 130 letters, and nobody tells what one can see. `HEARD` is what passers-by say to each other. Gestures: `GEST` in `js/view/rig.js`; `calm` puts weapons on the back and lets people stand up straight.
+- `node tests/fest.mjs` (the rules, all four, 20 s) · `node tests/page.mjs fest keys|pad|all` (the real page; `all` also looks for anything made while one plays).
+
 ## Deciding together
 `js/sim/vote.js` (the owner's rule): only real people vote, companions never; alone one decides at once. Most votes win. A tie is rock, paper, scissors between whoever first spoke for each side, and the winner's answer is what happens.
 Hands are hidden until all are in. Whoever says nothing for ten seconds, or leaves, throws whatever comes. `tests/rules.mjs` has every case, `tests/friends.mjs vote` two real pages, one of them with a controller.
@@ -93,7 +104,7 @@ Hands are hidden until all are in. Whoever says nothing for ten seconds, or leav
 
 ## Checks
 `tools/story/` prints a whole campaign, shows everything about a scene, finds pages that are too tall, and tries old stories in the new version: see `docs/where-we-are.md`.
-`node tests/friends.mjs menus|pad|vote|play|run` (two or three pages together) · `node tests/rooms.mjs` · `desk.mjs … friends` (two real programs) · `node tests/all.mjs` (two minutes) · `node tests/page.mjs keys|pad|tale|kits|run rift 2|run way 2` · `node tests/hitch.mjs` (80 s) · `xvfb-run -a node tests/desk.mjs <folder>/Realmforge` · pictures: `tests/look.mjs`
+`node tests/friends.mjs menus|pad|vote|play|run` (two or three pages together) · `node tests/rooms.mjs` · `desk.mjs … friends` (two real programs) · `node tests/all.mjs` (two minutes) · `node tests/page.mjs keys|pad|fest keys|fest pad|fest all|tale|kits|run rift 2|run way 2` · `node tests/hitch.mjs` (80 s) · `xvfb-run -a node tests/desk.mjs <folder>/Realmforge` · pictures: `tests/look.mjs`
 
 ## Sending a version to installed games
 1. Raise `VERSION` in `js/version.js`, say what is new in `NEWS`. Commit.

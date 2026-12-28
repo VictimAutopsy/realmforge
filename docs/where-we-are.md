@@ -1,12 +1,14 @@
 # Where we are
 
 For whoever goes on with this next. The rules of working on it are in `CLAUDE.md`; this page says what the state is, what the owner has decided, and what is open.
-Bring it up to date whenever one of those changes. Last: 28 December 2026, version 17.
+Bring it up to date whenever one of those changes. Last: 28 December 2026, version 18.
 
 ## The state
-- **Version 17 is out** (`update/latest.json`), and a check fetched it the way an installed game does. The owner plays on a Steam Deck.
+- **Version 18 is out** (`update/latest.json`), and a check fetched it the way an installed game does. The owner plays on a Steam Deck.
 - **In 3D** there is one short adventure through Whisperwood: three heroes, companions, gear, mastery, a guardian in three stages, settings, saves. The owner has played it and beaten the guardian:
   the difficulty feels good, the freezes are gone. Gear, mastery and Lyra came after that, and nothing has been heard about them yet.
+- **The festival in 3D, step 1 of 9** (version 18): the road before the east gate, the gate, Shutter Row, and the market square before the castle at dusk, some 1,200 people. All four heroes, up to the supper; then the same story goes on as text.
+  The owner has not seen it yet. **No step after this one without the owner's word.**
 - **As text** there is the whole campaign: a prologue, three acts and an ending, about 45,000 words and 210 choices from beginning to end, five endings.
 - Playing together works in the same house in the tests. No two real people have tried it.
 
@@ -47,8 +49,11 @@ The hints under the choices (third place of a page) are plain words only, never 
 
 ## Open, in this order
 1. What the owner says about the text story (16, 17).
-2. **The festival in 3D**, the first real chapter. The owner decided on 28 December to build one chapter at a time, and that whatever is not in 3D yet goes on as text, in the same story and the same save. The plan is written and waits for a yes:
-   a private document in the owner's Claude account, "Realmforge: the festival in 3D", with four questions at its top. Nothing of it is built. Ask for it before starting.
+2. **The festival in 3D**, the first real chapter, built one chapter at a time; whatever is not in 3D yet goes on as text, in the same story and the same save. The plan is a private document in the owner's Claude account, "Realmforge: the festival in 3D".
+   The owner said yes to all four questions in it: no clock on the evening (six places, a horn after the third, the ceremony waits until one walks up to the castle); Bram is built in this chapter; the three ways to the rescue come out one at a time, Marrow's first; nobody has a recorded voice.
+   And about the place: "It needs to look large in scale. It's a festival in front of a castle, it's going to be grand." The square is 124 by 92 m, after Edinburgh's esplanade, Wrocław and Kraków, the houses after Landshut, the narrow street that hides it until the last bend.
+   Steps: **1 gate, street, square (built)** · 2 supper, the six places, Elowen · 3 the ceremony, the quiet · 4 how Bram fights · 5 the break · 6 Marrow's way, the refuge · 7 Varek's · 8 Caelan's · 9 the owner plays it all.
+   To ask first: does it run smoothly in the square on the Deck? If not, fewer walk and more stand far off (`Crowd` in `js/view/crowd.js`). Known: people are plain, nobody sits down with the player yet, and the four heroes hold no weapon in their hands here.
 3. Bram, the fourth hero, playable in 3D. With him a party can be four.
 4. The visual phase, with warnings that come from the world (`docs/attack-warnings.md`).
 5. Asked and not answered: painted pictures or portraits for the text story. They would cost money, so name the price first.
