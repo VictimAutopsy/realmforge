@@ -28,6 +28,21 @@ A co-op fantasy action game after the owner's Game Bible (not in this repository
   They are true at once, without a new start: the desktop program refuses a page that loads itself again. The quality of the picture makes a new canvas and `Show` (`grow`), so nothing may hold on to the old `show` or `#c`.
   Buttons and keys are asked for through `set.pad` and `set.keys`, never by number; only Menu (9), Escape and the menus themselves are fixed.
 
+## Making characters (the owner's rule, 28 December)
+**Every character, and every change to one, is made by a script that runs in Blender without a window** (`blender -b --python …`), and nobody exports what has not been looked at. No AI model generators. There is one way in, and it does this by itself:
+
+    bash tools/characters/setup.sh          # once on a fresh computer: Blender 4.5 LTS and MPFB into .tools/, the CC0 human into assets_src/base/, three.js for the check. None of it is in the repository
+    tools/characters/char make <name>       # runs tools/characters/people/<name>.py, then always draws front, three-quarter, side and the face
+    tools/characters/char ok <name>         # only after LOOKING at assets_src/previews/<name>/sheet.png
+    tools/characters/char export <name>     # public/models/<name>.glb with Draco, opened again with three.js. Refuses if the shape is not the one that was looked at
+
+- **Look at the sheet with the Read tool every time**: the outline (would one know who it is in black?), the proportions, the skin and where it shines, what comes through the clothes, hands, collar, hair line. What is wrong is mended in the script and made again. Then look at `three.png` too: that is how a browser sees it. Never `ok` in the same command as `make`.
+- `human.py` is the CC0 body with more than a thousand shapes (`shapes('nose')`), `mpfb_human.py` the same through MPFB, with its clothes, hair and small skeleton (`game_engine`, 53 bones; `mixamo`). `studio.py` is the room, always the same light. Start from `people/base_female.py`, `base_male.py` or `mpfb_man.py`. Nobody is ever without clothes, not in a preview either.
+- Pictures are drawn with Cycles (`SAMPLES=48` for a finer one). `ENGINE=eevee` only where there is a graphics chip. The Python package `bpy` cannot write Draco: it has to be the real Blender. One character takes a minute or two on four processors: one at a time, in the background.
+- Cloth and hair may not be see-through, or a browser draws them in the wrong order (the first overalls lost their straps, and Blender showed nothing of it). `studio.solid` cuts them out instead, and the check after `export` refuses the rest; only eyes, brows and lashes may be.
+- It needs `download.blender.org`, `extensions.blender.org` and `files.makehumancommunity.org` to be allowed for the environment.
+- **The game does not read `public/models/` yet.** It still draws the people of `art/people/people.bin` (below) and the heroes of `js/view/models.js`. To change over: the loaders of three.js and the Draco decoder into `js/lib` (the desktop program reaches nothing outside), `public` into `parts` in `tools/manifest.mjs` and the copy in `tools/send.sh` and `desktop/build.sh`, and everything warmed in `Show.warm`.
+
 ## The heroes
 Three so far (`CLASSES` in `js/sim/data.js`), each with a different answer to the same fight:
 - **Rhea, Riftbreaker** (`rift`): close by. Blocks, parries, breaks a stance.

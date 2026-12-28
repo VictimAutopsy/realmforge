@@ -3,3 +3,7 @@ shots
 *.tar.xz
 *.zip
 __pycache__
+.tools
+assets_src/base
+assets_src/work
+assets_src/previews

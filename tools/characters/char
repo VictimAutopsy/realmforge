@@ -1,0 +1,21 @@
+#!/bin/bash
+# tools/characters/char : the only way a character is made. Always in this order:
+#   char make <name>     runs tools/characters/people/<name>.py in Blender without a window, then ALWAYS draws front, three-quarter, side and the face
+#   ... look at assets_src/previews/<name>/sheet.png: outline, skin, proportions. Change the script and make it again until it is right ...
+#   char ok <name>       somebody has looked, and it is right. Only good for exactly this shape
+#   char export <name>   public/models/<name>.glb, packed with Draco; then opened with three.js and drawn, to see that it arrives whole
+#   char again <name>    only the pictures. ENGINE=eevee draws faster where there is a graphics chip; Cycles is the rule. SAMPLES=48 for a finer picture (16 takes about a minute)
+set -euo pipefail; cd "$(dirname "$0")/../.."; R=$PWD; die() { echo "$*" >&2; exit 1; }
+if [ -x .tools/blender/blender ]; then B=$R/.tools/blender/blender; elif command -v blender >/dev/null; then B=$(command -v blender); else die "Blender is not there. First: bash tools/characters/setup.sh"; fi
+export BLENDER_USER_RESOURCES=$R/.tools/blender-user; mkdir -p "$BLENDER_USER_RESOURCES"   # what is added to Blender stays in here too
+[ "${1:-}" != where ] || { echo "$B"; exit 0; }
+C=${1:-}; N=${2:-}; [[ "$N" =~ ^[a-z][a-z0-9_]*$ ]] || die "char make|again|ok|export <name>"; W=assets_src/work; P=assets_src/previews/$N; mkdir -p "$W" "$P" public/models; M=$W/$N.blend
+run() { local r=0; "$B" -b --factory-startup --python-exit-code 9 --python tools/characters/run.py -- "$@" > "$W/$N.log" 2>&1 || r=$?; grep "^$N\|^public\|Error\|rror:\|^  File" "$W/$N.log" || true; return $r; }
+sum() { sha256sum "$1" | cut -d' ' -f1; }; is() { [ -f "$1" ] && [ -f "$M" ] && [ "$(cat "$1")" = "$(sum "$M")" ]; }
+case $C in
+  make) [ -f "tools/characters/people/$N.py" ] || die "There is no tools/characters/people/$N.py"; echo old > "$P/drawn"; echo old > "$P/ok"; run make "$N" || die "It was not made. All of it: $W/$N.log"; exec "$0" again "$N" ;;
+  again) [ -f "$M" ] || die "First: char make $N"; touch "$P/begun"; run draw "$N" || die "It could not be drawn. All of it: $W/$N.log"; for v in front three_quarter side face sheet; do [ "$P/$v.png" -nt "$P/begun" ] || die "The picture $v is missing."; done; sum "$M" > "$P/drawn"; echo "Look at $P/sheet.png before anything else." ;;
+  ok) is "$P/drawn" || die "There are no pictures of what $N is now. First: char again $N"; cp "$P/drawn" "$P/ok"; echo "Good. Now: char export $N" ;;
+  export) is "$P/ok" || die "Nobody has looked at what $N is now. Look at $P/sheet.png, then: char ok $N"; run export "$N" || die "It was not exported. All of it: $W/$N.log"; node tools/characters/open.mjs "$N" ;;
+  *) die "char make|again|ok|export <name>" ;;
+esac
