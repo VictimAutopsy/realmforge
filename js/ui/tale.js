@@ -1,5 +1,5 @@
 // The whole story as text: the page one reads and chooses on. What happens is decided in js/tale/, this only shows it.
-import { TALE, begin, replay, view, choose, mind } from '../tale/weaver.js'; import { PEOPLE, HEROES, PIECES } from '../tale/cast.js'; import { ENDINGS, cloth } from '../tale/end.js'; import { opinion } from '../tale/mind.js';
+import { TALE, begin, replay, view, choose, mind } from '../tale/weaver.js'; import { PEOPLE, HEROES, PIECES, has } from '../tale/cast.js'; import { ENDINGS, cloth } from '../tale/end.js'; import { opinion } from '../tale/mind.js'; import { line, title, aim, WORDS } from '../tale/known.js';
 const ACT = ['', 'Act I', 'Act II', 'Act III', 'Act IV'];
 export class Tale {
   /** io: menu(html), op(action, words, small, value, class), esc, store, ver, home() the title, snd */
@@ -16,19 +16,28 @@ export class Tale {
     else if (a === 'tale-pick') { choose(this.t, +v); this.keep(); this.page(); }
     else if (a === 'tale-step') { const t = this.t; if (t.picks.length && this.ver0 === this.ver) { this.t = replay(t.seed, t.hero, t.picks.slice(0, -1)); this.keep(); } this.page(); }
     else if (a === 'tale-mind') { this.open = !this.open; this.keep(); this.page('tale-mind'); }
-    else if (a === 'tale-journal') this.journal(); else if (a === 'tale-page') this.page();
+    else if (a === 'tale-journal') this.journal(); else if (a === 'tale-who') this.whos(); else if (a === 'tale-page') this.page();
     else if (a === 'tale-new') { if (!this.t?.end && !this.sure) { this.sure = true; this.journal(); } else { this.sure = false; this.t = null; this.keep(); this.heroes(); } } return true;
   }
   /** what the button for Back does here. Gives false where there is nothing to go back to but the title */
-  back() { if (this.at === 'journal') { this.page(); return true; } return false; }
+  back() { if (this.at === 'journal' || this.at === 'who') { this.page(); return true; } return false; }
   /** only things to read, and more than fits: up and down move the page, not the choice */
-  get long() { return this.at === 'end' || this.at === 'journal'; }
+  get long() { return this.at === 'end' || this.at === 'journal' || this.at === 'who'; }
   words(s, c = '') { return String(s || '').split('\n').filter(Boolean).map(p => `<p${c ? ` class="${c}"` : ''}>${this.esc(p)}</p>`).join(''); }
   notes() { const { t, esc } = this, l = t.log.filter(e => e.n >= t.n - 1).slice(-7); return `<aside><h3>What the Weaver thinks</h3>${mind(t).map(s => `<p>${esc(s)}</p>`).join('')}<h3>What it has just decided</h3>${l.map(e => `<p><b>${esc(e.by)}</b> ${esc(e.s)}</p>`).join('') || '<p>Nothing.</p>'}</aside>`; }
+  /** beside the page: what one is trying to do, and who and what is named on it. Whoever is new comes first */
+  beside(v) {
+    const { t, esc } = this, n = t.picks.length, fresh = id => (t.known?.[id] ?? 0) === n, l = [...v.who.filter(fresh), ...v.who.filter(id => !fresh(id))].slice(0, 7), w = l.length < 4 && t.seen['fair.asking'] ? HEROES.filter(h => h !== t.hero && has(t, h) && !l.includes(h)) : [];
+    return `<aside class="who"><h3>What you’re doing</h3><p>${esc(aim(t, v.spot))}</p>${l.length ? '<h3>On this page</h3>' : ''}${l.map(id => `<p><b>${esc(title(id))}</b>${fresh(id) ? '<i>new</i>' : ''} ${esc(line(t, id))}</p>`).join('')}${w.length ? '<h3>With you</h3>' + w.map(id => `<p><b>${esc(title(id))}</b> ${esc(line(t, id))}</p>`).join('') : ''}</aside>`;
+  }
+  whos() {
+    const { t, menu, op, esc } = this, k = Object.keys(t.known || {}), l = (h, x) => x.length ? `<h2>${h}</h2>` + x.map(id => `<p><b>${esc(title(id))}</b> ${esc(line(t, id))}</p>`).join('') : ''; this.at = 'who';
+    menu(`<div class="sheet tale" id="tale"><div class="read whos">${l('Who’s who', k.filter(id => PEOPLE[id]))}${l('What’s what', k.filter(id => WORDS[id]))}${k.length ? '' : '<p>You haven’t met anybody yet.</p>'}<div class="row foot">${op('tale-page', 'Go on').replace('<button', '<button data-first')}</div></div></div>`); const s = document.querySelector('#tale .read'); if (s) s.scrollTop = 0;
+  }
   page(first) {
     const { t, menu, op, esc } = this, v = view(t); this.at = 'page'; if (v.end) return this.ending(v);
-    const step = t.picks.length && this.ver0 === this.ver, foot = [op('tale-journal', 'Journal'), step ? op('tale-step', 'One step back') : '', op('tale-mind', this.open ? 'Hide the Weaver' : 'Watch the Weaver'), op('title', 'Leave')].join('');
-    menu(`<div class="sheet tale${this.open ? ' open' : ''}" id="tale"><div class="read"><div class="lab">${esc([ACT[v.act], v.piece, v.land].filter(Boolean).join(' · '))}</div>${v.q ? `<p class="ask">${esc(v.q)}</p>` : ''}${this.words(v.said, 'was')}${v.n ? `<h2>${esc(v.n)}</h2>` : ''}${this.words(v.text)}${v.task ? `<p class="task"><b>In the game</b> ${esc(v.task)}</p>` : ''}<div class="opts">${v.o.map((o, i) => op('tale-pick', esc(o.s), esc(o.h || ''), o.i, o.game ? 'game' : '').replace('<button', i || first ? '<button' : '<button data-first')).join('')}</div><div class="row foot">${foot}</div></div>${this.open ? this.notes() : ''}</div>`);
+    const step = t.picks.length && this.ver0 === this.ver, foot = [op('tale-who', 'Who’s who'), op('tale-journal', 'Journal'), step ? op('tale-step', 'One step back') : '', op('tale-mind', this.open ? 'Hide the Weaver' : 'Watch the Weaver'), op('title', 'Leave')].join('');
+    menu(`<div class="sheet tale open" id="tale"><div class="read"><div class="lab">${esc([ACT[v.act], v.piece === 'Between' ? '' : v.piece, v.spot || v.land].filter(Boolean).join(' · '))}</div>${v.q ? `<p class="ask">${esc(v.q)}</p>` : ''}${this.words(v.said, 'was')}${v.n ? `<h2>${esc(v.n)}</h2>` : ''}${this.words(v.text)}${v.task ? `<p class="task"><b>In the game</b> ${esc(v.task)}</p>` : ''}<div class="opts">${v.o.map((o, i) => op('tale-pick', esc(o.s), esc(o.h || ''), o.i, o.game ? 'game' : '').replace('<button', i || first ? '<button' : '<button data-first')).join('')}</div><div class="row foot">${foot}</div></div>${this.open ? this.notes() : this.beside(v)}</div>`);
     if (first) { const b = document.querySelector(`#tale [data-a=${first}]`); if (b) this.mark(b); } const s = document.querySelector('#tale .read'); if (s) { if (s.scrollHeight > s.clientHeight + 1) s.classList.add('tight'); s.scrollTop = 0; }   // a full page is set a little closer, so that it fits on a Deck
   }
   journal() {

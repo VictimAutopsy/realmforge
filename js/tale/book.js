@@ -8,9 +8,9 @@
 //   w how thin the world wears (0 to 10) · fr the fragments · pl the lands · sup supplies · riv rivals · tell a truth · plant, pay a promise · j a line in the journal · end
 //   try: this is played in the game; ok and no say what follows from managing it and from failing. A fight one falls in simply starts again; `no` is a task one has failed at
 // Everything here can also be a function of (t, cast). How it is written: see "The words of the story" in CLAUDE.md. What the companions say to each other is in chat.js.
-import { ACT1 } from './act1.js'; import { ACT2 } from './act2.js'; import { ACT3 } from './act3.js'; import { TURNS, MORE } from './turns.js'; import { BETWEEN } from './between.js';
+import { ACT1 } from './act1.js'; import { ACT2 } from './act2.js'; import { ACT3 } from './act3.js'; import { TURNS, MORE } from './turns.js'; import { BETWEEN } from './between.js'; import { HEART, HOME, SIGN, FATE, MEAL } from './arcs.js';
 import { lives, home, tr, bond, past, hold, way, nm, voice, cap } from './cast.js';
-export const SCENES = [...ACT1, ...ACT2, ...ACT3, ...TURNS, ...MORE, ...BETWEEN];
+export const SCENES = [...ACT1, ...ACT2, ...ACT3, ...TURNS, ...MORE, ...BETWEEN, ...HEART, ...HOME, ...SIGN, ...FATE, ...MEAL];
 
 /** how each chapter is offered at the fire. text: who brings it and why, s and h: the choice. when, score: only for the chapters one has to earn */
 const st = (t, a, b, c) => [a, b, c][Math.min(2, t.reg.length + (t.waited ? 1 : 0))];

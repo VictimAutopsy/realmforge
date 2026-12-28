@@ -4,7 +4,7 @@
 // It only ever chooses between written scenes that fit. The same seed and the same answers give the same story: no clock, no Math.random, no pictures.
 import { PEOPLE, HEROES, PIECES, TRUTHS, PROMISES, SIDES, LANDS, lives, has, bond, cap } from './cast.js';
 import { SCENES, LEADS, MOVES } from './book.js'; import { epilogue } from './end.js';
-import { fresh, features, guess, learn, worth, dream, opinion, question } from './mind.js'; import { tell } from './echo.js'; import { chat } from './chat.js';
+import { fresh, features, guess, learn, worth, dream, opinion, question } from './mind.js'; import { tell } from './echo.js'; import { chat } from './chat.js'; import { named, spot } from './known.js';
 
 export const TALE = 1;   // raise it when old saves would no longer be right
 export const BY = Object.fromEntries(SCENES.map(s => [s.id, s]));
@@ -16,7 +16,7 @@ const note = (t, by, s) => { if (!t.dream) t.log.push({ n: t.n, by, s }); };
 
 export function begin(seed, hero) {
   const t = { v: TALE, seed, r: seed | 0, hero, n: 0, piece: '', q: [], done: [], seen: {}, f: {}, tr: {}, b: {}, p: {}, path: {}, met: {}, w: 0, fr: {}, pl: {}, know: {}, led: {}, sup: { crown: 3, accord: 1, remnant: 2, circle: 2, fleet: 2 }, moved: {}, last: {}, mind: fresh(), reg: [], earned: [], heat: .2, flat: 0, inter: 0, was: '', stay: 0, force: [], news: [], left: [], log: [], jr: [], said: '', now: null, end: null, picks: [] };
-  enter(t, 'festival'); go(t); return t;
+  enter(t, 'festival'); go(t); return meet(t);
 }
 /** the same campaign again up to a point: that is how one step back works, and how a save is checked */
 export function replay(seed, hero, picks) { const t = begin(seed, hero); for (const i of picks) choose(t, i); return t; }
@@ -80,8 +80,20 @@ function show(t, s, c = castOf(t, s) || {}, k = 'scene') {
   const said = t.dream ? '' : chat(s.id, id => has(t, id)); t.now = { k, id: s.id, c, text: val(s.text, t, C) + (said && '\n' + said), piece: t.piece, first: t.fresh }; t.fresh = false;
   const h = s.heat ?? .3; t.heat = cut(t.heat * .72 + h * .5, 0, 1); t.flat = h < .35 ? t.flat + 1 : 0; t.was = s.slot; apply(t, s.fx, C, s.id); return true;
 }
+/** the people one travels with have a story of their own, and nobody's is forgotten: the next part always goes to whoever has had the least so far */
+function heart(t, where) {
+  const l = SCENES.filter(s => s.arc && (!s.where || s.where === where) && fits(t, s)), n = k => SCENES.filter(s => s.arc === k && t.seen[s.id]).length; if (!l.length) return false; const last = k => Math.max(0, ...SCENES.filter(s => s.arc === k).map(s => t.seen[s.id] || 0));
+  const s = l.map(s => [n(s.arc) + (t.n - last(s.arc) < 5 ? 1 : 0) + rnd(t) * .5 - bond(t, s.arc) * .02, s]).sort((a, b) => a[0] - b[0])[0][1]; note(t, 'Author', `It’s ${PEOPLE[s.arc].s}’s turn: “${s.n}”.`); if (!show(t, s)) return false; t.now.spot = where; return true;
+}
+/** whoever is going too far is seen doing it, while somebody can still say something */
+function sign(t) {
+  const l = SCENES.filter(s => s.slot === 'sign' && fits(t, s) && (t.path[s.who] || 0) >= 2 && !(s.who === 'caelan' && t.f.caelan === 'irons' && !t.seen['vis.caelan2'])).sort((a, b) => t.path[b.who] - t.path[a.who]);
+  if (l.length) { t.force.push(l[0].id); note(t, 'Author', `${PEOPLE[l[0].who].s} is going too far. They ought to see it while there is still time.`); }
+}
+/** nobody goes into the last act without having been put to the test */
+const tests = t => { for (const h of HEROES) if (!t.f['of' + h]) t.force.push((h === t.hero ? 'own.' : 'heart.') + h + '3'); };
 const chapter = piece => piece === 'act1' ? FIRST : [piece];
-function enter(t, id) { const p = PIECES[id]; t.piece = id; t.q = []; for (const st of p.steps) for (let i = 0; i < (st === 'open' ? p.opens : 1); i++) t.q.push(st); t.fresh = true; t.inter = 0; t.heat *= .6; t.left = SCENES.filter(s => s.at === id && s.slot === 'open').map(s => s.id); note(t, 'Author', `The next chapter is “${p.n}”.`); if (REGIONS.includes(id)) t.pl[id] = { ...t.pl[id], st: state(t) }; }
+function enter(t, id) { const p = PIECES[id]; t.piece = id; t.q = []; for (const st of p.steps) for (let i = 0; i < (st === 'open' ? p.opens : 1); i++) { t.q.push(st); if (st === 'open' && p.meal && !i) t.q.push('meal'); } t.fresh = true; t.inter = 0; t.heat *= .6; t.left = SCENES.filter(s => s.at === id && s.slot === 'open').map(s => s.id); note(t, 'Author', `The next chapter is “${p.n}”.`); if (REGIONS.includes(id)) t.pl[id] = { ...t.pl[id], st: state(t) }; }
 /** how a region is found: the first as it should be, the second pressed, the third gone wrong. Waiting makes it later */
 const state = t => ['calm', 'pressed', 'wrong'][Math.min(2, t.reg.length + (t.waited ? 1 : 0))];
 
@@ -92,6 +104,7 @@ function endPiece(t) {
   if (id === 'festival') { onward(t, t.f.way); return false; }
   if (!act1) { t.q = ['hub']; return false; }
   if (!t.done.includes('calls')) { onward(t, 'calls'); return false; }
+  if (t.reg.length + t.earned.length > 1 && !['bargain', 'cost', 'siege', 'hollow'].includes(id)) sign(t); if (id === 'bargain') tests(t);
   if (t.reg.length + t.earned.length < 4) { t.q = ['hub']; return false; }
   const then = { bargain: 'cost', cost: 'siege', siege: 'hollow', hollow: 'loom' }[id] || 'bargain';
   if (then === 'bargain') for (const r of REGIONS) if (!t.reg.includes(r)) { t.pl[r] = { ...t.pl[r], st: 'lost' }; t.force.push('lost.' + r); note(t, 'Architect', `${cap(LANDS[r])} falls: nobody came.`); }
@@ -115,16 +128,17 @@ export function leads(t) {
 }
 function hub(t) {
   const L = leads(t), news = t.news.splice(0).slice(-2), txt = [], old = t.done.length > 1 ? tell(t, rnd(t)) : ''; if (old) { news.push(old); note(t, 'Author', 'It remembers something small that they did.'); } t.n++; if (news.length) txt.push(news.join('\n')); const o = L.map(p => { const l = LEADS[p], k = val(l.text, t); if (!(t.heard ||= []).includes(k)) { t.heard.push(k); txt.push(k); } return { p, s: val(l.s, t), h: val(l.h, t) }; });
+  if (!txt.length) txt.push(['It’s been quiet since yesterday. Marrow’s got you all peeling something. Nobody’s said anything about going, and everyone’s boots are standing by the door.', 'Another quiet morning. There’s porridge. The map’s lying on the table with a jar on every corner, and you all keep walking past it.'][t.n % 2]);
   t.now = { k: 'hub', text: txt.join('\n'), o, stay: t.stay < 2, piece: 'between' }; note(t, 'Author', `On offer: ${L.map(p => PIECES[p].n).join(', ')}.`); t.heat *= .5; return true;
 }
 
 // ---- the Director: it looks at the last few minutes, and never at how well they fight
 function direct(t) {
-  const p = PIECES[t.piece]; if (!p || t.inter >= p.inter || !t.q.length || t.fresh || ['calm', 'trouble', 'visit'].includes(t.was) || ['after', 'talk', 'turn'].includes(t.q[0])) return false;
+  const p = PIECES[t.piece]; if (!p || t.inter >= p.inter || !t.q.length || t.fresh || ['calm', 'trouble', 'visit'].includes(t.was) || ['after', 'talk', 'turn', 'home', 'walk', 'meal'].includes(t.q[0]) ) return false;
   const pool = k => SCENES.filter(s => s.slot === k); let b = null, k;
-  if (t.heat > .5) { k = 'calm'; if (rnd(t) < .75) b = pick(t, pool(k), 'Director', 5); if (b) note(t, 'Director', 'The last hour was hard. Now it is quiet.'); }
+  if (t.heat > .4) { k = 'calm'; if (rnd(t) < .75) b = pick(t, pool(k), 'Director', 5); if (b) note(t, 'Director', 'The last hour was hard. Now it is quiet.'); }
+  else if (rnd(t) < .5) { k = 'visit'; b = pick(t, pool(k), 'Director', 7); }
   else if (t.flat >= 3) { k = 'trouble'; b = pick(t, pool(k), 'Director', 5); if (b) note(t, 'Director', 'It has been calm for a long time. Something happens.'); }
-  else if (rnd(t) < .45) { k = 'visit'; b = pick(t, pool(k), 'Director', 7); }
   if (!b) { if (t.lastNo !== t.n) { t.lastNo = t.n; note(t, 'Director', 'Nothing. An empty road is a card like any other.'); } return false; }
   t.inter++; return show(t, b.s, b.c);
 }
@@ -143,6 +157,7 @@ function go(t) {
     const st = t.q.shift(); if (!st) { if (endPiece(t)) return true; continue; }
     if (st.startsWith('to:')) { enter(t, st.slice(3)); continue; } if (st === 'hub') return hub(t);
     if (st === 'open') { if (places(t)) return true; continue; }
+    if (st === 'walk' || st === 'home') { if (heart(t, st)) return true; continue; }
     const b = pick(t, SCENES.filter(s => (s.at === t.piece || s.at === '*') && s.slot === st)); if (b) return show(t, b.s, b.c);
   }
   throw Error('the story has come to a halt in ' + t.piece);
@@ -152,19 +167,22 @@ function places(t) {
   const P = PIECES[t.piece], l = t.left.map(id => BY[id]).filter(s => fits(t, s)); if (!l.length) return false; const first = l.length && !t.left.some(id => t.seen[id]) && !SCENES.some(s => s.at === t.piece && s.slot === 'open' && t.seen[s.id]);
   t.now = { k: 'where', text: first ? val(P.ask, t) : 'Where do you go now?', o: l.map(s => s.id), piece: t.piece, first: false }; return true;
 }
-function missed(t) { if (t.q[0] === 'open' || !PIECES[t.piece]?.opens) return; const l = t.left.map(id => BY[id]).filter(s => fits(t, s)); t.left = []; if (!l.length) return; const said = l.map(s => { const m = val(s.miss, t); if (m) apply(t, m, {}, s.id); return m?.then; }).filter(Boolean); t.said = [t.said, val(PIECES[t.piece].late, t), ...said].filter(Boolean).join('\n'); note(t, 'Architect', `You didn’t get to: ${l.map(s => '“' + s.n + '”').join(', ')}. It happened without you.`); }
+function missed(t) { if (t.q.includes('open') || !PIECES[t.piece]?.opens) return; const l = t.left.map(id => BY[id]).filter(s => fits(t, s)); t.left = []; if (!l.length) return; const said = l.map(s => { const m = val(s.miss, t); if (m) apply(t, m, {}, s.id); return m?.then; }).filter(Boolean); t.said = [t.said, val(PIECES[t.piece].late, t), ...said].filter(Boolean).join('\n'); note(t, 'Architect', `You didn’t get to: ${l.map(s => '“' + s.n + '”').join(', ')}. It happened without you.`); }
 
 const optsOf = t => { const s = BY[t.now.id]; return list(val(s.o, t, full(t.now.c))); };
 /** what is on the page now: the words, and what can be done */
 export function view(t) {
   const N = t.now, P = PIECES[t.piece]; if (!N) return { end: t.end, said: t.said, piece: 'The end', o: [] };
-  const head = { piece: P ? P.n : 'Between', act: P?.act ?? (t.done.includes('calls') ? 2 : t.done.length ? 1 : 0), land: P ? LANDS[P.land] : 'The refuge', q: N.first ? P?.q : '', said: t.said, text: N.text, n: BY[N.id]?.n || '' };
+  const head = { piece: P ? P.n : 'Between', act: P?.act ?? (t.done.includes('calls') ? 2 : t.done.length ? 1 : 0), land: P ? LANDS[P.land] : 'The refuge', q: N.first ? P?.q : '', said: t.said, text: N.text, n: BY[N.id]?.n || '', spot: spot(t, BY[N.id]), who: N.who || [] };
   if (N.k === 'hub') return { ...head, n: 'Where to?', o: [...N.o.map((l, i) => ({ i, s: l.s, h: l.h })), ...(N.stay ? [{ i: N.o.length, s: 'Stay here, and see who turns up', h: 'The world won’t wait' }] : [])] };
   if (N.k === 'where') return { ...head, n: '', o: N.o.map((id, i) => ({ i, s: val(BY[id].go, t), h: val(BY[id].gh, t) || '' })) };
   const o = optsOf(t); if (N.k === 'try') { const q = o[N.oi]; return { ...head, text: val(q.lead, t, full(N.c)) || '', task: val(q.try, t, full(N.c)), o: [{ i: 0, s: 'You manage it' }, { i: 1, s: 'You fail at it' }] }; }
   const l = o.map((q, i) => ({ q, i })).filter(({ q }) => !q.if || q.if(t)).map(({ q, i }) => ({ i, s: val(q.s, t, full(N.c)), h: val(q.h, t, full(N.c)) || '', game: !!q.try })); return { ...head, o: l.length ? l : [{ i: -1, s: 'Go on' }] };
 }
-export function choose(t, i) {
+export function choose(t, i) { pickOne(t, i); return t.dream ? t : meet(t); }
+/** who and what is named on the page now, and what of it for the first time */
+function meet(t) { const N = t.now; if (!N) return t; const v = view(t), k = t.known ||= {}; N.who = named(t, [v.said, v.text, v.task, ...v.o.map(o => o.s)].filter(Boolean).join('\n')); for (const id of N.who) k[id] ??= t.picks.length; return t; }
+function pickOne(t, i) {
   const N = t.now; if (!N) return t; const V = view(t), at = V.o.findIndex(o => o.i === i); if (at < 0) throw Error('that cannot be chosen');
   if (!t.dream) { const X = asks(t, V); if (X.length > 1 && X[0]) { const g = learn(t.mind, X, at); if (g && t.mind.n > 25 && g.p < .12) { note(t, 'Weaver', `It had expected “${V.o[g.best].s}”. They did “${V.o[at].s}”. It thinks again about who they are.`); } } }
   t.picks.push(i); t.said = '';

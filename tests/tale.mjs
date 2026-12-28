@@ -1,6 +1,7 @@
 // The whole story as text, played thousands of times by people who want different things. node tests/tale.mjs [campaigns] [part] [parts]. In parts, tests/all.mjs looks whether everything has been seen
 // What it proves: it always reaches an end, no truth is missed for good, no promise is forgotten, everything written can be met, the dead stay silent, and other deeds make another story.
 import * as W from '../js/tale/weaver.js'; import { SCENES, MOVES } from '../js/tale/book.js'; import { PEOPLE, PIECES, TRUTHS, PROMISES, HEROES } from '../js/tale/cast.js'; import { ENDINGS, cloth } from '../js/tale/end.js';
+const EVERYBODY = new Set(SCENES.filter(s => s.arc || ['meal', 'eve', 'last', 'stood', 'supper', 'asking', 'sum'].includes(s.slot)).map(s => s.id));   // what every campaign has, on purpose: the stories of the companions, and an evening at somebody's table
 const N = +process.argv[2] || 2000, PART = +process.argv[3] || 0, say = process.env.SAY; let bad = 0; const ok = (c, s) => { console.log((c ? '  ok   ' : '  FAIL ') + s); if (!c) bad++; };
 /** what somebody wants, as weights on what changes. chance: how often they do something else all the same */
 export const WHO = {
@@ -20,7 +21,7 @@ export function play(seed, hero, P, dice, look) {
   return t;
 }
 const names = Object.keys(WHO), seen = {}, pieces = {}, ends = {}, foes = {}, moved = {}, opts = {}, lens = [], bads = {}, runs = [], read = new Set(), words = []; const err = (k, i) => { (bads[k] ||= []).push(i); };
-const src = await Promise.all(['cast', 'weaver', 'act1', 'act2', 'act3', 'between', 'book', 'end', 'turns'].map(async f => (await import('node:fs')).readFileSync(new URL(`../js/tale/${f}.js`, import.meta.url), 'utf8')));
+const src = await Promise.all(['cast', 'weaver', 'act1', 'act2', 'act3', 'arcs', 'between', 'book', 'end', 'turns'].map(async f => (await import('node:fs')).readFileSync(new URL(`../js/tale/${f}.js`, import.meta.url), 'utf8')));
 const odd = src.flatMap(x => [...x.matchAll(/\bf: \{([^}]*)\}/g)].flatMap(m => [...m[1].matchAll(/: '([^']*)'/g)].map(q => q[1])).filter(q => /[^\w .:-]/.test(q))); ok(!odd.length, 'nothing written down for later has turned into a sentence' + (odd.length ? ': ' + odd.slice(0, 5) : ''));
 const START = Date.now();
 for (let i = 0; i < N; i++) {
@@ -35,7 +36,7 @@ for (let i = 0; i < N; i++) {
     for (const k in t.led) if (!['resolved', 'closed'].includes(t.led[k])) err('forgotten: ' + k, i); for (const s of t.end.lines) if (!s || /undefined|NaN|\[object/.test(s)) err('odd epilogue: ' + s, i); const C = cloth(t); if (C.rows.some(r => !r.w || /undefined/.test(r.w))) err('empty in the cloth: ' + C.rows.filter(r => !r.w).map(r => r.n), i);
     if (t.reg.length < 2 || t.earned.length < 1 || t.earned.length > 2 || t.reg.length + t.earned.length !== 4) err('wrong number of chapters ' + t.reg + '/' + t.earned, i);
     if (i % 25 === 0) { const r = W.replay(t.seed, hero, t.picks); const { meant, ...q } = t; if (JSON.stringify(r) !== JSON.stringify(q)) err('replay differs', i); }
-    for (const k in t.seen) seen[k] = (seen[k] || 0) + 1; for (const k of t.done) pieces[k] = (pieces[k] || 0) + 1; for (const k in t.moved) moved[k] = (moved[k] || 0) + 1; ends[t.end.id] = (ends[t.end.id] || 0) + 1; foes[t.foe] = (foes[t.foe] || 0) + 1; lens.push([Object.keys(t.seen).length, count, t.picks.length]); runs.push({ m: t.mind, meant: t.meant, who, hero, first: t.f.first, s: new Set(Object.keys(t.seen)), pages, e: t.end.id, f: t.foe });
+    for (const k in t.seen) seen[k] = (seen[k] || 0) + 1; for (const k of t.done) pieces[k] = (pieces[k] || 0) + 1; for (const k in t.moved) moved[k] = (moved[k] || 0) + 1; ends[t.end.id] = (ends[t.end.id] || 0) + 1; foes[t.foe] = (foes[t.foe] || 0) + 1; lens.push([Object.keys(t.seen).length, count, t.picks.length]); runs.push({ m: t.mind, meant: t.meant, who, hero, first: t.f.first, s: new Set(Object.keys(t.seen).filter(k => !EVERYBODY.has(k))), pages, e: t.end.id, f: t.foe });
   } catch (e) { err(e.message + ' @' + last + (e.message.includes('halt') ? '' : ' ' + e.stack.split('\n')[1]?.trim().slice(0, 110)), i); }
 }
 const mid = l => l.sort((a, b) => a - b)[l.length >> 1], col = i => lens.map(x => x[i]), share = (a, b) => { let n = 0; for (const k of a.s) if (b.s.has(k)) n++; return n / Math.min(a.s.size, b.s.size); };
