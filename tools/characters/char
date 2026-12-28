@@ -4,7 +4,7 @@
 #   ... look at assets_src/previews/<name>/sheet.png: outline, skin, proportions. Change the script and make it again until it is right ...
 #   char ok <name>       somebody has looked, and it is right. Only good for exactly this shape
 #   char export <name>   public/models/<name>.glb, packed with Draco; then opened with three.js and drawn, to see that it arrives whole
-#   char again <name>    only the pictures. ENGINE=eevee draws faster where there is a graphics chip; Cycles is the rule. SAMPLES=48 for a finer picture (16 takes about a minute)
+#   char again <name>    only the pictures. ENGINE=eevee SAMPLES=4 is much faster, for trying things out; Cycles for the last look. SAMPLES=48 for a finer picture (16 takes about a minute)
 set -euo pipefail; cd "$(dirname "$0")/../.."; R=$PWD; die() { echo "$*" >&2; exit 1; }
 if [ -x .tools/blender/blender ]; then B=$R/.tools/blender/blender; elif command -v blender >/dev/null; then B=$(command -v blender); else die "Blender is not there. First: bash tools/characters/setup.sh"; fi
 export BLENDER_USER_RESOURCES=$R/.tools/blender-user; mkdir -p "$BLENDER_USER_RESOURCES"   # what is added to Blender stays in here too
