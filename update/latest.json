@@ -1,13 +1,12 @@
 {
  "v": 1,
- "n": 19,
+ "n": 20,
  "shell": 1,
  "notes": [
-  "The town is put right. The houses inside the gate stood in the yard with their backs to you; now they stand round it, and no wall is in the way any more.",
-  "Nobody floats: everybody stands, sits or leans on something.",
-  "Those who walk with you no longer jump and stutter, and people walk round things and one another, not through them."
+  "The people of the town sound like people now, and the band like a band. What thumped there like a machine is gone.",
+  "Everything that hangs overhead is tied to something: ropes to iron hooks in the walls, lanterns to their ropes, goods to the stalls."
  ],
- "at": "bbf014aa59846088d0f999eeb8669b1f8218914a",
+ "at": "9d3c4ba1f7866fb5e1b3815e88ddfd643db3c77a",
  "files": {
   "fonts/OFL.txt": {
    "bytes": 4583,
@@ -62,8 +61,8 @@
    "sha256": "36a60b0120335f89a80a0dab70292292b0ec414b3d05e83cd09a3ea428c6712a"
   },
   "js/main.js": {
-   "bytes": 56676,
-   "sha256": "9135e2505946b88d8f8caf32d5574f9554b7e4eecf3733bcad629ed0c92a568d"
+   "bytes": 56784,
+   "sha256": "8a54392e6883ebddd7e1169eaa6dbd991580c04a258fb90ecd51b183ebc0e0f4"
   },
   "js/net/link.js": {
    "bytes": 8777,
@@ -238,12 +237,20 @@
    "sha256": "3aa9e1132ef4f180d08ad290a4903bdac967eadb1b724954697436192fea1c61"
   },
   "js/ui/audio.js": {
-   "bytes": 12200,
-   "sha256": "fa0e4c641d0d7ec1553919c50abb98f967b4bad53bd0774e2a66d0f56f1da190"
+   "bytes": 12330,
+   "sha256": "ff48ad2fa7b9313963e516a2400a5297523ecf31073d89120c997ea347be8bac"
   },
   "js/ui/evening.js": {
    "bytes": 3994,
    "sha256": "00a57cd040f5d9fcb24ea1cf362813bd7ebc8f4177d644d9d6cf69f73c1276ce"
+  },
+  "js/ui/folk.js": {
+   "bytes": 11514,
+   "sha256": "13f30b2220fa9e0cb88331e8b5be89bd94e9834dfbc5284941416cdd81d10833"
+  },
+  "js/ui/folkwork.js": {
+   "bytes": 361,
+   "sha256": "e6df65ac30fe6c604322495916dedd4becff6033eb43c6442367176eed416dba"
   },
   "js/ui/hud.js": {
    "bytes": 9913,
@@ -262,20 +269,20 @@
    "sha256": "97bf6cbb2a5ceed51b80c83821fa85add100566ac2035a8cb95ce2df41d501be"
   },
   "js/ui/settings.js": {
-   "bytes": 9831,
-   "sha256": "38bb89f22933bd2c794a677a9cb746b9fba1349ab610942cbce75b629a5b41ca"
+   "bytes": 9878,
+   "sha256": "74ebca8b27117fe32a713b47153a907f475964ed839eb344cb820052d6ef1728"
   },
   "js/ui/tale.js": {
    "bytes": 10681,
    "sha256": "05c1210f60664ddb245a90a96eb8ee27143c3491bcddf2f85d628892b41444b7"
   },
   "js/version.js": {
-   "bytes": 5401,
-   "sha256": "13bd90b747debe5563d9d6e041c2a3136af1d9ec88b26c8b5ad62d90197c568a"
+   "bytes": 5663,
+   "sha256": "5db06430d3d875b079419e21d9483a71a396708d3c40fb139ae2fef256d248d5"
   },
   "js/view/city.js": {
-   "bytes": 73781,
-   "sha256": "1867e55867aaee7b748eafe0a16f231ae3399525e41a325c3929cf806b8c62a5"
+   "bytes": 77413,
+   "sha256": "de31b12627c7c18e6ad5712f4c5165eecfa1217d9b10d6dc79bfb00ba57313e8"
   },
   "js/view/crowd.js": {
    "bytes": 27209,
