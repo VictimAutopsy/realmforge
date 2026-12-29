@@ -1,14 +1,14 @@
 {
  "v": 1,
- "n": 26,
+ "n": 27,
  "shell": 1,
  "notes": [
-  "Idris is here. He is a whole person now too: a new face, a beard and tied hair of single strands, a canvas coat with short sleeves, and his quiver across the small of his back.",
-  "He shoots like an archer. He stands sideways, draws to the corner of his mouth, lets go, and takes the next arrow from the quiver by hand. Through his own eyes you see it too.",
-  "His bow is new. It folds up and hangs on his back when nothing threatens.",
-  "Lyra and Bram still look the old way. They come next."
+  "First person is made anew for Rhea and Idris. Nothing is missing any more: look down and there are chest, arms, legs and boots, and his or her own shadow on the ground.",
+  "Every blow, block, shot and drink has a movement of its own for this view, made to be seen from there. Hands stay on the weapon and arms on the shoulders.",
+  "Weapon and hands no longer vanish into walls and trees, they sway with the steps, and you see the next arrow come from the quiver onto the string.",
+  "You see a little less wide in first person, so arms and blades are no longer stretched. \"How wide you see\" in the settings changes it."
  ],
- "at": "358e1d4f3d10b42110d98c76d5d9283a39cc9edf",
+ "at": "2db58884ee829ac434e5c87956da75d04d5c11f4",
  "files": {
   "art/heroes/idris/body.gz": {
    "bytes": 1711235,
@@ -651,8 +651,8 @@
    "sha256": "e4ca6c1aeeea7780c95ced547c6d9925723da55f3a7426c05bc4b09dd0f050ea"
   },
   "js/version.js": {
-   "bytes": 8518,
-   "sha256": "2eb2e2b0bdbe07b7526a19fc3b58956c93fc7f991fe54b121e10c792a73d03d4"
+   "bytes": 9144,
+   "sha256": "1c4b562c0e1d5dcc7e5d9b06c65579644dc3facd92457868f1a7ef5a6581d52d"
   },
   "js/view/archer.js": {
    "bytes": 10482,
@@ -669,6 +669,10 @@
   "js/view/crowd.js": {
    "bytes": 23882,
    "sha256": "34d4f3a50445e51d67901db3a3e34fdca623e7a5c00689f3da844370589903ab"
+  },
+  "js/view/eyes.js": {
+   "bytes": 24288,
+   "sha256": "3b9ee763de6ce55789b94f6b03889d23797af8363d02f6e262c51edde738b9c5"
   },
   "js/view/folk.js": {
    "bytes": 18060,
@@ -719,8 +723,8 @@
    "sha256": "2afebfb3f699a139b7619071419fc7edd5f8303b2fb47915b59a44ea80ec0eed"
   },
   "js/view/show.js": {
-   "bytes": 31002,
-   "sha256": "887d816f4bdc92c2899bee008ad66d8484522fb67d99d921af4995f31a8f8c46"
+   "bytes": 31258,
+   "sha256": "d82a600cc8aed9de40591a5cc3b99c98a0e09254086ff64212551851fa162bc1"
   },
   "js/view/skin.js": {
    "bytes": 1603,
@@ -739,8 +743,8 @@
    "sha256": "3b96d20a3c6af59c9f90d8af4ffcfa81c4eb9e2c803c68120a420ab5655eb2f2"
   },
   "js/view/whole.js": {
-   "bytes": 20726,
-   "sha256": "e58687d0533dc9788502dcd4cac379d6e97f7ff95fc741af8bc1e41ae4f76a24"
+   "bytes": 24681,
+   "sha256": "188dc639721fca358b93392358d85169290dafe139d7e8fb816bf69e900bf76e"
   },
   "js/view/world.js": {
    "bytes": 24557,
