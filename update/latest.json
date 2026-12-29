@@ -1,18 +1,86 @@
 {
  "v": 1,
- "n": 25,
+ "n": 26,
  "shell": 1,
  "notes": [
-  "Rhea is here. She is a whole person now: a face, a uniform, hands that close round the handle, and hair of single strands with a long tail that swings.",
-  "She moves like people do. Her steps, rolls and falls are recorded from real people, and so are her blows.",
-  "The Sundering Blade is new: stones in a bronze spine, which come apart when she strikes hard. When nothing threatens she carries it on her back.",
-  "The other heroes still look the old way. They come next."
+  "Idris is here. He is a whole person now too: a new face, a beard and tied hair of single strands, a canvas coat with short sleeves, and his quiver across the small of his back.",
+  "He shoots like an archer. He stands sideways, draws to the corner of his mouth, lets go, and takes the next arrow from the quiver by hand. Through his own eyes you see it too.",
+  "His bow is new. It folds up and hangs on his back when nothing threatens.",
+  "Lyra and Bram still look the old way. They come next."
  ],
- "at": "6ce40cc017db38fe04a576b747064b49d198db9f",
+ "at": "358e1d4f3d10b42110d98c76d5d9283a39cc9edf",
  "files": {
+  "art/heroes/idris/body.gz": {
+   "bytes": 1711235,
+   "sha256": "12ac830ff17a1bff43f67404737d2d4287eab9bcfc88b8e8b89ed7d6d534ac03"
+  },
+  "art/heroes/idris/eyelashes.webp": {
+   "bytes": 39192,
+   "sha256": "80a17d3849b4a109c30a9b0f983952cc21f515ad8bc6dadd5c7d3b9abf72e94a"
+  },
+  "art/heroes/idris/eyes.webp": {
+   "bytes": 39042,
+   "sha256": "ed8e0416f7f00ea9e7d0a8ad2e72fd72e2b6e4d480b87690ca036d26f95cdafd"
+  },
+  "art/heroes/idris/hair.gz": {
+   "bytes": 8690110,
+   "sha256": "b40b01fccbb16ca0ef21a27dbcfff360f3af55927ae820d35d079a8e56619e8d"
+  },
+  "art/heroes/idris/idris_worn_color.webp": {
+   "bytes": 736388,
+   "sha256": "cfb70eb9abbdf4a17f9cf617ba667c371785c4f1be07e83e2ab1da899ca73a53"
+  },
+  "art/heroes/idris/idris_worn_normal.webp": {
+   "bytes": 1151122,
+   "sha256": "a4765d3d82d593eebc208f50009b40c47458f2421c9fd4b0a815f4064f900816"
+  },
+  "art/heroes/idris/idris_worn_rough.webp": {
+   "bytes": 483966,
+   "sha256": "b3d220c02ea8d88ee306fae9bdeedae23c6560d9255b4fe4bf7b8c9726b3a143"
+  },
+  "art/heroes/idris/skin_hand_L_color.webp": {
+   "bytes": 52758,
+   "sha256": "0184522f37262ea0232eb88b4deca9cfe767addf7690ad9f4b132a291023c804"
+  },
+  "art/heroes/idris/skin_hand_L_normal.webp": {
+   "bytes": 3430,
+   "sha256": "04dead88a53d6f513a0c35840f1c1cb6392e73c144f2967c18fe608e9a271748"
+  },
+  "art/heroes/idris/skin_hand_L_rough.webp": {
+   "bytes": 15044,
+   "sha256": "48642b321416187f745d66d114e4bf886e1d05b2dc5bbce4923b0eb5c0170604"
+  },
+  "art/heroes/idris/skin_hand_R_color.webp": {
+   "bytes": 31420,
+   "sha256": "abf8f69b499bc373890264843ef09e9c00af762900cd4ae2f934432d285a0de6"
+  },
+  "art/heroes/idris/skin_hand_R_normal.webp": {
+   "bytes": 2104,
+   "sha256": "d510055fd1aa42890b86698060767d7988894412315d16c25ff1591c0107cc3b"
+  },
+  "art/heroes/idris/skin_hand_R_rough.webp": {
+   "bytes": 8868,
+   "sha256": "7b92cdd0b22cb88413ea65b2aff76dc4d2f870e1d2ea767edb0c7f5b05da13f7"
+  },
+  "art/heroes/idris/skin_head_color.webp": {
+   "bytes": 91868,
+   "sha256": "9292dd247da0e931578de40805bbe0ccfba400dac433abd3326df7c2216a47c2"
+  },
+  "art/heroes/idris/skin_head_normal.webp": {
+   "bytes": 32896,
+   "sha256": "4f093ff349103f0d58749ac14c9d1cec4eb74f4e5eca1e2c77c85f72f2cab4cd"
+  },
+  "art/heroes/idris/skin_head_rough.webp": {
+   "bytes": 78464,
+   "sha256": "f8b7204a424e3fa37e7c8d0c9b5a32e4e9b815733691800b0960b93ba46334dc"
+  },
+  "art/heroes/idris/teeth.webp": {
+   "bytes": 173516,
+   "sha256": "06879b64ce8524c7389ca86304ba0cfab0c26803f4fcd063b35f66a10618d151"
+  },
   "art/heroes/rhea/body.gz": {
-   "bytes": 1429452,
-   "sha256": "4975f260a66fcd2f9ec079132c313f5454f00c028417f4c7f4b66bc59bd0e11a"
+   "bytes": 1430612,
+   "sha256": "40ba7bfc41cf1e7f951a65990806203173324d08954a96a22d33d5d7f217f0eb"
   },
   "art/heroes/rhea/eyebrows.webp": {
    "bytes": 19650,
@@ -583,8 +651,16 @@
    "sha256": "e4ca6c1aeeea7780c95ced547c6d9925723da55f3a7426c05bc4b09dd0f050ea"
   },
   "js/version.js": {
-   "bytes": 8017,
-   "sha256": "7224b4af6dee7383aeed94a9b9f3d6cac1b78c19ea78b5ad57b8f16976c208a3"
+   "bytes": 8518,
+   "sha256": "2eb2e2b0bdbe07b7526a19fc3b58956c93fc7f991fe54b121e10c792a73d03d4"
+  },
+  "js/view/archer.js": {
+   "bytes": 10482,
+   "sha256": "14319a2cb742c9815e216e11f3922f73a6ae2277ae75ae7982bed02c0e352150"
+  },
+  "js/view/bow.js": {
+   "bytes": 6987,
+   "sha256": "45121757408ba06b3d3a05bc13737e06d9b5e7ea4eea287ecdbe28b25c733f83"
   },
   "js/view/city.js": {
    "bytes": 102410,
@@ -619,12 +695,12 @@
    "sha256": "f7462e076507d2cfcae04443a920a7f4efc72d9599d0de9880cedb3fc5bdc1e9"
   },
   "js/view/models.js": {
-   "bytes": 53616,
-   "sha256": "15dba30b6327f2becc145d94205aef8db52940efde3645347495612a1a2acae5"
+   "bytes": 53818,
+   "sha256": "0abb26754c6cb5bd2e1a58b2a2c0ab6142a302cad16fc777864d2824c4850e7c"
   },
   "js/view/motion.js": {
-   "bytes": 29382,
-   "sha256": "0c49849c27f870aad9a63823c6f46aed2e358bffab7f44ff539b69d296d348c1"
+   "bytes": 31529,
+   "sha256": "754421402006b17eb5c93a6f92e3a62bcdbba8e9897509a6dd42049e244ff4b6"
   },
   "js/view/moves.js": {
    "bytes": 27163,
@@ -635,24 +711,24 @@
    "sha256": "cc1e26dca2a53662eb9052d3e566bf816fb914a0671d8c7dbb57a4bad703714f"
   },
   "js/view/pose.js": {
-   "bytes": 21925,
-   "sha256": "4d910ad367d55b3d74f3d49e05494701580aba848e0467c44b7d7d997a701241"
+   "bytes": 22618,
+   "sha256": "448dcfc8f3c870a12cca143c802f6c1f53683ee667b5fb63dc26191320efffaf"
   },
   "js/view/rig.js": {
    "bytes": 22556,
    "sha256": "2afebfb3f699a139b7619071419fc7edd5f8303b2fb47915b59a44ea80ec0eed"
   },
   "js/view/show.js": {
-   "bytes": 30983,
-   "sha256": "50a6573773cd3985f5527f28ee5d786537ffab2804e57566c41d031f29abc51d"
+   "bytes": 31002,
+   "sha256": "887d816f4bdc92c2899bee008ad66d8484522fb67d99d921af4995f31a8f8c46"
   },
   "js/view/skin.js": {
    "bytes": 1603,
    "sha256": "eeb4a4c133e3f4fdad9b5756cdc2efd5ea3bd1ab4df602f73987918134ca8b61"
   },
   "js/view/strands.js": {
-   "bytes": 16396,
-   "sha256": "de408b7e1ac92634eef69cfd91f78fd5996fbda1a8eadfe16be659edcba6e15f"
+   "bytes": 18283,
+   "sha256": "3d8c28f637e64eabcd71288dec6df1c1f6b6bddb29aa5abbc09b1d98e60249af"
   },
   "js/view/surf.js": {
    "bytes": 6294,
@@ -663,8 +739,8 @@
    "sha256": "3b96d20a3c6af59c9f90d8af4ffcfa81c4eb9e2c803c68120a420ab5655eb2f2"
   },
   "js/view/whole.js": {
-   "bytes": 17341,
-   "sha256": "8a92134639a8e77f5f45978d790429a1e3191c472b5eb1b71d1c95c02bb7ef37"
+   "bytes": 20726,
+   "sha256": "e58687d0533dc9788502dcd4cac379d6e97f7ff95fc741af8bc1e41ae4f76a24"
   },
   "js/view/world.js": {
    "bytes": 24557,
