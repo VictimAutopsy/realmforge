@@ -11,7 +11,8 @@ M = 20   # points along a strand
 class Groom:
     """hair combed over one head. f: the figure, line(P): 1 where hair grows, tie: where it is bound, part: how far to her left it is parted, colour as one sees it"""
     N = 22
-    def __init__(g, f, line_, tie, part=.014, sweep=1.75, colour=(.25, .17, .125), seed=4, points=M):
+    def __init__(g, f, line_, tie, part=.014, sweep=1.75, colour=(.25, .17, .125), seed=4, points=M, slide=False):
+        g.slide = slide   # round the ears: pushed up from afar (Rhea), or lying flat and sliding along them, as tied hair does (everybody after her)
         g.M = points   # along a strand: curls need more than straight hair
         g.f, g.line, g.tie, g.part, g.sweep, g.colour = f, line_, np.asarray(tie), part, sweep, np.array(colour) ** 2.2; g.r = np.random.default_rng(seed); X = f.X[:H.N]; g.m = f.eyes.mean(0); g.c = g.m + [0, .085, .02]; g.ear = f.ears(); g.hl = np.where(g.ear, 0, line_(X)); hd = f.bones('head')[:H.N]; g.hd = hd; g.EX = X[g.ear]; g.Et = cKDTree(g.EX); Z = X[g.hl > .3]; D = Z - g.c; g.L = np.linalg.norm(D, axis=1); g.egg = cKDTree(D / g.L[:, None])
         T = f.q[(g.hl[f.q].max(1) > .22) & (hd[f.q].min(1) > .3)]; A = f.X[T]; ar = np.linalg.norm(np.cross(A[:, 2] - A[:, 0], A[:, 3] - A[:, 1]), axis=1); g.T, g.ar = T, ar / ar.sum(); g.u = np.linspace(0, 1, g.N); g.uu = np.linspace(0, 1, g.M); g.P, g.A = [], []
@@ -24,7 +25,9 @@ class Groom:
         """all of them at once: from the roots over the head to the tie, to both sides of the parting first, round the ears"""
         m, tie, n = g.m, g.tie, g.N; x, no = g.on(R); Q, nn = [x], [no]; st = ((g.far(x) * 1.18 + .01) / (n - 1))[:, None]; v = 0
         for j in range(n - 1):
-            up = smooth(.0, .13, tie[1] - .03 - x[:, 1]) * (1 - .75 * smooth(.02, .075, np.abs(x[:, 0]))); a = tie + np.stack([0 * up, 0 * up, .30 * up], 1) - x; a /= np.linalg.norm(a, axis=1, keepdims=True) + 1e-9; a[:, 0] += g.sweep * np.tanh((x[:, 0] - g.part) / .026) * smooth(.105, .025, x[:, 1] - m[1]) * smooth(.085, .045, np.abs(x[:, 0])) * smooth(m[2] + .030, m[2] + .055, x[:, 2]); de, ie = g.Et.query(x); w = x - g.EX[ie]; w /= np.linalg.norm(w, axis=1, keepdims=True) + 1e-9; a = a + (w + [0, 0, .8]) * (push * smooth(.026, .008, de) * (x[:, 2] > m[2] - .030))[:, None]
+            up = smooth(.0, .13, tie[1] - .03 - x[:, 1]) * (1 - .75 * smooth(.02, .075, np.abs(x[:, 0]))); a = tie + np.stack([0 * up, 0 * up, .30 * up], 1) - x; a /= np.linalg.norm(a, axis=1, keepdims=True) + 1e-9; a[:, 0] += g.sweep * np.tanh((x[:, 0] - g.part) / .026) * smooth(.105, .025, x[:, 1] - m[1]) * smooth(.085, .045, np.abs(x[:, 0])) * smooth(m[2] + .030, m[2] + .055, x[:, 2]); de, ie = g.Et.query(x); w = x - g.EX[ie]; w /= np.linalg.norm(w, axis=1, keepdims=True) + 1e-9; k = push * smooth(.026, .008, de) * (x[:, 2] > m[2] - .030)
+            if g.slide: b = np.maximum(-(a * w).sum(1), 0) * smooth(.016, .005, de) * (x[:, 2] > m[2] - .045); a = a + w * b[:, None] * 1.1 + np.array([0, 0, 1.]) * (b * 1.2 * (w[:, 1] < .3))[:, None]
+            else: a = a + (w + [0, 0, .8]) * k[:, None]
             a -= no * (a * no).sum(1, keepdims=True); a /= np.linalg.norm(a, axis=1, keepdims=True) + 1e-9; v = a if j == 0 else v * .6 + a * .4; close = g.far(x) < .022; y, n2 = g.on(x + v / (np.linalg.norm(v, axis=1, keepdims=True) + 1e-9) * st); x = np.where(close[:, None], x + (tie - x) * .3, y); no = np.where(close[:, None], no, n2); Q.append(x); nn.append(no)
         return ND.gaussian_filter1d(np.stack(Q, 1), 1.1, axis=1, mode='nearest'), ND.gaussian_filter1d(np.stack(nn, 1), 1.5, axis=1, mode='nearest')
     def shell(g, p, d):
@@ -68,9 +71,9 @@ class Groom:
     def calm(g, over=.0008, soft=.0007):
         """what has been combed so far keeps its outline: no strand rises more than this over those within two centimetres (measured closer it presses dents). Seen against the sky those were little loops of wire"""
         P = np.concatenate(g.P); q, d = g.on(P.reshape(-1, 3)); e = ((P.reshape(-1, 3) - q) * d).sum(1); i = g.r.choice(len(e), min(len(e), 60000), replace=False); c = d[g.r.choice(len(d), 1500, replace=False)]; h = np.percentile(e[i][cKDTree(d[i]).query(c, 500, workers=4)[1]], 78, axis=1); o, j = cKDTree(c).query(d, 24, workers=4); o = np.exp(-(o / .13) ** 2) + 1e-9; top = (h[j] * o).sum(1) / o.sum(1) + over; x = np.maximum(e - top, 0); P = (P.reshape(-1, 3) - d * (x - soft * (1 - np.exp(-x / soft)))[:, None]).reshape(P.shape); n = np.cumsum([len(a) for a in g.P])[:-1]; g.P = np.split(P, n)
-    def short(g, Q, width, tone):
-        """beard and brows (from stubble): so many hairs of six points in one strand, strands.js draws each by itself"""
-        k = g.M // 6; assert g.M == k * 6; n = len(Q) // k; i = g.r.permutation(len(Q))[:n * k].reshape(n, k); g.P.append(Q[i].reshape(n, g.M, 3)); one = np.ones(n); g.A.append(np.stack([width[i].mean(1), one * tone + g.r.normal(0, .10, n), g.r.random(n), one * 40 / 255], 1))
+    def short(g, Q, width, tone, mix=.10):
+        """beard and brows (from stubble): so many hairs of six points in one strand, strands.js draws each by itself. mix: how different their colours are: in a beard a good deal, some are red and some nearly white"""
+        k = g.M // 6; assert g.M == k * 6; n = len(Q) // k; i = g.r.permutation(len(Q))[:n * k].reshape(n, k); g.P.append(Q[i].reshape(n, g.M, 3)); one = np.ones(n); g.A.append(np.stack([width[i].mean(1), one * tone + g.r.normal(0, mix, n) + (g.r.random(n) < mix * .35) * g.r.uniform(.4, .9, n), g.r.random(n), one * 40 / 255], 1))
     def stray(g, n, length=(.018, .050), off=.007, width=(.00005, .00008), where=None):
         """single fine hairs that stand off the outline, on every photograph of tied hair there are dozens: each goes along with one that is combed (where: which, by their points) and leaves it more and more. See-through like a beard, or they are wires"""
         r = g.r; P = np.concatenate(g.P); P = P[where(P)] if where else P; i = r.integers(0, len(P), n); Q = P[i]; s_ = np.concatenate([np.zeros((n, 1)), np.cumsum(np.linalg.norm(np.diff(Q, axis=1), axis=2), 1)], 1); l = np.minimum(r.uniform(*length, n), s_[:, -1] * .6); a = r.random(n) * (s_[:, -1] - l); u = np.linspace(0, 1, 6); O = np.stack([[np.interp(a[k] + l[k] * u, s_[k], Q[k, :, c]) for c in range(3)] for k in range(n)]).transpose(0, 2, 1)
@@ -113,11 +116,11 @@ def stubble(f, per, thick, way, length, width=(.00010, .00015), stand=.5, seed=7
     k = t > r.random(n); p, t = p[k], t[k]; n = len(p); u = np.array([0, .12, .34, .58, .80, 1.])[None, :, None]; s_ = [f.bvh.find_nearest(Vector(x)) for x in p]; p = np.array([tuple(a[0]) for a in s_]); no = np.array([tuple(a[1]) for a in s_])
     d = way(p); d = d + swirl * np.stack([noise3(p, .011, seed * 7 + j, 2) for j in range(3)], 1); d = d - no * (d * no).sum(1, keepdims=True); d /= np.linalg.norm(d, axis=1, keepdims=True) + 1e-9; d = d + r.normal(0, bend, (n, 3)); own = r.normal(0, .16, (n, 1, 3)); l = (length(p) * r.uniform(.55, 1.15, n) * (.55 + .45 * smooth(0, .5, t)))[:, None, None]
     Q = p[:, None] - no[:, None] * .0004 + l * (no[:, None] * stand * (u - .55 * u * u) + d[:, None] * u * (.62 + .38 * u) + own * u * u)
-    if tuft[1]: c = r.choice(n, max(1, n // tuft[0]), replace=False); e, j = cKDTree(p[c]).query(p); w = tuft[1] * r.uniform(.3, 1., n) * smooth(.0040, .0015, e); w = w[:, None, None] * u ** 1.4; Q = Q * (1 - w) + Q[c[j]] * w
+    if tuft[1]: c = r.choice(n, max(1, n // tuft[0]), replace=False); e, j = cKDTree(p[c]).query(p); w = tuft[1] * r.uniform(.3, 1., n) * smooth(.0040, .0015, e) * smooth(.15, .70, t); w = w[:, None, None] * u ** 1.4; Q = Q * (1 - w) + Q[c[j]] * w
     return Q, r.uniform(*width, n) * (.70 + .30 * smooth(0, .5, t))
 def stubbled(P, there, Q):
     """0 to 1 on the skin: the shade between those hairs. The hairs themselves are never painted"""
-    q = np.concatenate([Q[:, :4], (Q[:, :3] + Q[:, 1:4]) / 2], 1).reshape(-1, 3); lo, hi = q.min(0) - .004, q.max(0) + .004; k = there & ((P > lo) & (P < hi)).all(-1); e, _ = cKDTree(q).query(P[k], 4, distance_upper_bound=.004, workers=4); s = np.zeros(there.shape); s[k] = np.exp(-(np.minimum(e, .004) / .0012) ** 2).mean(1); return s
+    q = np.concatenate([Q[:, :4], (Q[:, :3] + Q[:, 1:4]) / 2], 1).reshape(-1, 3); lo, hi = q.min(0) - .004, q.max(0) + .004; k = there & ((P > lo) & (P < hi)).all(-1); e, _ = cKDTree(q).query(P[k], 18, distance_upper_bound=.004, workers=4); s = np.zeros(there.shape); s[k] = np.minimum(1.25 * np.exp(-(np.minimum(e, .004) / .0019) ** 2).mean(1), 1); return s    # over eighteen points: a hair by itself has seven, so it gets no dark spot of its own
 def rear(path, bones=('spine01', 'spine02', 'spine03'), step=.02):
     """when she is dressed: how far her back stands out, seen from behind, in little squares. The tail may not go in there. Goes to the end of the .hair file"""
     b = open(path, 'rb').read(); n = struct.unpack('<I', b[4:8])[0]; head = json.loads(b[8:8 + n]); old = head.pop('back', None); data = b[8 + n:]; data = data[:-old['grid'][0] * old['grid'][1]] if old else data; S = bpy.context.scene; off = [o for o in S.objects if o.name.startswith(('hair_cap', 'strands_look', 'cord'))]; was = [o.hide_viewport for o in off]
