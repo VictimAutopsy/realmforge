@@ -27,6 +27,7 @@ def shape(sex, age, race, muscle, weight, more):
         if k in TM['targets']: _shape(P, k, .5 * w)
     for k, w in more.items():
         if k == 'pull': pull(P, w); continue
+        if k == 'scan': import scans; P = scans.face(P, w['w'], w['tall']); continue
         _shape(P, k, w)
         if '/l-' in k: _shape(P, k.replace('/l-', '/r-'), w)
     return P
