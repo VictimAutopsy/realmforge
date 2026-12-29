@@ -22,7 +22,7 @@ function fine() {
 }
 const HEAD = `
 uniform sampler2D skH, skF, skT, skL, skM; uniform vec4 skB; uniform vec2 skD; varying vec2 vSk;
-vec3 skN, skNs, skForm, skOpen, skDim; float skThin, skPit, skFar;
+vec3 skN, skNs, skForm, skOpen, skDim; float skThin, skPit, skPush;
 vec2 skAt(vec2 p){ return (p - skB.xy) / (skB.zw - skB.xy); }
 float skHi(vec2 p){ return texture2D(skH, p).r * ${(HIGH - LOW).toExponential(3)}; }
 /* a height in metres, as a turn of the way the skin looks */
@@ -37,8 +37,9 @@ const pars = swap(swap(swap(C.lights_physical_pars_fragment,
 	/* and what comes through from behind, where it is thin */ float t2 = -skThin * skThin; vec3 thru = .100 * exp(t2 / .0484) * vec3(1., 3.36, 3.44) + .118 * exp(t2 / .187) * vec3(1., 1.68, 0.) + vec3(.113, .007, .007) * exp(t2 / .567) + vec3(.358, .004, 0.) * exp(t2 / 1.99) + vec3(.078, 0., 0.) * exp(t2 / 7.41);
 	lit += thru * saturate(.3 - s_) * directLight.color; reflectedLight.directDiffuse += lit * BRDF_Lambert(material.diffuseContribution); }`),
   'vec3 diffuse = irradiance * BRDF_Lambert( material.diffuseContribution );', 'vec3 diffuse = irradiance * skOpen * BRDF_Lambert( material.diffuseContribution );');
+/* what lets light through (an ear) stands in its own shadow, in dots: for such places turned away from the light it is looked up two centimetres nearer to it */
 /* a shadow that ends, ends in blue first and in red last */
-const begin = C.lights_fragment_begin.replace(/directLight\.color \*= (\( directLight\.visible && receiveShadow \) \? getShadow\([^;]*\) : 1\.0);/g, 'skDim = vec3($1); directLight.color *= pow(skDim, vec3(.55, .92, 1.));'); if (begin === C.lights_fragment_begin) throw new Error('three.js asks for shadow in another way now: look at js/view/skin2.js');
+const begin = C.lights_fragment_begin.replace(/directLight\.color \*= (\( directLight\.visible && receiveShadow \) \? getShadow\([^;]*\) : 1\.0);/g, (_, g) => ('skPush = 0.; if (skThin < 7.) { vec3 l_ = directLight.direction; skPush = mix(.00009, .00022, smoothstep(.3, -.12, dot(skNs, l_))); } skDim = vec3($1); directLight.color *= pow(skDim, vec3(.55, .92, 1.));').replace('$1', g.replace(/(v(?:Directional|Spot)?ShadowCoord\[ ?i ?\])/, '($1 - vec4(0., 0., skPush, 0.))'))); if (!begin.includes('skPush, 0.')) throw new Error('skin2.js: the shadow of thin places'); if (begin === C.lights_fragment_begin) throw new Error('three.js asks for shadow in another way now: look at js/view/skin2.js');
 const normals = `
 vec2 skP = skAt(vSk); vec3 skV = -vViewPosition; skN = normal; { ivec2 z_ = textureSize(skH, 0); vec2 e_ = 1. / vec2(z_); vec2 g_ = vec2(skHi(skP + vec2(e_.x, 0.)) - skHi(skP - vec2(e_.x, 0.)), skHi(skP + vec2(0., e_.y)) - skHi(skP - vec2(0., e_.y))) / (2. * e_);
 	vec2 mm = skP * skD / .008; /* the tile is eight millimetres wide */ vec2 f_ = vec2(texture2D(skM, mm + vec2(.004, 0.)).r - texture2D(skM, mm - vec2(.004, 0.)).r, texture2D(skM, mm + vec2(0., .004)).r - texture2D(skM, mm - vec2(0., .004)).r) / .008 * skD / .008 * 7e-6;
