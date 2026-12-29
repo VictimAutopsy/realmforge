@@ -2,7 +2,7 @@
 import { DIFF } from '../sim/data.js'; import { DEF, PAD, NAMES, label, padLabel } from './input.js';
 export const FIRST = {
   first: false, hints: 1, next: 1, goal: 1, bars: 1, fps: 0,
-  quality: 'medium', sharp: 0, cap: 0, full: true, bright: 1, fov: 62,
+  quality: 'medium', skin: 'old', sharp: 0, cap: 0, full: true, bright: 1, fov: 62,
   vol: .7, volFx: 1, volWarn: 1, volMus: 1, volAmb: 1, away: 0,
   sensP: 1, padY: 1, aim: .6, invP: false, dead: .16, swap: 0, sprintP: 'once', rumble: 1, prompts: 'auto',
   sensM: 1, invM: false, sprintK: 'hold',
@@ -21,6 +21,7 @@ export const PAGES = [
     { k: 'bars', n: 'Strength of enemies', d: 'The small bars over their heads. The guardian keeps its own.', o: seen },
     { k: 'fps', n: 'Frames a second', d: 'A small line at the foot of the screen, with how sharp the picture is.', o: [[0, 'Hidden'], [1, 'Shown']] }] },
   { id: 'picture', n: 'Picture', rows: [
+    { k: 'skin', n: 'Skin and eyes (test)', d: 'New skin and new eyes, tried out on Rhea. Put it back and she is as she was.', o: [['old', 'As it was'], ['new', 'New']], slow: true },
     { k: 'quality', n: 'Quality', d: 'Shadows, grass and smooth edges. The forest is grown again for it, which takes a few seconds.', o: [['low', 'Low'], ['medium', 'Medium'], ['high', 'High']], slow: true },
     { k: 'sharp', n: 'Sharpness', d: 'Automatic draws fewer dots when the picture gets slow. Lower is faster and softer.', o: [[0, 'Automatic'], [1, '100%'], [.85, '85%'], [.7, '70%'], [.55, '55%']] },
     { k: 'cap', n: 'Frame limit', d: '30 saves a lot of battery. Without a limit the game goes as fast as the screen.', o: [[0, 'None'], [60, '60'], [30, '30']] },
