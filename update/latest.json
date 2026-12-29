@@ -1,13 +1,12 @@
 {
  "v": 1,
- "n": 29,
+ "n": 30,
  "shell": 1,
  "notes": [
-  "A test: new skin and new eyes for Rhea. In the settings, choose \"New\" at \"Skin and eyes (test)\". She is as she was until you do, and you can always go back.",
-  "The new skin lets light through, so shadows on her face are soft and warm, and it has pores and small lines.",
-  "The new eyes have depth, mirror the sky and the lanterns, look round, and blink."
+  "Rhea and Idris both have the new skin and the new eyes now, without choosing anything. They blink, look round, and their eyes catch the light.",
+  "Do you like the old ones better? They are still there, in the settings under \"Skin and eyes\"."
  ],
- "at": "cb387f33054760c10cdd3b41a145866650979b6f",
+ "at": "3d231ec69fef4803fc5d5050a406c427de6bdf22",
  "files": {
   "art/heroes/idris/body.gz": {
    "bytes": 1711235,
@@ -36,6 +35,82 @@
   "art/heroes/idris/idris_worn_rough.webp": {
    "bytes": 483966,
    "sha256": "b3d220c02ea8d88ee306fae9bdeedae23c6560d9255b4fe4bf7b8c9726b3a143"
+  },
+  "art/heroes/idris/new/body.gz": {
+   "bytes": 1734621,
+   "sha256": "21419ff29970171eb486912725983d34e5a56a6a579c4cbefcb44340f5dfbf04"
+  },
+  "art/heroes/idris/new/eye_c.webp": {
+   "bytes": 38250,
+   "sha256": "47cc24e3bc6777cb6003146f05955fe582117e52b4f9ddcc3caf2c85bb9971ec"
+  },
+  "art/heroes/idris/new/eye_o.webp": {
+   "bytes": 8130,
+   "sha256": "40fb22b028d7736d5861659721d572cf4f177af14a40fc857b43985864a04d2e"
+  },
+  "art/heroes/idris/new/eyes.json": {
+   "bytes": 338,
+   "sha256": "ebbd99026edeabeb97f81304dbef40be9c247f9d43e81eb0b718391b47fc9b58"
+  },
+  "art/heroes/idris/new/lids.bin": {
+   "bytes": 571676,
+   "sha256": "a28ef833875155f71aba9c4511a8f33f2b08c7e4165d66c8e34f009ac4d159ca"
+  },
+  "art/heroes/idris/new/skin.json": {
+   "bytes": 150,
+   "sha256": "e1b73b48e5814c5a8eb667b4ed05bf19738b5fc983b3e38c05ec60cc43bfe71e"
+  },
+  "art/heroes/idris/new/skin_hand_L_c.webp": {
+   "bytes": 41050,
+   "sha256": "d4209ba5a0ba2aa6d9fcc875cdc099e95e2c03f142fddcdaa1c07f9db0baa5bf"
+  },
+  "art/heroes/idris/new/skin_hand_L_f.webp": {
+   "bytes": 8288,
+   "sha256": "02012c36f5ce39db80d12faef6a54690ae42f333c6993da282ef431f63bd518b"
+  },
+  "art/heroes/idris/new/skin_hand_L_h.webp": {
+   "bytes": 128254,
+   "sha256": "feb4d8b4064ef0e981deae1b12c5f847892c44ebb12343c71ef6edb2099811d7"
+  },
+  "art/heroes/idris/new/skin_hand_L_t.webp": {
+   "bytes": 3156,
+   "sha256": "b91e0ae4a6be4205803df91e909617bedfe45619b45b21fb8780f46ad618a49d"
+  },
+  "art/heroes/idris/new/skin_hand_R_c.webp": {
+   "bytes": 28054,
+   "sha256": "bcf3b7a76bf56226d25da21f1cc5282b8d6d44bd53ee8b2dead6a304860275d7"
+  },
+  "art/heroes/idris/new/skin_hand_R_f.webp": {
+   "bytes": 6598,
+   "sha256": "8873fdcd9e31ce69e06f5595f4a55b23bd5bbe0580e6ad593131465dae38cd63"
+  },
+  "art/heroes/idris/new/skin_hand_R_h.webp": {
+   "bytes": 54598,
+   "sha256": "b0301410e9741d0b8bd42b8a80dfbc31092ceaded7b99ea6a8e1e70049abc152"
+  },
+  "art/heroes/idris/new/skin_hand_R_t.webp": {
+   "bytes": 3482,
+   "sha256": "fb91a218cb867977a26f56d47110c9cf2877d02204c107b9a3723d26b129f635"
+  },
+  "art/heroes/idris/new/skin_head_c.webp": {
+   "bytes": 92160,
+   "sha256": "9a661f20f8ae092382fa39e5d771b93f69023e36d5b07dfb1691fe852a5b5876"
+  },
+  "art/heroes/idris/new/skin_head_f.webp": {
+   "bytes": 17470,
+   "sha256": "d9467e0149d3e2ecba7d1365ff4ef5746f7fc37a72e943313b3547c7cdc219a9"
+  },
+  "art/heroes/idris/new/skin_head_h.webp": {
+   "bytes": 74122,
+   "sha256": "569c85ac332c232ae51fb912ad2e8a3a0ff1f85ce087c57baa70be6f6c908086"
+  },
+  "art/heroes/idris/new/skin_head_t.webp": {
+   "bytes": 5182,
+   "sha256": "2e60aa326c806ac48d1b8c5a0e56dc93ea5a81d29bac1be0da38e0db7eddda50"
+  },
+  "art/heroes/idris/new/skin_head_w.webp": {
+   "bytes": 18740,
+   "sha256": "d7573fba8f245d7ffbd163b1b262e6efa4fc7357eec0665e2ef2b5338b2925a7"
   },
   "art/heroes/idris/skin_hand_L_color.webp": {
    "bytes": 52758,
@@ -514,8 +589,8 @@
    "sha256": "36a60b0120335f89a80a0dab70292292b0ec414b3d05e83cd09a3ea428c6712a"
   },
   "js/main.js": {
-   "bytes": 57049,
-   "sha256": "d955d947d4123b7b86f912d75c3512069cef3231a0a22c5fbf668c55deb1f48c"
+   "bytes": 57031,
+   "sha256": "487f07e24835acb19c9fe613907588826e3ebe0452670cb8015a7b8acd49a6a5"
   },
   "js/net/link.js": {
    "bytes": 8777,
@@ -714,8 +789,8 @@
    "sha256": "97bf6cbb2a5ceed51b80c83821fa85add100566ac2035a8cb95ce2df41d501be"
   },
   "js/ui/settings.js": {
-   "bytes": 10085,
-   "sha256": "1a1083d05bf15c83c9e87c9d3bcbc4de632a8d1246d530dfe63db569094a3e62"
+   "bytes": 10073,
+   "sha256": "3b8668b951fee01cd58a1d719f336cdbaf9e2366b884faae6c96fc61734c8396"
   },
   "js/ui/tale.js": {
    "bytes": 10681,
@@ -726,8 +801,8 @@
    "sha256": "e4ca6c1aeeea7780c95ced547c6d9925723da55f3a7426c05bc4b09dd0f050ea"
   },
   "js/version.js": {
-   "bytes": 9866,
-   "sha256": "5fb6d2339bd1f049530bd293a4fe611290baa5a4deb4752243ad3b183ca9a697"
+   "bytes": 10117,
+   "sha256": "290c2dcd485e0cd693863cafb3563831b0bcce1d88126b225d43d71ada85c4c5"
   },
   "js/view/archer.js": {
    "bytes": 10482,
@@ -746,8 +821,8 @@
    "sha256": "34d4f3a50445e51d67901db3a3e34fdca623e7a5c00689f3da844370589903ab"
   },
   "js/view/eyeball.js": {
-   "bytes": 18163,
-   "sha256": "130ba764f0484b76abde0cbfdd83611f551e03520876b8098dd595300ba50e4f"
+   "bytes": 18386,
+   "sha256": "5ad4af4e82ba6a1c85d762b4917107786bf07ae5a5071b47017808682e57c2d8"
   },
   "js/view/eyes.js": {
    "bytes": 24288,
@@ -834,8 +909,8 @@
    "sha256": "3b96d20a3c6af59c9f90d8af4ffcfa81c4eb9e2c803c68120a420ab5655eb2f2"
   },
   "js/view/whole.js": {
-   "bytes": 27609,
-   "sha256": "ef2ba697cb320fb373430ebe02f4d8e95216aebdd2c460c54811187f88617149"
+   "bytes": 27682,
+   "sha256": "307681500973661bba83c48514fac588088f0bcc6a004456628e1124f88e5a59"
   },
   "js/view/world.js": {
    "bytes": 24557,
