@@ -39,7 +39,7 @@ export class Whole {
     this.flask = group(mesh(new THREE.CylinderGeometry(.021, .024, .11, 12), mat(0x5b3b26, { rough: .7 })), mesh(new THREE.CylinderGeometry(.009, .012, .035, 10), mat(0xb08345, { metal: .35, rough: .42 }), 0, .07, 0)); this.flask.visible = false; this.g.add(this.wep, this.flask); this.B = new Bones(h.rest); this.l = 0; this.fresh(); this.eye(null);
   }
   /** as if nothing had ever happened */
-  fresh() { this.M = new Mover(this.B, moves, { two: true }); this.n = 0; this.was = ''; this.lastT = 0; this.k = 0; this.near = 0; this.drawT = -1; this.lay = 0; this.sip = 0; this.began = false; this.soon = this.up = this.over = this.lain = 0; this.fell = 0; this.rise = -1; this.hits = 0; }
+  fresh() { this.M = new Mover(this.B, moves, { two: true, long: this.edge[1] }); this.n = 0; this.was = ''; this.lastT = 0; this.k = 0; this.near = 0; this.drawT = -1; this.lay = 0; this.sip = 0; this.began = false; this.soon = this.up = this.over = this.lain = 0; this.fell = 0; this.rise = -1; this.hits = 0; }
   /** a blow has hit her: set to more than 0 by the game */
   set hurt(v) { if (v > 0) this.hits++; } get hurt() { return 0; }
   /** where it is looked at from: how fine she has to be */
