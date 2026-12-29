@@ -43,15 +43,16 @@ class Groom:
         return R[:n]
     def gather(g, Q, no, levels):
         """locks: big ones made of smaller ones. levels: (how many, how strongly, from where along the strand)"""
-        n = len(Q); key = np.concatenate([Q[:, 0] * 1.5, Q[:, 6], Q[:, 12] * .6], 1); H = np.zeros(n); side = g.r.normal(0, 1, (n, 1, 3))
+        n = len(Q); key = np.concatenate([Q[:, 0] * 1.5, Q[:, 6], Q[:, 12] * .6], 1); H = np.zeros(n); side = np.clip(g.r.normal(0, 1, (n, 1, 3)), -1.6, 1.6)
         for m, k, a in levels:
-            c = g.r.choice(n, min(m, n), replace=False); i = c[cKDTree(key[c]).query(key + g.r.normal(0, .0012, key.shape), workers=4)[1]]; w = (k * g.r.uniform(.55, 1.15, n))[:, None] * smooth(a, a + .35, g.u[None] if Q.shape[1] == g.N else g.uu[None]); w = np.minimum(w, .93)[..., None]; bow = np.sin(np.pi * (g.u if Q.shape[1] == g.N else g.uu))[None, :, None] * .0035 * k; Q = Q * (1 - w) + (Q[i] + side[i] * bow) * w; h = g.r.normal(0, 1, n)[i]; H += h * k
+            c = g.r.choice(n, min(m, n), replace=False); i = c[cKDTree(key[c]).query(key + g.r.normal(0, .0012, key.shape), workers=4)[1]]; w = (k * g.r.uniform(.55, 1.15, n))[:, None] * smooth(a, a + .35, g.u[None] if Q.shape[1] == g.N else g.uu[None]); w = np.minimum(w, .93)[..., None]; bow = np.sin(np.pi * (g.u if Q.shape[1] == g.N else g.uu))[None, :, None] * .0030 * k * min(1, 150 / m) ** .5; sd = side[i] - no * (side[i] * no).sum(-1, keepdims=True); Q = Q * (1 - w) + (Q[i] + sd * bow) * w;   # along the head only: a lock that bows away from it is a loop against the sky
+            h = np.clip(g.r.normal(0, 1, n), -1.7, 1.7)[i]; H += h * k
         return Q, H / max(1e-6, np.std(H))
     def wave(g, n, m, s): w = ND.gaussian_filter1d(g.r.normal(0, 1, (n, m + 12, 2)), s, axis=1)[:, 6:-6]; w = w / w.std(); return w - w[:, :1]
     def comb(g, n, height=.0115, levels=((150, .74, .08), (900, .55, .05), (5200, .45, .15)), frizz=.0003, relief=.0019, part=(1, 1), push=1.6, width=(.00010, .00015), lift=0., tone=0., **where):
         """n strands from the skin to where the hair is bound"""
         r, u, m = g.r, g.u, g.m; R = g.seed(n, **where); Q, no = g.ways(R, push); Q, H = g.gather(Q, no, levels); t = np.gradient(Q, axis=1); t /= np.linalg.norm(t, axis=2, keepdims=True) + 1e-9; sd = np.cross(t, no); ds = np.concatenate([np.zeros((n, 1)), np.cumsum(np.linalg.norm(np.diff(Q, axis=1), axis=2), 1)], 1)
-        d = r.random(n) ** .8; top = height * (1 - np.exp(-ds / .05)) * (.40 + .60 * smooth(-.02, .05, Q[..., 2] - m[2])) * (1 - .55 * smooth(.7, 1, u)); hi = .0006 + top * (.12 + .88 * d)[:, None] + relief * H[:, None] * smooth(.01, .06, ds) * (1 - smooth(.8, 1, u)); hi = np.maximum(hi, .0004) + lift * r.random(n)[:, None] * np.sin(np.pi * u) ** .8
+        d = r.random(n) ** .8; top = height * (1 - np.exp(-ds / .05)) * (.40 + .60 * smooth(-.02, .05, Q[..., 2] - m[2])) * (1 - .55 * smooth(.7, 1, u)); hi = .0006 + top * (.12 + .88 * d)[:, None] + relief * H[:, None] * smooth(.01, .06, ds) * (1 - smooth(.8, 1, u)); env = .0010 + top + relief * .35 * smooth(.01, .06, ds) * (1 - smooth(.8, 1, u)); hi = np.where(hi > env, env + .15 * (hi - env), hi); hi = np.maximum(hi, .0004) + lift * r.random(n)[:, None] * np.sin(np.pi * u) ** .8
         w = g.wave(n, g.N, 3.) * frizz * r.gamma(2., .5, n)[:, None, None]; Q = Q + no * (hi + np.abs(w[..., 0]) * .8)[..., None] + sd * (w[..., 1] * 1.4)[..., None]
         s_ = [g.near(x) for x in R]; p0 = np.array([x[0] for x in s_]); n0 = np.array([x[1] for x in s_]); Q[:, 0] = p0 - n0 * .0006; Q[:, 1] = (Q[:, 2] + p0 + n0 * .0008) / 2; de, ie = g.Et.query(Q, workers=4); Q = Q + ((Q - g.EX[ie]) / (de[..., None] + 1e-6) * .5 + np.array([0, 0, .5]) + no * .5) * (np.clip(.0035 - de, 0, 1))[..., None]; Q[:, 1:] = ND.gaussian_filter1d(Q, .9, axis=1, mode='nearest')[:, 1:]
         ok = (g.Et.query(Q[:, 2:18].reshape(-1, 3), workers=4)[0].reshape(n, -1) > .0006).all(1); g.put_(Q[ok], r.uniform(*part, ok.sum()), r.uniform(*width, ok.sum()), tone + H[ok] * .05)
@@ -62,7 +63,7 @@ class Groom:
         """a lock that has come loose, along these points (seen from between the eyes): strands stand apart at the skin and in the middle, and run together at the tip"""
         r = g.r; pts = g.m + np.array(pts); base = line(pts, M); u = g.uu; s = root * (1 - u) ** 2 + spread * np.sin(np.pi * u) ** .7 + tip * u; k = max(3, n // 9); sub = r.normal(0, 1, (k, 3)); w = g.wave(n, M, 2.6) * wave; wk = g.wave(k, M, 3.5) * wave * 1.6; Q = []
         for i in range(n): a = i % k; e = sub[a] * .95 + r.normal(0, .28, 3); e[1] *= .5; q = base + e * s[:, None]; q[:, 0] += wk[a, :, 0] + w[i, :, 0] * .5; q[:, 2] += wk[a, :, 1] * .4; q[0] = g.near(q[0])[0]; d = r.uniform(*lift); q = np.array([g.shell(p, d * min(1, j / 5)) for j, p in enumerate(q)]); q[1:] = ND.gaussian_filter1d(q, 1.1, axis=0, mode='nearest')[1:]; a_, b_ = g.near(q[0]); q[0] = a_ - b_ * .0006; Q.append(q)
-        g.put_(np.array(Q), r.uniform(.70, 1., n), r.uniform(*width, n), tone)
+        g.put_(np.array(Q), r.uniform(.70, 1., n), r.uniform(*width, n), tone, .4)
     def write(g, name):
         """how dense the hair is, in little cubes; how much of the sky each spot sees; then everything into one file, y upwards as the game has it"""
         P = np.concatenate(g.P).astype('f8'); A = np.concatenate(g.A); o = g.r.permutation(len(P)); P, A = P[o], A[o]; lo, hi = P.reshape(-1, 3).min(0) - .012, P.reshape(-1, 3).max(0) + .012; h = .004; D = np.ceil((hi - lo) / h).astype(int); hi = lo + D * h
@@ -75,11 +76,34 @@ class Groom:
             for s in (.002, .006, .011, .017, .025, .036, .05): t += ND.map_coordinates(S, np.stack(np.broadcast_arrays(np.arange(D[0])[:, None, None] + w[0] * s / h, np.arange(D[1])[None, :, None] + w[1] * s / h, np.arange(D[2])[None, None, :] + w[2] * s / h)), order=1, mode='constant') * (.004 if s < .012 else .009)
             up = .55 + .45 * w[2]; sky += up * np.exp(-t * .45); tot += up
         sky = np.clip(sky / tot * 2.0, 0, 1); ao = ND.map_coordinates(sky, ((P.reshape(-1, 3) - lo) / h - .5).T, order=1, mode='nearest').reshape(P.shape[:2]); turn = lambda V: np.stack([V[..., 0], V[..., 2], -V[..., 1]], -1)
+        tl = P[A[:, 3] > .9]; more = {}
+        if len(tl):   # the guide the tail swings by: its middle, in 14 even steps, and how wide it is there
+            ln = np.linalg.norm(np.diff(tl, axis=1), axis=2).sum(1); q = tl[ln > np.percentile(ln, 55)]; c = q.mean(0); cl = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]); s_ = np.linspace(0, cl[-1], 14); wd = np.abs(q[..., 0] - c[None, :, 0]).mean(0) * 1.6; c14 = np.stack([np.interp(s_, cl, c[:, i]) for i in range(3)], 1); more = dict(line=np.round(turn(c14), 5).tolist(), girth=np.round(np.maximum(np.interp(s_, cl, wd), .006), 5).tolist())
         L, H = turn(np.stack([lo, hi])); L, H = np.minimum(L, H), np.maximum(L, H); p = np.round((turn(P) - L) / (H - L) * 65535).astype('<u2'); d = np.clip(G / 3000 * 255, 0, 255).astype('u1'); d = d.transpose(0, 2, 1)[:, :, ::-1]   # x, height, towards us
-        at = np.stack([np.clip(A[:, 0] / .0003, 0, 1), np.clip(.5 + A[:, 1] * .5, 0, 1), A[:, 2], A[:, 3]], 1); head = json.dumps(dict(n=len(P), m=M, lo=[round(float(x), 6) for x in L], hi=[round(float(x), 6) for x in H], grid=list(d.shape), most=3000, wide=.0003, centre=[round(float(x), 5) for x in turn(g.c)], colour=[round(float(x), 5) for x in g.colour], head='head', tail='spine01')).encode(); head += b' ' * (-len(head) % 4)
+        at = np.stack([np.clip(A[:, 0] / .0003, 0, 1), np.clip(.5 + A[:, 1] * .5, 0, 1), A[:, 2], A[:, 3]], 1); head = json.dumps(dict(n=len(P), m=M, lo=[round(float(x), 6) for x in L], hi=[round(float(x), 6) for x in H], grid=list(d.shape), most=3000, wide=.0003, centre=[round(float(x), 5) for x in turn(g.c)], colour=[round(float(x), 5) for x in g.colour], head='head', tail='spine01', **more)).encode(); head += b' ' * (-len(head) % 4)
         path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'assets_src', 'work', name + '.hair'); parts = [p.tobytes(), np.round(ao * 255).astype('u1').tobytes(), np.round(at * 255).astype('u1').tobytes(), d.transpose(2, 1, 0).tobytes()]; open(path, 'wb').write(b'RFHA' + struct.pack('<I', len(head)) + head + b''.join(parts)); print(name, len(P), 'strands', round(sum(map(len, parts)) / 1e6, 2), 'MB')
     def look(g):
         """for Blender's pictures only"""
         P = np.concatenate(g.P); A = np.concatenate(g.A); d = bpy.data.hair_curves.new('strands_look'); d.add_curves([M] * len(P)); d.points.foreach_set('position', P.astype('f4').ravel()); r = d.attributes.get('radius') or d.attributes.new('radius', 'FLOAT', 'POINT'); r.data.foreach_set('value', (np.repeat(A[:, 0], M) * .5 * np.tile(np.interp(g.uu, [0, .7, 1], [1, 1, .35]), len(P))).astype('f4'))
         o = bpy.data.objects.new('strands_look', d); bpy.context.scene.collection.objects.link(o); m = bpy.data.materials.new('strands_look'); m.use_nodes = True; T = m.node_tree; T.nodes.clear(); a = T.nodes.new('ShaderNodeBsdfHairPrincipled'); a.parametrization = 'COLOR'; a.inputs['Color'].default_value = (*(g.colour * .16), 1); a.inputs['Roughness'].default_value = .34; a.inputs['Radial Roughness'].default_value = .45; a.inputs['Random Roughness'].default_value = .2; e = T.nodes.new('ShaderNodeOutputMaterial'); T.links.new(a.outputs[0], e.inputs[0]); d.materials.append(m)
         rig = next(x for x in bpy.context.scene.objects if x.type == 'ARMATURE'); o.parent = rig; o.parent_type = 'BONE'; o.parent_bone = 'head'; bpy.context.view_layer.update(); o.matrix_world = Matrix(); return o
+
+def rear(path, bones=('spine01', 'spine02', 'spine03'), step=.02):
+    """when she is dressed: how far her back stands out, seen from behind, in little squares. The tail may not go in there. Goes to the end of the .hair file"""
+    b = open(path, 'rb').read(); n = struct.unpack('<I', b[4:8])[0]; head = json.loads(b[8:8 + n]); old = head.pop('back', None); data = b[8 + n:]; data = data[:-old['grid'][0] * old['grid'][1]] if old else data; S = bpy.context.scene; off = [o for o in S.objects if o.name.startswith(('hair_cap', 'strands_look', 'cord'))]; was = [o.hide_viewport for o in off]
+    for o in off: o.hide_viewport = True
+    bpy.context.view_layer.update(); dg = bpy.context.evaluated_depsgraph_get(); xs, zs = np.arange(-.36, .3601, step), np.arange(.55, 1.80, step); D = np.full((len(zs), len(xs)), np.nan)
+    for j, z in enumerate(zs):
+        for i, x in enumerate(xs):
+            h, p, *_ = S.ray_cast(dg, Vector((float(x), .8, float(z))), Vector((0, -1, 0)))
+            if h and p.y > -.12: D[j, i] = p.y
+    ar = next(o for o in S.objects if o.type == 'ARMATURE').data.bones; V = []; arms = []   # the arms with all that is on them, as round bars
+    for o in S.objects:
+        if o.type == 'MESH' and o.visible_get() and not o.hide_render: e = o.evaluated_get(dg); m = e.to_mesh(); c = np.zeros(len(m.vertices) * 3); m.vertices.foreach_get('co', c); V.append(c.reshape(-1, 3) @ np.array(o.matrix_world.to_3x3()).T + np.array(o.matrix_world.translation)); e.to_mesh_clear()
+    V = np.concatenate(V)
+    for L in 'LR':
+        for b, e, wide in (('upperarm01.', 'lowerarm01.', .13), ('lowerarm01.', 'wrist.', .09)):
+            p, q = np.array(ar[b + L].head_local), np.array(ar[e + L].head_local); u = q - p; t = (V - p) @ u / (u @ u); d = np.linalg.norm(V - p - t[:, None] * u, axis=1); k = (t > .25) & (t < .95) & (d < wide); arms.append(dict(bone=b + L, a=[round(float(v), 4) for v in (p[0], p[2], -p[1])], b=[round(float(v), 4) for v in (q[0], q[2], -q[1])], r=round(float(np.percentile(d[k], 88)), 4)))
+    for o, w in zip(off, was): o.hide_viewport = w
+    F = np.where(np.isnan(D), -.12, D); F = np.maximum(F, ND.gaussian_filter(ND.maximum_filter(F, 3), .8)); v = np.where(ND.binary_dilation(~np.isnan(D)), np.clip((F + .14) / .40 * 255, 1, 255), 0).astype('u1'); rig = next(o for o in S.objects if o.type == 'ARMATURE').data.bones
+    head['back'] = dict(grid=[len(xs), len(zs)], lo=[round(float(xs[0]), 4), round(float(zs[0]), 4)], step=step, zero=-.14, most=.40, bones=list(bones), heights=[round(rig[k].head_local.z, 4) for k in bones[:-1]], arms=arms); t = json.dumps(head).encode(); t += b' ' * (-len(t) % 4); open(path, 'wb').write(b'RFHA' + struct.pack('<I', len(t)) + t + data + v.tobytes()); print('the back:', len(xs), 'x', len(zs), 'squares,', int((v > 0).sum()), 'with something in them; arms', [a['r'] for a in arms])

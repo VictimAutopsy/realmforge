@@ -15,16 +15,26 @@ def skins(box, size, seed=1):
     for f, w in (('young_caucasian_female', .62), ('middleage_caucasian_female', .38)):
         a = H.read(f'{H.A}textures/skin_{f}.jpg')[..., :3]; h, W = a.shape[:2]; Y, X = np.meshgrid(np.linspace((1 - hi[1]) * h, (1 - lo[1]) * h, size[0]) - .5, np.linspace(lo[0] * W, hi[0] * W, size[1]) - .5, indexing='ij'); o = o + w * np.dstack([ND.map_coordinates(a[..., c], [Y, X], order=1, mode='nearest') for c in range(3)])
     return np.clip(o, 0, 1)
+def finer(P, there):
+    """how many dots of the picture there are in a metre of skin, down and across"""
+    f = lambda a: float(1 / np.median(np.linalg.norm(np.diff(P, axis=a), axis=2)[(there[1:] & there[:-1]) if a == 0 else (there[:, 1:] & there[:, :-1])])); return f(0), f(1)
+def pores(P, N, there, per):
+    """(pores, the fine grain between them) at their real size: a little pit every millimetre, on nose, cheeks and forehead wider than elsewhere. Never lumps: anything broader than two millimetres reads as orange peel (the owner saw it at once)"""
+    r = np.random.default_rng(3); q = P[there]; dot = 1 / (per[0] * per[1]); n = int(len(q) * dot / .00095 ** 2 * 1.3); c = q[r.integers(0, len(q), n)]; t = cKDTree(c); near, _ = t.query(c, 2, workers=4); c = c[(near[:, 1] > .00042) | (r.random(n) < .35)]; deep = r.uniform(.35, 1., len(c)); e, i = cKDTree(c).query(q, workers=4); w = max(.00016, .75 * dot ** .5); pit = np.zeros(there.shape); pit[there] = np.exp(-(e / w) ** 2) * deep[i]
+    g = r.standard_normal(there.shape); fine = ND.gaussian_filter(g, .8) - ND.gaussian_filter(g, 2.2); return pit, fine / fine.std()
+def spots(P, there, per, thick):
+    """freckles, round and soft, each its own size and strength; thick: how many there are, 0 to 1"""
+    r = np.random.default_rng(21); q = P[there]; t = thick[there]; n = int(len(q) / (per[0] * per[1]) / .0030 ** 2); i = r.integers(0, len(q), n); i = i[r.random(n) < .75 * np.clip(t[i], 0, 1)]; w = r.gamma(6., .00008, len(i)) + .00015; a = r.uniform(.25, 1., len(i)); e, j = cKDTree(q[i]).query(q, 4, workers=4); o = np.zeros(there.shape); o[there] = (np.exp(-(e / w[j]) ** 2) * a[j]).max(1); return o
 def skin_mat(name, size, s, face=False):
     def f(P, N, there, box):
-        c = skins(box, size); g = c.mean(2); hi = g - ND.gaussian_filter(g, 5); q = P.reshape(-1, 3); n1 = noise3(q, .055, 3).reshape(size); n2 = noise3(q, .012, 5).reshape(size); pore = noise(size, 5, 7, 2)
-        low = ND.gaussian_filter(c, (14, 14, 0)); c = low + (c - low) * .8; c = c ** 1.06 * (TAN / TAN.mean() * .84); c = c * (1 + .015 * n2[..., None] + .012 * pore[..., None]); ro = .56 + .05 * n1 + .03 * pore; h = hi * .00022 + pore * .000022
+        c = skins(box, size); g = c.mean(2); q = P.reshape(-1, 3); n1 = noise3(q, .055, 3).reshape(size); n2 = ND.gaussian_filter(noise3(q, .016, 5).reshape(size), 3); per = finer(P, there); pit, fine = pores(P, N, there, per)
+        low = ND.gaussian_filter(c, (14, 14, 0)); c = low + (c - low) * .8; c = c ** 1.06 * (TAN / TAN.mean() * .84); c = c * (1 + .012 * n2[..., None] - .055 * pit[..., None]); ro = .53 + .03 * n1 + .05 * pit; h = fine * .000004 - pit * .000048
         dirt = smooth(.25, 1.6, n1 + .55 * n2)
         if face:
             eL, eR = s.eyes; m = (eL + eR) / 2; X, Y, Z = P[..., 0], P[..., 1], P[..., 2]; u = X - m[0]; v = Z - m[2]; front = smooth(.2, .7, -N[..., 1]); d = lambda x, z, a, b: np.exp(-(((u - x) / a) ** 2 + ((v - z) / b) ** 2)) * front
             red = d(0, -.038, .013, .012) * .8 + d(.042, -.035, .024, .016) * .75 + d(-.042, -.035, .024, .016) * .75 + d(0, .05, .05, .02) * .25; c = c * (1 - red[..., None] * np.array([.02, .15, .17]))   # sun on the nose and the cheeks
             sh = d(.032, -.013, .020, .008) + d(-.032, -.013, .020, .008); c = c * (1 - sh[..., None] * np.array([.10, .13, .12]))
-            fr = noise(size, 6, 21, 1); fr = .8 * smooth(1.3, 2.1, fr) * (d(.035, -.030, .035, .018) + d(-.035, -.030, .035, .018) + d(0, -.03, .02, .014)); c = c * (1 - .28 * np.clip(fr, 0, 1)[..., None] * np.array([.5, .9, 1.]))
+            fr = spots(P, there, per, d(.035, -.030, .035, .018) + d(-.035, -.030, .035, .018) + d(0, -.03, .02, .014)); c = c * (1 - .30 * np.clip(fr, 0, 1)[..., None] * np.array([.5, .9, 1.]))
             ro -= .16 * d(0, -.030, .010, .022) + .09 * d(0, .045, .035, .02); lip = d(0, -.077, .024, .009); ro -= .10 * lip
             # scars: one through her left eyebrow, two old scratches on the right cheek
             def scar(p, w, deep, pale):
@@ -33,13 +43,13 @@ def skin_mat(name, size, s, face=False):
                 for a, b in zip(p[:-1], p[1:]): e = b - a; t = np.clip(((u - a[0]) * e[0] + (v - a[1]) * e[1]) / (e @ e), 0, 1); best = np.minimum(best, np.hypot(u - a[0] - t * e[0], v - a[1] - t * e[1]))
                 b = np.exp(-(best / w) ** 2) * front; rim = np.exp(-((best - 1.7 * w) / w) ** 2) * front; c = c * (1 - (b * pale)[..., None] * np.array([-.05, .16, .16])) * (1 - .10 * rim[..., None] * np.array([.4, 1, 1])); h = h - deep * b + deep * .35 * rim; ro = ro - .12 * b
             scar([(.0455, .030), (.0440, .020), (.0435, .010)], .0011, .00035, .45); scar([(-.030, -.028), (-.044, -.036), (-.056, -.040)], .0008, .00015, .9); scar([(-.036, -.040), (-.046, -.045)], .0007, .00012, .8)
-            dirt = dirt * 1.0 + .85 * smooth(.0, 1.2, n1) * (d(-.05, -.045, .035, .03) + d(.055, .0, .02, .04) + d(.03, .055, .04, .02)); dirt = dirt * (1 - .8 * (d(.032, 0, .022, .013) + d(-.032, 0, .022, .013))) * (1 - .7 * lip)
+            dirt = dirt * .22 + .40 * smooth(-.6, 1.4, n1) * (d(-.05, -.045, .035, .03) + d(.055, .0, .02, .04)); dirt = dirt * (1 - .8 * (d(.032, 0, .022, .013) + d(-.032, 0, .022, .013))) * (1 - .7 * lip)
             neck = smooth(-.115, -.16, v); dirt = np.clip(dirt + neck * .35, 0, 1)
             s.scalp = None
             hz = s.hairline(P) * smooth(.0045, .0085, cKDTree(s.X[:H.N][s.ears()]).query(P)[0]); hz = hz * (.88 - .22 * smooth(.6, .95, -N[..., 1])); c = c * (1 - hz[..., None]) + np.array([.085, .060, .046]) * hz[..., None]; ro += .1 * hz
         else: dirt = np.clip(dirt * 1.25 + .12, 0, 1)
-        dirt = np.clip(dirt, 0, 1) * .42; c = c * (1 - dirt[..., None]) + np.array([.42, .315, .235]) * dirt[..., None]; ro = np.clip(ro + dirt * .35, .3, .95); per = size[1] / (np.ptp(P[there][:, 0]) * 1.6)
-        return painted(name, c, h, per, ro, bump=.8, sub=.14)
+        dirt = np.clip(dirt, 0, 1) * .42; c = c * (1 - dirt[..., None]) + np.array([.42, .315, .235]) * dirt[..., None]; ro = np.clip(ro + dirt * .35, .3, .95)
+        return painted(name, c, h, per, ro, bump=1., sub=.14)
     return f
 class Rhea(Figure):
     def __init__(s):
@@ -73,7 +83,7 @@ class Rhea(Figure):
         et, ef = g.EX[:,2].max(), g.EX[:,1].min(); burn=lambda p: smooth(ef+.012,ef-.004,p[:,1])*smooth(et+.022,et-.004,p[:,2])*(np.abs(p[:,0])>.045); keep=lambda p,l: r.random(len(p))>burn(p)*1.05
         g.comb(20000, hi=.50, where=keep); g.comb(700, lo=.02, hi=.5, where=lambda p,l: (burn(p)>.35)&(g.Et.query(p)[0]>.012), part=(.08,.16), height=.003, push=.2, width=(.00006,.0001), levels=((60,.4,.1),), lift=.001); g.comb(3200, lo=.05, hi=.5, where=lambda p,l: (l<.95)&(np.abs(p[:,0]-.014)<.045)&(p[:,1]<g.m[1]+.06), height=.009)
         g.comb(2200, lo=.02, hi=.22, where=lambda p,l: (l<.6)&(burn(p)<.4), part=(.12,.5), height=.004, width=(.00006,.00009), levels=((300,.4,.2),), lift=.002, tone=.15)
-        g.comb(340, height=.013, part=(.45,1.), lift=.006, frizz=.0006, levels=((90,.2,.2),), width=(.00008,.00012), tone=.1)
+        g.comb(240, height=.0125, part=(.6,1.), lift=.0016, frizz=.0004, levels=((60,.4,.2),), width=(.00008,.00012), tone=.1)
         L=g.lock; near_=dict(root=.0045, spread=.0022, tip=.0006); thin=dict(root=.003, spread=.0016, tip=.0008, width=(.00009,.00013))
         L([(-.020, .024, .066), (-.038, .004, .064), (-.058, .012, .038), (-.069, .024, .002), (-.071, .034, -.042), (-.062, .034, -.086)], 150, **near_); L([(-.036, .026, .060), (-.052, .014, .050), (-.067, .026, .020), (-.075, .038, -.020), (-.077, .044, -.062)], 45, **thin)
         L([(.024, .024, .066), (.042, .004, .062), (.062, .016, .034), (.073, .028, -.004), (.076, .037, -.052), (.066, .036, -.104)], 170, **near_); L([(.030, .022, .064), (.050, .010, .054), (.068, .024, .022), (.078, .036, -.018), (.078, .042, -.074)], 60, **thin); L([(.044, .030, .055), (.060, .022, .040), (.073, .036, .006), (.081, .046, -.036), (.083, .050, -.080)], 30, **thin)
