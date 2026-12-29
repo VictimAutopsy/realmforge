@@ -1,14 +1,99 @@
 {
  "v": 1,
- "n": 24,
+ "n": 25,
  "shell": 1,
  "notes": [
-  "The people of the town are people now. Farmers, smiths, apprentices, merchants, minstrels, guards, old women and children, with faces, hands, and clothes that hang and fold.",
-  "They talk with their hands, laugh, clap, eat, dance, lean and carry things, and no two look quite the same.",
-  "The heroes and those with a name are still as they were. They come next."
+  "Rhea is here. She is a whole person now: a face, a uniform, hands that close round the handle, and hair of single strands with a long tail that swings.",
+  "She moves like people do. Her steps, rolls and falls are recorded from real people, and so are her blows.",
+  "The Sundering Blade is new: stones in a bronze spine, which come apart when she strikes hard. When nothing threatens she carries it on her back.",
+  "The other heroes still look the old way. They come next."
  ],
- "at": "a3e08f34225fe87f1527d96df0cfd748b22906f0",
+ "at": "6ce40cc017db38fe04a576b747064b49d198db9f",
  "files": {
+  "art/heroes/rhea/body.gz": {
+   "bytes": 1429452,
+   "sha256": "4975f260a66fcd2f9ec079132c313f5454f00c028417f4c7f4b66bc59bd0e11a"
+  },
+  "art/heroes/rhea/eyebrows.webp": {
+   "bytes": 19650,
+   "sha256": "b810c7adc0b0dbaf83739e27228c5cc4160d3c18aa1b1c22ad0b15d71c414576"
+  },
+  "art/heroes/rhea/eyelashes.webp": {
+   "bytes": 38854,
+   "sha256": "605ffa2b5bed494003f6328110c1ac1d6688d68d7c9825bb647a7716571fcf23"
+  },
+  "art/heroes/rhea/eyes.webp": {
+   "bytes": 27240,
+   "sha256": "f408e25e410ea557ddc3e81f3a170afa5ae93b47e045f7611ffbaaf6e565a599"
+  },
+  "art/heroes/rhea/hair.gz": {
+   "bytes": 5148854,
+   "sha256": "e3d6409f0198169eab89808622447f586bd569387dff9f79abffd57a4761edaf"
+  },
+  "art/heroes/rhea/rhea_worn_color.webp": {
+   "bytes": 583434,
+   "sha256": "b15051d7c3a6a5c5a773a86784ab961cdc120a70dcfabda7eac8d7672e4fc889"
+  },
+  "art/heroes/rhea/rhea_worn_normal.webp": {
+   "bytes": 1410532,
+   "sha256": "e8fed383a346d423b3e22a3f290220586d91ff8f1362bf9e911aeca5189029de"
+  },
+  "art/heroes/rhea/rhea_worn_rough.webp": {
+   "bytes": 572822,
+   "sha256": "857355299b03793e182428dd7da58bcd615f8464f2b4501512941f9a8c847e79"
+  },
+  "art/heroes/rhea/skin_hand_L_color.webp": {
+   "bytes": 66852,
+   "sha256": "c01e56e4108db2cc3a55c69e766e6b5706b9a2390db976e0724a21d6686b6205"
+  },
+  "art/heroes/rhea/skin_hand_L_normal.webp": {
+   "bytes": 3516,
+   "sha256": "d5c03c4497a63aa682dc59d0e4e4228fcb05dfb20e4938a0a908832e9f8feb8d"
+  },
+  "art/heroes/rhea/skin_hand_L_rough.webp": {
+   "bytes": 16754,
+   "sha256": "f0bcb6ceaefca475063a7443243647d4e448ba081f80edf44939768b041f98ad"
+  },
+  "art/heroes/rhea/skin_hand_R_color.webp": {
+   "bytes": 26482,
+   "sha256": "fbc33c14599cd50a458ba0683145ab0c93dba7308d3efd62e9bf573d160c7174"
+  },
+  "art/heroes/rhea/skin_hand_R_normal.webp": {
+   "bytes": 2086,
+   "sha256": "0357b21e95a4fdc43e7cb15f82e998e4bbcc13af6ca3e840d9a85c8283b31a72"
+  },
+  "art/heroes/rhea/skin_hand_R_rough.webp": {
+   "bytes": 6806,
+   "sha256": "889d102eef96856603cddf6a368d8ac4cdb112e76371347476fd4fdbcb5fe8f6"
+  },
+  "art/heroes/rhea/skin_head_color.webp": {
+   "bytes": 101272,
+   "sha256": "62e3786a77f6341920e9bf9b8e6b9780231411a6ff83a736c8d3c9eb20b11ea2"
+  },
+  "art/heroes/rhea/skin_head_normal.webp": {
+   "bytes": 32354,
+   "sha256": "1af2c299530053251e86f8ca804c131fde051edcf5dedf7d73d14fd6316d3e83"
+  },
+  "art/heroes/rhea/skin_head_rough.webp": {
+   "bytes": 54156,
+   "sha256": "9a56eff64058711c243bb2ea31fd40a7c7c2da6b3c78e2e752029edef9a25000"
+  },
+  "art/heroes/rhea/teeth.webp": {
+   "bytes": 173516,
+   "sha256": "06879b64ce8524c7389ca86304ba0cfab0c26803f4fcd063b35f66a10618d151"
+  },
+  "art/motion/CREDITS.txt": {
+   "bytes": 1153,
+   "sha256": "41c1f473ec3e6677794d7f6c07ef195585fc95a804b023d796a8c5f89e7d0345"
+  },
+  "art/motion/bodies.json": {
+   "bytes": 53871,
+   "sha256": "485b449b0fb822e1d17f97a786b0e6c1d76a2be0fffa5d141ab112dba2f92a1f"
+  },
+  "art/motion/moves.bin": {
+   "bytes": 318852,
+   "sha256": "037427d8770e6aca4823536d791d1a53b1f5a89f4b9e1bc424d8b8383bcc2b67"
+  },
   "art/people/CREDITS.txt": {
    "bytes": 473,
    "sha256": "1e818e90e953c48319ea4e5407f5833a6cce12d7e6d0ec0d8e29b42aa9beb7fe"
@@ -286,8 +371,8 @@
    "sha256": "36a60b0120335f89a80a0dab70292292b0ec414b3d05e83cd09a3ea428c6712a"
   },
   "js/main.js": {
-   "bytes": 56739,
-   "sha256": "134a89b5c7c22065151cea78bca097fcb076ce4a07a7b9848896aa1a5f601fc0"
+   "bytes": 56956,
+   "sha256": "4b110e056c31b2a398f6a52b69b6632f0c27b16d5a2421a77383d8cb6abfc9f7"
   },
   "js/net/link.js": {
    "bytes": 8777,
@@ -498,8 +583,8 @@
    "sha256": "e4ca6c1aeeea7780c95ced547c6d9925723da55f3a7426c05bc4b09dd0f050ea"
   },
   "js/version.js": {
-   "bytes": 7537,
-   "sha256": "ad7ab1032bf413b34f20aa3bea0ff83ea3a091e8fd25ea24098d729d12828a8a"
+   "bytes": 8017,
+   "sha256": "7224b4af6dee7383aeed94a9b9f3d6cac1b78c19ea78b5ad57b8f16976c208a3"
   },
   "js/view/city.js": {
    "bytes": 102410,
@@ -534,8 +619,12 @@
    "sha256": "f7462e076507d2cfcae04443a920a7f4efc72d9599d0de9880cedb3fc5bdc1e9"
   },
   "js/view/models.js": {
-   "bytes": 50865,
-   "sha256": "df7cb0a4175e4d18641cf1c848cd9d0ae03b9759448004088774aea46db403fb"
+   "bytes": 53616,
+   "sha256": "15dba30b6327f2becc145d94205aef8db52940efde3645347495612a1a2acae5"
+  },
+  "js/view/motion.js": {
+   "bytes": 29382,
+   "sha256": "0c49849c27f870aad9a63823c6f46aed2e358bffab7f44ff539b69d296d348c1"
   },
   "js/view/moves.js": {
    "bytes": 27163,
@@ -545,17 +634,37 @@
    "bytes": 26561,
    "sha256": "cc1e26dca2a53662eb9052d3e566bf816fb914a0671d8c7dbb57a4bad703714f"
   },
+  "js/view/pose.js": {
+   "bytes": 21925,
+   "sha256": "4d910ad367d55b3d74f3d49e05494701580aba848e0467c44b7d7d997a701241"
+  },
   "js/view/rig.js": {
    "bytes": 22556,
    "sha256": "2afebfb3f699a139b7619071419fc7edd5f8303b2fb47915b59a44ea80ec0eed"
   },
   "js/view/show.js": {
-   "bytes": 30786,
-   "sha256": "d26b5f88577694d3b9a147cebc2c5960123024428081d68b4b88b2fc7a92ee9e"
+   "bytes": 30983,
+   "sha256": "50a6573773cd3985f5527f28ee5d786537ffab2804e57566c41d031f29abc51d"
+  },
+  "js/view/skin.js": {
+   "bytes": 1603,
+   "sha256": "eeb4a4c133e3f4fdad9b5756cdc2efd5ea3bd1ab4df602f73987918134ca8b61"
+  },
+  "js/view/strands.js": {
+   "bytes": 16396,
+   "sha256": "de408b7e1ac92634eef69cfd91f78fd5996fbda1a8eadfe16be659edcba6e15f"
   },
   "js/view/surf.js": {
    "bytes": 6294,
    "sha256": "b0aa7eae88da91dcecd28d6223e75ca1db3cdc52b61c02530673b2898c5215ea"
+  },
+  "js/view/sway.js": {
+   "bytes": 12355,
+   "sha256": "3b96d20a3c6af59c9f90d8af4ffcfa81c4eb9e2c803c68120a420ab5655eb2f2"
+  },
+  "js/view/whole.js": {
+   "bytes": 17341,
+   "sha256": "8a92134639a8e77f5f45978d790429a1e3191c472b5eb1b71d1c95c02bb7ef37"
   },
   "js/view/world.js": {
    "bytes": 24557,
