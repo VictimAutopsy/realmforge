@@ -63,7 +63,7 @@ class Sheet:
         k = np.clip(deep * dirt * (1.1 + .4 * n) + dirt * .16 * smooth(.3, 1.6, n), 0, .92)[..., None]; s.c = s.c * (1 - k) + np.asarray(col) * (s.c * .6 + .4) * k; s.r = np.clip(s.r + .15 * k[..., 0], .1, 1)
 def stone(s, ivory, terra, seed=0):
     """fired clay, old: speckled, stained, cracked fine. ivory, terra: where which (0 to 1); what is neither is the dark red"""
-    n = s.noise(.05, 1); f = s.noise(.004, 2, 3); sp = s.noise(.0016, 3, 1); st = s.noise(.02, 4); base = np.array([.360, .165, .115]) * (1 - ivory - terra)[..., None] + np.array([.615, .535, .420]) * ivory[..., None] + np.array([.535, .285, .195]) * terra[..., None]
+    n = s.noise(.05, 1); f = s.noise(.004, 2, 3); sp = s.noise(.0016, 3, 1); st = s.noise(.02, 4); base = np.array([.325, .160, .120]) * (1 - ivory - terra)[..., None] + np.array([.615, .535, .420]) * ivory[..., None] + np.array([.475, .270, .200]) * terra[..., None]
     c = base * (1 + .07 * n + .035 * f)[..., None]; c = c * (1 - .16 * smooth(.5, 1.5, st)[..., None] * np.array([.6, .9, 1.2])); c = c * (1 - .22 * smooth(1.9, 2.6, sp))[..., None]; s.c = np.clip(c, 0, 1); s.r = np.clip(.74 + .06 * f - .10 * smooth(.6, 1.4, n), .4, .95); s.h = s.h + .00010 * f + .00005 * sp
 def cracks(s, cells, seed, width=.0011, deep=.0012, part=.55, warp=.010):
     """a net of cracks, only some of it: cells across a metre"""
@@ -81,12 +81,27 @@ def spiral(s, at, size, turns=3, square=True, turn=0.):
     return b
 def leather(s, col=(.27, .165, .105), edge=.003, stitch=.0075):
     """grain, darker rubbed edges, a row of stitches"""
-    d = sdf(s.on, s.per); n = s.noise(.03, 11); f = s.noise(.0022, 12, 2); cr = np.abs(s.noise(.010, 13, 3)); s.c = np.clip(np.asarray(col) * (1 + .20 * n + .08 * f - .22 * smooth(.10, .0, cr))[..., None], 0, 1); s.r = np.clip(.62 + .08 * f - .10 * n, .35, .9); s.h = s.h + .00012 * f - .00022 * smooth(.08, 0, cr) + .0012 * smooth(0, edge, d)
+    d = sdf(s.on, s.per); n = s.noise(.03, 11); f = s.noise(.0022, 12, 2); cr = np.abs(s.noise(.010, 13, 3)); s.c = np.clip(np.asarray(col) * (1 + .09 * n + .05 * f - .14 * smooth(.10, .0, cr))[..., None], 0, 1); s.r = np.clip(.60 + .05 * f - .06 * n, .4, .85); s.h = s.h + .00007 * f - .00012 * smooth(.08, 0, cr) + .0012 * smooth(0, edge, d)
     if stitch: a = groove(s, np.abs(d - stitch), .0012, .0006); t = (np.sin((s.v + s.u * .9) * 2 * np.pi / .0065) > -.2) * smooth(.0009, .0004, np.abs(d - stitch)); s.h = s.h + .0007 * t; s.tint((.50, .40, .27), t * .75)
-def quilt(s, col, wide=.030, high=.055, puff=.0045, off=.5):
-    """padded cloth: channels with a seam across now and then"""
-    x = s.u / wide + .10 * s.noise(.06, 21); i = np.floor(x); a = np.abs(x - i - .5) * 2; y = s.v / high + (i % 2) * off + .06 * s.noise(.05, 22); b = np.abs(y - np.floor(y) - .5) * 2; f = (1 - a ** 3.2) ** .7 * (1 - .62 * b ** 9); pk = s.noise(.012, 23, 3); ed = np.maximum(a ** 8, .7 * b ** 16); s.h = s.h + puff * (f + .13 * pk * (.25 + ed))
-    s.r = np.full(s.size, .92); wv = .5 + .5 * np.sin(s.u * 2 * np.pi / .0016) * np.sin(s.v * 2 * np.pi / .0016); n = s.noise(.05, 24); s.c = np.clip(np.asarray(col) * (1 + .16 * n + .10 * (wv - .5) + .35 * (f - .6))[..., None], 0, 1); s.h = s.h + .00008 * wv
+def weave(s, col, thread=.0011, tone=.05):
+    """plain cloth: threads one can see from near, hardly any clouds"""
+    a, b = np.sin(s.u * 2 * np.pi / thread / 2), np.sin(s.v * 2 * np.pi / thread / 2); w = a * b * .5 + .25 * (np.abs(a) + np.abs(b)); s.h = s.h + .00010 * w; s.c = np.clip(np.asarray(col) * (1 + tone * s.noise(.12, 51, 2) + .6 * tone * s.noise(.004, 52, 2) + .07 * (w - .3))[..., None], 0, 1); s.r = np.full(s.size, .92)
+def quilt(s, col, wide=.028, puff=.0032, seam=(0., .2)):
+    """padded cloth in long channels, sewn by hand: smooth between the seams, puckered at them"""
+    weave(s, col, .0014, .04); x = s.u / wide + .035 * s.noise(.09, 21, 2); i = np.floor(x); a = np.abs(x - i - .5) * 2; pk = ridge(aniso(s.size, .040 * s.per, .0062 * s.per, 23, 2), 1.6); s.h = s.h + puff * np.sqrt(np.clip(1 - a ** 2.6, 0, 1)) + .0010 * pk * smooth(.25, .95, a); t = smooth(.93, .98, a) * (np.sin(s.v * 2 * np.pi / .006) > -.3); s.tint(np.asarray(col) * 1.9 + .03, t * .5); s.dark(.45, smooth(.80, 1, a)); s.dark(-.10, smooth(.6, 0, a))
+def bind(s, d, width, col, stitch=True, high=.0016):
+    """a strip sewn round an edge: leather or a band of cloth. d: how far each place is from that edge"""
+    k = smooth(width, width - .0008, d) * (d > -.01); s.tint(np.asarray(col) * (1 + .05 * s.noise(.012, 53) + .04 * s.noise(.002, 54, 2))[..., None], k); s.h = s.h * (1 - k * .75) + (high * np.sqrt(np.clip(1 - (2 * d / width - 1) ** 4, 0, 1)) + .0012) * k; s.r = s.r * (1 - k) + .62 * k
+    if stitch: t = np.abs(d - width + .0022); on = (t < .0006) & (np.sin((s.u + s.v) * 2 * np.pi / .006) > -.3); s.tint((.46, .39, .28), on * .8); s.h = s.h + .0004 * on
+    return k
+def meander(s, t, x, high, col, under):
+    """the pattern of the Firstborn as a woven border. t: across the band (0 to 1), x: along it (metres), high: how wide the band is"""
+    q = (x / (high * 1.2)) % 1. * 1.2; Q = [(.06, .16), (.98, .16), (.98, .84), (.30, .84), (.30, .48), (.66, .48)]; b = np.full(s.size, 9.)
+    for a_, c_ in zip(Q[:-1], Q[1:]): b = np.minimum(b, np.maximum(np.maximum(min(a_[0], c_[0]) - q, q - max(a_[0], c_[0])), np.maximum(min(a_[1], c_[1]) - t, t - max(a_[1], c_[1]))))
+    m = b < .055; k = (t > 0) & (t < 1); s.tint(col, k * .95); s.tint(under, m * .92); s.h = s.h + .0005 * k; return k
+def soil(s, d, up=0.):
+    """a little dirt where cloth ends"""
+    s.tint((.20, .16, .125), .38 * smooth(.09, 0, d + .02 * s.noise(.03, 95, 3)) * smooth(-1.2, 1., s.noise(.02, 96, 3)) + up)
 def bandage(s, col, wide=.034, slope=.35, seed=0):
     """strips of linen wound round, each over the last, a little crooked"""
     P = s.box[1] - s.box[0]; k = max(round(slope * P / wide), 1) * wide / P; x = (s.v + s.u * k + .004 * s.noise(.07, 31 + seed)) / wide; i = np.floor(x); f = x - i; r = r_(seed); tn = r.uniform(.82, 1.08, 200)[(i.astype(int)) % 200]; fr = s.noise(.004, 33 + seed, 2); s.h = s.h + .0022 * (1 - f) ** .8 * smooth(0, .06, f + .015 * fr) + .0005 * s.noise(.010, 34 + seed, 3) + .0004 * np.sin((f + .1 * s.noise(.03, 35)) * 19)
@@ -94,8 +109,12 @@ def bandage(s, col, wide=.034, slope=.35, seed=0):
 class Atlas:
     """keeps the drawings until all pieces are there, then puts them into one picture"""
     def __init__(s, fig, side=4096): s.f = fig; s.side = side; s.L = []
-    def put(s, name, sh, chart, step=.004, off=0., keep=.5, bone=None, only=None, back=0., soft=.0022, wt=None, lift=None, near=6):
+    def put(s, name, sh, chart, step=.004, off=0., keep=.5, bone=None, only=None, back=0., soft=.0022, wt=None, lift=None, near=6, fold=0., shade=1.):
         """lays a drawing on a chart. step: how fine the net is, keep: how much of it stays, back: closed behind with that thickness"""
+        if fold:
+            G_ = chart.G[:, :-1] if chart.closed else chart.G; f_ = 0
+            for sg in (1.2, 3.): b_ = np.stack([ND.gaussian_filter(G_[..., k], sg, mode=('nearest', 'wrap' if chart.closed else 'nearest')) for k in range(3)], -1); f_ = f_ + ((G_ - b_) * (chart.N[:, :-1] if chart.closed else chart.N)).sum(-1) / .0014 / sg
+            f_ = np.concatenate([f_, f_[:, :1]], 1) if chart.closed else f_; f_ = ND.map_coordinates(np.clip(f_, -1.2, 1.2), [np.interp(sh.v, chart.v, np.arange(len(chart.v))), np.interp(sh.u, chart.u, np.arange(len(chart.u)))], order=1); sh.c = np.clip(sh.c * (1 + fold * np.where(f_ > 0, .22 * f_, .42 * f_))[..., None], 0, 1)
         per = sh.per; whole = chart.closed and abs(sh.box[0] - chart.u[0]) < 1e-4 and abs(sh.box[1] - chart.u[-1]) < 1e-4
         if whole:   # where both ends meet they have to be alike
             e = np.minimum(np.arange(sh.size[1]), np.arange(sh.size[1])[::-1]) / per; k = .5 * smooth(.030, 0, e)[None]
@@ -110,9 +129,25 @@ class Atlas:
         else: cell = np.ones((len(rows) - 1, len(cols) - 1), bool)
         h = ND.map_coordinates(lo, [Y, X], order=1); u = sh.box[0] + (X + .5) / per; v = sh.box[2] + (Y + .5) / per
         if full or whole: u[:, 0] = sh.box[0]; u[:, -1] = sh.box[1]
-        P, N = chart.at(u, v); V = P + N * (h + off + (lift(u, v) if lift else 0))[..., None]; n = V.shape[1]; I = np.arange(V.shape[0] * n).reshape(-1, n); F = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1)[cell]; ids, inv = np.unique(F, return_inverse=True); F = inv.reshape(-1, 4); V = V.reshape(-1, 3)[ids]; Q = P.reshape(-1, 3)[ids]; NN = N.reshape(-1, 3)[ids]; U = np.stack([(X.ravel()[ids] + .5) / sh.size[1], 1 - (Y.ravel()[ids] + .5) / sh.size[0]], 1); s.L.append(dict(name=name, sh=sh, V=V, F=F, U=U, keep=keep, bone=bone, only=only, back=back, N=NN, w=wt(Q, u.ravel()[ids], v.ravel()[ids]) if wt else None, near=near)); return s.L[-1]
+        P, N = chart.at(u, v); V = P + N * (h + off + (lift(u, v) if lift else 0))[..., None]; n = V.shape[1]; I = np.arange(V.shape[0] * n).reshape(-1, n); F = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1)[cell]; ids, inv = np.unique(F, return_inverse=True); F = inv.reshape(-1, 4); V = V.reshape(-1, 3)[ids]; Q = P.reshape(-1, 3)[ids]; NN = N.reshape(-1, 3)[ids]; U = np.stack([(X.ravel()[ids] + .5) / sh.size[1], 1 - (Y.ravel()[ids] + .5) / sh.size[0]], 1); s.L.append(dict(name=name, sh=sh, V=V, F=F, U=U, keep=keep, bone=bone, only=only, back=back, N=NN, w=wt(Q, u.ravel()[ids], v.ravel()[ids]) if wt else None, near=near, chart=chart, off=off, shade=shade)); return s.L[-1]
+    def dusk(s, far=.055, rays=20):
+        """how much of the sky each place sees, painted in: so it is dark under plates and belts wherever she stands"""
+        V, F, o = [], [], 0
+        for p in s.L: V.append(p['V']); F += (p['F'] + o).tolist(); o += len(p['V'])
+        X = s.f.X[:H.N]; V.append(X); F += [[int(i) + o for i in dict.fromkeys(f)] for f in s.f.q.tolist()]; bv = BVHTree.FromPolygons(np.concatenate(V).tolist(), F); r = r_(7); a = r.uniform(0, 2 * np.pi, rays); z = np.sqrt((np.arange(rays) + .5) / rays); D = np.stack([np.cos(a) * np.sqrt(1 - z * z), np.sin(a) * np.sqrt(1 - z * z), z], 1); cast = bv.ray_cast
+        for p in s.L:
+            if not p['shade']: continue
+            sh = p['sh']; st = .009; nv = max(int((sh.box[3] - sh.box[2]) / st), 3); nu = max(int((sh.box[1] - sh.box[0]) / st), 3); vv, uu = np.meshgrid(np.linspace(sh.box[2], sh.box[3], nv), np.linspace(sh.box[0], sh.box[1], nu), indexing='ij'); P, N = p['chart'].at(uu, vv); hh = ND.map_coordinates(ND.gaussian_filter(sh.h, 3), [(vv - sh.box[2]) * sh.per - .5, (uu - sh.box[0]) * sh.per - .5], order=1, mode='nearest'); P = P + N * (hh + p['off'] + .0025)[..., None]
+            t = np.cross(N, [.3, .8, .52]); t /= np.linalg.norm(t, axis=-1, keepdims=True) + 1e-9; b = np.cross(N, t); A = np.zeros((nv, nu))
+            for i in range(nv):
+                for j in range(nu):
+                    o_ = Vector(P[i, j]); k = 0.
+                    for d in (D[:, :1] * t[i, j] + D[:, 1:2] * b[i, j] + D[:, 2:] * N[i, j]).tolist(): h_ = cast(o_, d, far)[3]; k += 1 if h_ is None else h_ / far * .8
+                    A[i, j] = k / rays
+            A = ND.gaussian_filter(A, .8); A = ND.map_coordinates(A, [(sh.v - sh.box[2]) / (sh.box[3] - sh.box[2]) * (nv - 1), (sh.u - sh.box[0]) / (sh.box[1] - sh.box[0]) * (nu - 1)], order=1); sh.c = sh.c * (1 - .72 * p['shade'] * (1 - smooth(.05, .82, A)))[..., None]
     def close(s):
         """packs the drawings, makes the pictures and the pieces"""
+        s.dusk()
         S = s.side; L = sorted(s.L, key=lambda p: -p['sh'].size[0]); pad = 6; k = 1.
         while True:   # shelves
             x = y = row = 0; pl = []; ok = True
@@ -139,11 +174,11 @@ class Atlas:
             if p['keep'] < 1: d = o.modifiers.new('few', 'DECIMATE'); d.ratio = p['keep']; d.use_collapse_triangulate = True; o.modifiers.move(len(o.modifiers) - 1, 0); bpy.context.view_layer.objects.active = o; bpy.ops.object.modifier_apply(modifier='few')
             O.append(o)
         return O
-def plates(s, L, gap=.0030, th=.010, bevel=.0045, rag=.0014, wobble=.0022, base=.35):
+def plates(s, L, gap=.0030, th=.010, bevel=.0045, rag=.0014, wobble=.0022, base=.35, chip=.0055):
     """broken pieces side by side with gaps between. L: (outline, how much thicker). Gives which piece is where (0 for none)"""
     lab = np.zeros(s.size, int); dd = np.full(s.size, -9.); X = s.u + wobble * s.noise(.035, 70, 3); Y = s.v + wobble * s.noise(.035, 71, 3)
     for i, (P, up) in enumerate(L):
-        jx = np.clip(((X - s.box[0]) * s.per).astype(int), 0, s.size[1] - 1); jy = np.clip(((Y - s.box[2]) * s.per).astype(int), 0, s.size[0] - 1); m = poly(P, s.size, s.box, s.per)[jy, jx]; d = sdf(m & (lab == 0), s.per) - gap / 2 + rag * (s.noise(.022, 72 + i, 2) - .3) - .0055 * smooth(1.3, 2.3, s.noise(.020, 84 + i, 2)); d = ND.gaussian_filter(d, .0009 * s.per); k = d > 0; lab[k & (lab == 0)] = i + 1; on = k & (lab == i + 1); b = np.clip(d / bevel, 0, 1); s.h = np.where(on, (th + up) * (.42 + .58 * (1 - (1 - b) ** 2.2)), s.h); dd = np.where(on, d, dd)
+        jx = np.clip(((X - s.box[0]) * s.per).astype(int), 0, s.size[1] - 1); jy = np.clip(((Y - s.box[2]) * s.per).astype(int), 0, s.size[0] - 1); m = poly(P, s.size, s.box, s.per)[jy, jx]; d = sdf(m & (lab == 0), s.per) - gap / 2 + rag * (s.noise(.022, 72 + i, 2) - .3) - chip * smooth(1.3, 2.3, s.noise(.020, 84 + i, 2)); d = ND.gaussian_filter(d, .0009 * s.per); k = d > 0; lab[k & (lab == 0)] = i + 1; on = k & (lab == i + 1); b = np.clip(d / bevel, 0, 1); s.h = np.where(on, (th + up) * (.42 + .58 * (1 - (1 - b) ** 2.2)), s.h); dd = np.where(on, d, dd)
     s.d = dd; al = lab > 0; full = ND.binary_closing(np.pad(al, 40), iterations=max(int((gap + .004) * s.per * .8), 1))[40:-40, 40:-40] | al; s.on = full; s.h = np.where(al, s.h, th * base); return lab
 def ring(chart, u0, u1, mid, width, n=120, k=7):
     """a band laid over a chart: mid(u) is where its middle runs"""
@@ -161,3 +196,8 @@ def hang(chart, v0, down, flare=.18, ease=.012, under=0., n=40, axis=None, most=
     G = np.stack([ND.gaussian_filter(G[..., k], (2, 0), mode='nearest') for k in range(3)], -1); return Chart(G, chart.u, vs)
 def rivet(s, at, r=.006, up=.004, col=(.52, .38, .19)):
     d = np.hypot(s.u - at[0], s.v - at[1]); k = d < r; s.h = np.where(k, s.h + up * np.sqrt(np.clip(1 - (d / r) ** 2, 0, 1)), s.h); s.h = s.h - .0012 * smooth(.0022, 0, np.abs(d - r - .0012)); s.tint(col, k); s.m = np.where(k, .9, s.m); s.r = np.where(k, .42 + .1 * s.noise(.003, 77), s.r)
+
+def rod(P, r, k=8, closed=False, flat=1., up=None):
+    """a bent rod: for buckles, rings, cords. Gives places and faces"""
+    P = np.asarray(P, float); n = len(P); T = (np.roll(P, -1, 0) - np.roll(P, 1, 0)) if closed else np.gradient(P, axis=0); T /= np.linalg.norm(T, axis=1, keepdims=True) + 1e-9; up = np.array([0, 0, 1.]) if up is None else np.asarray(up); X = np.cross(T, up); X /= np.linalg.norm(X, axis=1, keepdims=True) + 1e-9; Y = np.cross(X, T); a = np.linspace(0, 2 * np.pi, k, endpoint=False); r = np.broadcast_to(np.asarray(r, float), (n,)); V = P[:, None] + (np.cos(a)[None, :, None] * X[:, None] + np.sin(a)[None, :, None] * Y[:, None] * flat) * r[:, None, None]; I = np.arange(n * k).reshape(n, k); J = np.roll(I, -1, 1); nx = np.roll(I, -1, 0); nj = np.roll(J, -1, 0); F = np.stack([I, J, nj, nx], -1); F = F if closed else F[:-1]; return V.reshape(-1, 3), F.reshape(-1, 4)
+def mirror(c): return Chart(c.G[:, ::-1] * [-1, 1, 1], -c.u[::-1], c.v)
