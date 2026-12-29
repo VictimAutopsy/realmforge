@@ -6,26 +6,26 @@ HAIR = (.172, .152, .144); IVORY = np.array([.655, .585, .470]); DEEP = np.array
 FACE = {**json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'idris.face.json'))), 'mouth/mouth-laugh-lines-in': .20,
         'torso/torso-vshape-decr': .15, 'torso/torso-scale-horiz-decr': .35, 'armslegs/l-upperarm-shoulder-muscle-decr': .35, 'armslegs/l-lowerarm-scale-vert-incr': .25, 'armslegs/l-upperarm-scale-vert-incr': .20, 'armslegs/l-hand-fingers-length-incr': .30, 'armslegs/lowerlegs-height-incr': .30, 'neck/neck-scale-vert-incr': .20, 'neck/neck-scale-horiz-decr': .10}
 class Idris(Person):
-    SKIN = (('young_african_male', .25), ('young_caucasian_male', .50), ('young_asian_male', .25)); TONE = np.array([.735, .690, .640]); PALE = 1.; DUST = .12; SCALP = (.060, .044, .036); BROWS = None; WARM = np.array([.655, .487, .395])
+    SKIN = (('young_african_male', .25), ('young_caucasian_male', .50), ('young_asian_male', .25)); TONE = np.array([.735, .690, .640]); PALE = 1.; DUST = .12; SCALP = (.060, .044, .036); BROWS = None; WARM = np.array([.655, .480, .415])
     def __init__(s): super().__init__('idris', 'male', 'young', 'caucasian', 'averagemuscle', 'averageweight', FACE, 1.80)
     def seen(s, P): m = s.eyes.mean(0); return np.abs(P[..., 0] - m[0]) * 1000, (P[..., 2] - m[2]) * 1000, (P[..., 1] - m[1]) * 1000   # millimetres from between the eyes: to the side, up, back
     def beard(s, P):
         """0 to 1, how thick it grows: full on chin and jaw, a few hairs on the cheek, a tuft under the lip; upper(): a thin moustache with a gap in its middle. A little uneven, never in spots, and never on a lip"""
-        x, v, y = s.seen(P); f = P.reshape(-1, 3); n = noise3(f, .012, 31, 3).reshape(x.shape); top = np.interp(y, [-34, -20, 0, 15, 30, 49, 60, 70], [-97, -95, -92, -85, -73, -55, -28, -10]); top = np.where(y < -12, np.where(x < 10, -101, np.interp(x, [10, 17, 26, 34], [-99, -92, -84, -80])), top) + 3 * n
-        cheek = smooth(3, -4, v - top); full = smooth(8, -26, v - top); under = smooth(-8, 5, v - np.interp(y, [-20, 20, 45, 62, 90], [-128, -128, -116, -100, -80])); jaw = cheek * (.14 + .86 * full) * under * smooth(80, 66, y) * smooth(-1.6, .4, .9 - n * .9)
+        x, v, y = s.seen(P); f = P.reshape(-1, 3); n = noise3(f, .012, 31, 3).reshape(x.shape); top = np.interp(y, [-34, -20, 0, 15, 30, 49, 60, 70], [-95, -91, -84, -72, -57, -40, -20, -4]); top = np.where(y < -12, np.where(x < 10, -101, np.interp(x, [10, 17, 26, 34], [-97, -88, -76, -68])), top) + 3 * n
+        cheek = smooth(3, -4, v - top); full = smooth(8, -26, v - top); under = smooth(-8, 5, v - np.interp(y, [-20, 20, 45, 62, 90], [-128, -128, -116, -100, -80])); jaw = cheek * (.26 + .74 * full) * under * smooth(80, 66, y) * smooth(-1.6, .4, .9 - n * .9)
         tuft = smooth(11, 5, x + .5 * (v + 85)) * smooth(-84.5, -86.5, v) * (y < 0)
         no = smooth(.0015, .006, cKDTree(s.X[:H.N][s.ears()]).query(f)[0].reshape(x.shape)); return np.clip(np.maximum(jaw, tuft * .8) * no, 0, 1)
     def upper(s, P):
-        x, v, y = s.seen(P); edge = np.interp(x, [0, 4, 9, 18, 27, 34], [-60.6, -59.8, -60.2, -62.8, -66.4, -78]); mo = smooth(-.3, 1.6, v - edge) * smooth(2.2, -1.5, v - np.interp(x, [0, 8, 16, 25, 34], [-55, -53.6, -55.2, -60, -70])) * smooth(29, 19, x) * (.30 + .70 * smooth(1, 5, x)) * (y < 6); return np.clip(mo * 1.2, 0, 1)
+        x, v, y = s.seen(P); edge = np.interp(x, [0, 4, 9, 18, 27, 34], [-60.6, -59.8, -60.2, -62.8, -67.4, -80]); mo = smooth(-.3, 1.6, v - edge) * smooth(2.2, -1.5, v - np.interp(x, [0, 8, 16, 25, 34], [-55, -53.6, -55.2, -60, -70])) * smooth(35, 24, x) * (.30 + .70 * smooth(1, 5, x)) * (y < 6); return np.clip(mo * 1.2, 0, 1)
     def brow(s, P):
-        x, v, y = s.seen(P); lo = np.interp(x, [7, 12, 24, 36, 47, 57], [8.4, 8.8, 10.8, 13.0, 13.4, 10.4]); hi = np.interp(x, [7, 12, 24, 36, 47, 57], [13.0, 15.4, 17.8, 19.6, 18.0, 12.0]); return smooth(-.9, .9, v - lo) * smooth(.9, -.9, v - hi) * smooth(7, 12, x) * smooth(58, 50, x) * (.55 + .45 * smooth(9, 20, x)) * (y < 20)
+        x, v, y = s.seen(P); lo = np.interp(x, [7, 12, 24, 36, 47, 57], [7.8, 7.9, 9.8, 12.2, 12.8, 10.0]); hi = np.interp(x, [7, 12, 24, 36, 47, 57], [13.4, 16.4, 18.8, 20.2, 18.4, 12.2]); return smooth(-.9, .9, v - lo) * smooth(.9, -.9, v - hi) * smooth(7, 12, x) * smooth(58, 50, x) * (.55 + .45 * smooth(9, 20, x)) * (y < 20)
     def facial(s):
         """the hairs of his face, each one of them: (places, widths). The skin has the same ones drawn on it"""
         if not hasattr(s, '_fa'):
             m = s.eyes.mean(0); sg = lambda p: np.sign(p[:, 0] - m[0])
             def down(p): x, v, y = s.seen(p); lip = smooth(-80, -70, v) * (y < 6); return np.stack([sg(p) * (x * .012 + 1.25 * lip), -.25 + 0 * x, -1. + 0 * x], 1) + np.stack([0 * x, .7 * smooth(20, 60, y), 0 * x], 1) * .6
             def out(p): x, v, y = s.seen(p); mid = np.interp(x, [7, 24, 36, 57], [11, 14.3, 16.3, 11.2]); return np.stack([sg(p) * np.interp(x, [7, 14, 26], [.25, .8, 1.]), 0 * x, np.interp(x, [7, 14, 30, 57], [1., .55, .10, -.45]) - .10 * (v - mid)], 1)
-            ln = lambda p: (lambda x, v, y: .0028 + .0040 * smooth(-88, -108, v) * smooth(45, 5, y) + .0012 * (v > -75) * (y < 6))(*s.seen(p)); s._fa = [stubble(s, 14000, s.beard, down, ln, (.00006, .00010), .30, 5), None, stubble(s, 2000, s.brow, out, (.0050, .0085), (.00006, .00010), .16, 6, .12)]
+            ln = lambda p: (lambda x, v, y: .0028 + .0040 * smooth(-88, -108, v) * smooth(45, 5, y) + .0012 * (v > -75) * (y < 6))(*s.seen(p)); s._fa = [stubble(s, 15500, s.beard, down, ln, (.00006, .00010), .30, 5), None, stubble(s, 2600, s.brow, out, (.0050, .0085), (.00006, .00010), .16, 6, .12)]
             s._fa[1] = stubble(s, 2100, s.upper, down, (.0026, .0044), (.00005, .00009), .20, 8, .18)
         return s._fa
     def lash(s, a): a[int(a.shape[0] * .525):, :, 3] *= .30; return a   # the lower ones: a man's are hardly seen
@@ -65,7 +65,7 @@ class Idris(Person):
     def hair(s):
         """black hair in loose waves, drawn back and tied low behind his head, high over the skull; the tied end is a bunch of curls, and round the face a good many have got away"""
         tie = s.eyes.mean(0) + [0, .143, -.022]; g = Groom(s, s.hairline, tie, part=-.006, colour=HAIR, points=48); r = g.r; u = g.uu; g.cap(); wave = lambda turn, size, locks, own=.10, start=.045, up=.35: dict(turn=turn, size=size, locks=locks, own=own, start=start, up=up, end=True)
-        g.comb(7000, hi=.50, height=.0080, relief=.0022, levels=((110, .85, .05), (700, .70, .05)), frizz=.00012, curl=wave(.088, .0056, 84, .06, .06, .30)); g.comb(7600, hi=.45, height=.0165, relief=.0052, rise=.032, levels=((64, .90, .05), (420, .76, .05)), frizz=.00010, curl=wave(.082, .0088, 58, .05, .06, .34)); g.comb(2000, lo=.02, hi=.4, where=lambda p, l: l < .8, height=.006, relief=.002, levels=((160, .75, .05),), curl=wave(.110, .0030, 160))
+        g.comb(7000, hi=.50, height=.0100, relief=.0026, rise=.030, levels=((110, .85, .05), (700, .70, .05)), frizz=.00012, curl=wave(.088, .0056, 84, .06, .06, .30)); g.comb(7600, hi=.45, height=.0200, relief=.0058, rise=.022, levels=((64, .90, .05), (420, .76, .05)), frizz=.00010, curl=wave(.082, .0088, 58, .05, .06, .34)); g.comb(2000, lo=.02, hi=.4, where=lambda p, l: l < .8, height=.006, relief=.002, levels=((160, .75, .05),), curl=wave(.110, .0030, 160))
         # what is tied
         n = 4600; K = 62; ck = np.sort(r.integers(0, K, n)); a = r.uniform(0, 6.283, K); b = r.random(K) ** .5; D = np.stack([np.cos(a) * b * .62, .40 + np.sin(a) * b * .42, -.75 + 0 * a], 1); D /= np.linalg.norm(D, axis=1, keepdims=True); ln = r.uniform(.070, .112, K); o = tie + [0, .006, -.004]
         Q = o + (D[ck] * ln[ck][:, None])[:, None] * u[None, :, None]; Q[..., 1] += (.020 * np.sin(np.pi * np.minimum(u * 1.5, 1)))[None]; Q[..., 2] += (.014 * np.sin(np.pi * np.minimum(u * 1.8, 1)))[None]; Q = Q + (r.normal(0, .0021, (n, 1, 3)) * np.sin(np.pi * np.minimum(u * 1.1, 1))[None, :, None]); Q[:, 0] = o + r.normal(0, .0045, (n, 3)) * [1, .4, 1]; Q = g.curl(Q, .036, .0072, own=.12, start=.018, seed=5, of=ck); g.put_(Q, r.uniform(.80, 1., n), r.uniform(.00010, .00015, n), r.normal(0, .08, K)[ck])
