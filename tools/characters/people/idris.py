@@ -7,7 +7,8 @@ import os, json, scans; TRY = os.environ.get('IDRIS'); WHO = json.load(open(TRY.
 FACE = {'macrodetails/universal-male-young-averagemuscle-averageweight': -.35, 'macrodetails/universal-male-young-averagemuscle-minweight': .35,
         'torso/torso-vshape-decr': .15, 'torso/torso-scale-horiz-decr': .35, 'armslegs/l-upperarm-shoulder-muscle-decr': .35, 'armslegs/l-lowerarm-scale-vert-incr': .25, 'armslegs/l-upperarm-scale-vert-incr': .20, 'armslegs/l-hand-fingers-length-incr': .30, 'armslegs/lowerlegs-height-incr': .30, 'neck/neck-scale-vert-incr': .20, 'neck/neck-scale-horiz-decr': .10, 'scan': dict(w=WHO, tall=1.80)}
 class Idris(Person):
-    SKIN = (('young_african_male', .25), ('young_caucasian_male', .50), ('young_asian_male', .25)); TONE = np.array([.735, .690, .640]); PALE = 1.; DUST = .12; SCALP = (.060, .044, .036); BROWS = None; WARM = np.array([.690, .505, .425])
+    SKIN = (('young_african_male', .25), ('young_caucasian_male', .50), ('young_asian_male', .25)); TONE = np.array([.735, .690, .640]); PALE = 1.; DUST = .12; SCALP = (.060, .044, .036); BROWS = None; WARM = np.array([.690, .505, .425]); CHEEK = np.array([.712, .486, .384]); SHOWS = ('upperarm02.R', 'upperarm02.L'); LINES = .55; MOLES = ((-.038, -.052, .0008), (.052, .020, .0007), (.012, .058, .0006))
+    EYE = dict(inner=(.170, .098, .034), outer=(.074, .062, .026), rim=(.018, .014, .008), race='caucasian')
     def __init__(s): super().__init__('idris', 'male', 'young', 'caucasian', 'averagemuscle', 'averageweight', FACE, 1.80); s.L = s.to(scans._z['marks'])
     MARK = dict(at=(5072, 362, 474, 492, 780), v=(-54, -63.6, -74.4, -82.4, -115.5), mouth=11941, x=28.3)      # points of the mesh (under the nose, upper lip, between the lips, lower lip, chin, corner of the mouth), and where they are in the drawing of his beard
     def seen(s, P):
@@ -215,9 +216,9 @@ class Kit(Dress):
         p.tint((.36, .295, .215), .30 * smooth(y0 + .10, y1, p.v) * smooth(-1., 1., p.noise(.03, 8, 3))); p.age(.35, .35); A.put('wraps', p, ch.out(.0035, 1.2), .006, wt=w, keep=.6, back=.003)
         H_ = .100; t = np.linspace(-.12, 1, 18); o = np.where(t < 0, .006 + .012 * np.sqrt(np.clip(1 - (t / .12) ** 2, 0, 1)), .018 + .012 * t); rows = [ch.out(0, 2.6).at(ch.u, np.full(len(ch.u), max(.004 + (abs(x) * .04 if x < 0 else x * H_), .001))) for x in t]; G = np.stack([P + N * q for (P, N), q in zip(rows, o)]); G[:, :, 2] += np.where(t < 0, .010 * np.sqrt(np.clip(1 - ((t + .06) / .06) ** 2, 0, 1)), 0)[:, None]; G = G + np.stack([P * 0 + N * (.0035 * np.sin(ch.u / U * 5 * np.pi + 1) * max(x, 0))[:, None] for (P, N), x in zip(rows, t)]); G[:, -1] = G[:, 0]; c = Chart(G, ch.u, t * H_); p = Sheet((-U, U, -.012, H_), 1500, 87); leather(p, np.array(d.LEA) * [1.06, 1.08, 1.08], .003, 0); cut = H_ - .010 - .010 * np.abs(p.noise(.022, 3, 2)) - .040 * smooth(.011, 0, np.abs(np.abs(p.u) - U * .42) + .10 * np.clip(H_ - p.v - .045, 0, 1)); e = sdf(p.v < cut, p.per); p.on = e > 0; p.dark(.3, smooth(.002, 0, e)); st = (np.abs(p.v - .012) < .0007) & (np.sin(p.u * 2 * np.pi / .008) > -.3); p.tint(d.LINE, st * .7); p.age(.45, .65); A.put('boot_cuff', p, c, .0065, wt=w, keep=.6, back=.003, fold=.5)
 def build():
-    s = Idris(); bare = ('upperarm02.R', 'upperarm02.L'); on = os.environ.get('ONLY', 'head hair hands dress').split()
+    s = Idris(); on = os.environ.get('ONLY', 'head hair hands dress').split()
     for k in ('head', 'hair', 'hands'):
-        if k in on: s.hands(bare) if k == 'hands' else getattr(s, k)()
+        if k in on: getattr(s, k)()
     if 'dress' in on: d = Kit(s); d.A.close()
     finish(s); P = [('clavicle.R', 'y', -4), ('upperarm01.R', 'y', -26), ('upperarm01.R', 'x', 5), ('lowerarm01.R', 'x', 5), ('lowerarm01.R', 'y', 4), ('upperarm01.L', 'y', 25), ('lowerarm01.L', 'y', 8), ('upperarm01.L', 'x', -5), ('lowerarm01.L', 'x', -8), ('upperleg01.R', 'y', -2), ('upperleg01.L', 'y', 3), ('upperleg01.L', 'x', -7), ('lowerleg01.L', 'x', 7), ('neck02', 'z', 7), ('head', 'z', 8), ('head', 'y', -4), ('spine03', 'z', -5)]
     for L in 'LR':

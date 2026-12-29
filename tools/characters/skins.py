@@ -43,7 +43,7 @@ def paint(s, P, N, there, per, box, size, face):
     base = skins(box, size, s.SKIN); px = per[0] * .0025; low = ND.gaussian_filter(base, (px, per[1] * .0025, 0)); base = (low + (base - low) * .35) ** 1.06 * (s.TONE / s.TONE.mean() * s.PALE)   # the photograph only says the broad things: what is fine in it is blurred, and its light is not ours
     blood = .055 * nz(.0065, 3) + .050 * nz(.0024, 5) + .022 * nz(.0009, 7, 2); pig = .040 * nz(.011, 11) + .022 * nz(.0016, 13, 2); h = np.zeros(sh); ro = np.full(sh, .50) + .025 * nz(.012, 17); dirt = np.zeros(sh); net = cells(P, there, .00062, 3); net2 = cells(P, there, .0017, 4)
     if face:
-        eL, eR = s.eyes; m = (eL + eR) / 2; u = P[..., 0] - m[0]; v = P[..., 2] - m[2]; back = P[..., 1] - m[1]; front = smooth(.2, .7, -N[..., 1]); d = lambda x, z, a, b: np.exp(-(((u - x) / a) ** 2 + ((v - z) / b) ** 2)) * front; two = lambda x, z, a, b: d(x, z, a, b) + d(-x, z, a, b)
+        eL, eR = s.eyes; m = (eL + eR) / 2; u = P[..., 0] - m[0]; v = P[..., 2] - m[2]; back = P[..., 1] - m[1]; front = smooth(.2, .7, -N[..., 1]); raw = u, v; u, v = s.places(u, v); d = lambda x, z, a, b: np.exp(-(((u - x) / a) ** 2 + ((v - z) / b) ** 2)) * front; two = lambda x, z, a, b: d(x, z, a, b) + d(-x, z, a, b)
         g = lin(base); lip = smooth(.10, .26, (g[..., 0] - g[..., 1]) / (g[..., 0] + .02) - ND.gaussian_filter((g[..., 0] - g[..., 1]) / (g[..., 0] + .02), px * 9)) * smooth(.12, .45, d(0, -.077, .034, .016)); lip = np.clip(ND.gaussian_filter(lip, 2), 0, 1); ear = smooth(.006, .001, cKDTree(s.X[:H.N][s.ears()]).query(q, workers=4)[0].reshape(sh)); neck = smooth(-.115, -.16, v)
         nose = np.clip(d(0, -.032, .015, .022) + two(.014, -.042, .008, .009), 0, 1); inner = np.clip(two(.030, -.040, .020, .022), 0, 1); outer = np.clip(two(.052, -.045, .024, .034), 0, 1); brow = np.clip(d(0, .048, .062, .026), 0, 1); chin = np.clip(d(0, -.110, .026, .018), 0, 1); under = np.clip(two(.032, -.014, .019, .007), 0, 1); lids = np.clip(two(.032, .004, .020, .012), 0, 1); bare = (1 - lip) * (1 - .85 * under) * (1 - .8 * lids)
         blood += .15 * two(.042, -.036, .021, .016) + .19 * d(0, -.040, .012, .010) + .17 * two(.0145, -.045, .006, .007) + .22 * ear + .10 * chin + .04 * lids + .06 * two(.032, -.008, .018, .004) - .07 * brow - .06 * two(.026, -.070, .010, .012); pig += .07 * brow + .06 * nose + .10 * under - .03 * neck
@@ -54,20 +54,24 @@ def paint(s, P, N, there, per, box, size, face):
         w = u / .00125 + .9 * nz(.004, 37, 2) + .35 * nz(.0012, 41, 2); crease = np.abs(np.sin(np.pi * w)) ** .55; h -= lip * (1 - crease) * 85e-6 * (.55 + .45 * np.clip(nz(.003, 43), -1, 1)); h -= lip * net * 12e-6; blood += lip * (.16 + .10 * nz(.0022, 47) + .10 * (1 - crease)); pig += .04 * lip
         # fine lines: across the forehead, out from the corners of the eyes, under them, round the neck. Hardly deeper than a hair is thick: she is thirty-two
         def line(f, wide): return np.exp(-(f / wide) ** 2)
-        for z, k in ((.036, .8), (.047, 1.), (.059, .7)): h -= line(v - z - .05 * u ** 2 / .06 - .0016 * nz(.018, int(z * 1e4)), .00042) * 34e-6 * k * brow * smooth(-.6, .5, nz(.012, 53))
+        for z, k in ((.036, .8), (.047, 1.), (.059, .7)): h -= line(v - z - .05 * u ** 2 / .06 - .0016 * nz(.018, int(z * 1e4)), .00042) * 34e-6 * s.LINES * k * brow * smooth(-.6, .5, nz(.012, 53))
         for sd in (1, -1):
             x, y = sd * u - .049, v - .001; an = np.arctan2(y, np.maximum(x, 1e-4)); rr = np.hypot(x, y)
-            for a in (-.52, -.20, .12, .42): h -= line((an - a - .12 * nz(.01, 59)) * rr, .00030) * 30e-6 * smooth(.001, .005, x) * smooth(.017, .008, rr) * front
+            for a in (-.52, -.20, .12, .42): h -= line((an - a - .12 * nz(.01, 59)) * rr, .00030) * 30e-6 * s.LINES * smooth(.001, .005, x) * smooth(.017, .008, rr) * front
         h -= under * 12e-6 * np.abs(np.sin(np.pi * (v + .25 * np.abs(u)) / .0011 + 1.2 * nz(.003, 61, 2))) ** 2
-        for z in (-.150, -.172): h -= line(v - z - .35 * np.abs(u) ** 1.3 - .002 * nz(.02, 67), .0006) * 40e-6 * smooth(.0, .5, -N[..., 1])
+        for z in (-.150, -.172): h -= line(v - z - .35 * np.abs(u) ** 1.3 - .002 * nz(.02, 67), .0006) * 40e-6 * s.LINES * smooth(.0, .5, -N[..., 1])
         ro += -.12 * nose - .06 * brow - .05 * chin + .03 * outer - .17 * lip - .05 * lids + .05 * neck
-        c0 = np.full(sh + (3,), .5); c1, h1, r1, dirt = s.features(c0, np.zeros(sh), np.zeros(sh), smooth(.25, 1.6, nz(.055, 3) + .55 * nz(.016, 5)), u, v, d, front, P, N, there, per, nz(.055, 3), sh); c1 = 1 - .80 * (1 - c1 / .5); h += np.clip(np.where(np.abs(h1) > 1e-6, ND.gaussian_filter(h1, per[0] * .00035) * .16, 0), -45e-6, 8e-6); ro += .5 * r1; dirt = np.clip(dirt + neck * .25, 0, 1) * .55
-        r = np.random.default_rng(77)     # a few moles
-        for x, z, a in ((.047, -.062, .0009), (-.021, -.098, .0007), (-.055, .012, .0006), (.030, -.128, .0011)): e = np.hypot(u - x, v - z); k = np.exp(-(e / a) ** 4) * front; pig += 1.1 * k; h += 28e-6 * k
+        cheek = there & (np.abs(u) > .025) & (np.abs(u) < .045) & (v > -.045) & (v < -.020) & (front > .3); du = lambda x, z, a, b: np.exp(-(((raw[0] - x) / a) ** 2 + ((raw[1] - z) / b) ** 2)) * front
+        c0 = np.full(sh + (3,), .5); c1, h1, r1, dirt = s.features(c0, np.zeros(sh), np.zeros(sh), smooth(.25, 1.6, nz(.055, 3) + .55 * nz(.016, 5)), *raw, du, front, P, N, there, per, nz(.055, 3), sh); c1 = c1 if s.CHEEK is None else c1 / np.median(c1[cheek], 0) * .5; c1 = 1 - .80 * (1 - c1 / .5); h += np.clip(np.where(np.abs(h1) > 1e-6, ND.gaussian_filter(h1, per[0] * .00035) * .16, 0), -45e-6, 8e-6); ro += .5 * r1; dirt = np.clip(dirt + neck * .25, 0, 1) * .55
+        for x, z, a in s.MOLES: e = np.hypot(u - x, v - z); k = np.exp(-(e / a) ** 4) * front; pig += 1.1 * k; h += 28e-6 * k
     else:
         pit = dots(P, there, per, np.full(sh, 1 / .0021 ** 2), np.full(sh, .00016), 31); h -= pit * 16e-6 + net * 8e-6 + net2 * 13e-6; c1 = 1.; J = [s.J[b['name']][0] for b in H.BM['bones'] if b['name'].startswith('finger') and b['name'][8:9] in '123' or b['name'].startswith('finger')]; kn = np.exp(-(cKDTree(np.array(J)).query(q, workers=4)[0].reshape(sh) / .012) ** 2); blood += .16 * kn; ro += .03; dirt = np.clip(smooth(.25, 1.6, nz(.055, 3) + .55 * nz(.016, 5)) * .7 + .10, 0, 1)
         vein = np.exp(-(nz(.030, 71, 2) / .07) ** 2) * smooth(-.3, .8, nz(.05, 73)); blood -= .05 * vein; pig += .05 * vein
-    c = lin(base) * np.exp(-(np.clip(pig, -.2, 2)[..., None] * MEL + np.clip(blood, -.25, 1.2)[..., None] * BLOOD)); c = c * (np.asarray(c1) ** 2.2); dirt = np.clip(dirt, 0, 1) * s.DUST; c = c * (1 - dirt[..., None]) + lin(np.array([.42, .315, .235])) * dirt[..., None]; ro += .30 * dirt
+    c = lin(base) * np.exp(-(np.clip(pig, -.2, 2)[..., None] * MEL + np.clip(blood, -.25, 1.2)[..., None] * BLOOD)); c = c * (np.asarray(c1) ** 2.2)
+    if s.CHEEK is not None:     # the photographs are of other people: the cheek gets its colour, all the rest goes along
+        if face and not hasattr(s, '_warm'): s._warm = lin(s.CHEEK) / np.median(c[cheek], 0); print('warmer by', np.round(s._warm, 2), flush=True)
+        c = c * s._warm
+    dirt = np.clip(dirt, 0, 1) * s.DUST; c = c * (1 - dirt[..., None]) + lin(np.array([.42, .315, .235])) * dirt[..., None]; ro += .30 * dirt
     if face: hz = s.hairline(P) * smooth(.0045, .0085, cKDTree(s.X[:H.N][s.ears()]).query(q, workers=4)[0].reshape(sh)); hz *= .88 - .22 * smooth(.6, .95, -N[..., 1]); c = lin(np.clip(c, 0, 1) ** (1 / 2.2) * (1 - hz[..., None]) + np.array(s.SCALP) * hz[..., None]); ro += .1 * hz; h *= 1 - hz
     return np.clip(c, 0, 1) ** (1 / 2.2), h, np.clip(ro, .28, .95)
 def piece(s, name, keep, crop, size, F, face, out):
@@ -84,5 +88,5 @@ if __name__ == '__main__':
     name = sys.argv[sys.argv.index('--') + 1]; sp = importlib.util.spec_from_file_location(name, f'{R}/tools/characters/people/{name}.py'); mod = importlib.util.module_from_spec(sp); sp.loader.exec_module(mod); s = getattr(mod, name.capitalize())(); out = os.environ.get('OUT') or f'{R}/art/heroes/{name}/new'; os.makedirs(out, exist_ok=True); t = time.time()
     F = fields(s); print(f'fields {time.time() - t:.0f} s', flush=True); Q = int(os.environ.get('SIZE', 2048)); C = s.X[s.q].mean(1); n = s.J['neck01'][0]; keep = (s.bones('head')[s.q].mean(1) > .5) | ((C[:, 2] > n[2] - .035) & (np.abs(C[:, 0]) < .11) & (s.bones('upperarm01.L', 'upperarm01.R')[s.q].mean(1) < .05)); J = {}
     J['skin_head'] = piece(s, 'skin_head', keep, mod.FACEBOX if hasattr(mod, 'FACEBOX') else (.755, .145, 1., .845), (Q * 2, Q * 3 // 4), F, True, out); print(f'face {time.time() - t:.0f} s', flush=True)
-    for L, bare in zip('RL', getattr(mod, 'BARE', ('wrist.R', 'upperarm02.L'))): J['skin_hand_' + L] = piece(s, 'skin_hand_' + L, s.bones(bare)[s.q].mean(1) > .5, (0., 0., 1., 1.), {'R': (Q * 3 // 4, Q * 3 // 4), 'L': (Q * 3 // 2, Q // 2)}[L], F, False, out)
+    for L, bare in zip('RL', s.SHOWS): J['skin_hand_' + L] = piece(s, 'skin_hand_' + L, s.bones(bare)[s.q].mean(1) > .5, (0., 0., 1., 1.), (Q * 3 // 4, Q * 3 // 4) if bare.startswith('wrist') else (Q * 3 // 2, Q // 2), F, False, out)
     json.dump(J, open(f'{out}/skin.json', 'w')); print(f'done {time.time() - t:.0f} s', J, flush=True)

@@ -6,7 +6,7 @@ TAN = np.array([.815, .690, .590])
 FACE = {'head/head-square': .10, 'head/head-oval': .45, 'chin/chin-prominent-incr': .12, 'chin/chin-bones-incr': .28, 'chin/chin-height-incr': .15, 'cheek/l-cheek-bones-incr': .55, 'cheek/l-cheek-volume-decr': .50, 'head/head-fat-decr': .25, 'nose/nose-hump-incr': .28, 'nose/nose-trans-out': .10, 'nose/nose-point-up': .1,
         'eyebrows/eyebrows-trans-down': .25, 'eyebrows/eyebrows-trans-forward': .25, 'eyes/l-eye-height2-decr': .28, 'eyes/l-eye-scale-incr': .34, 'mouth/mouth-scale-horiz-incr': .20, 'mouth/mouth-lowerlip-volume-incr': .35, 'mouth/mouth-upperlip-volume-incr': .30, 'mouth/mouth-angles-down': .04, 'neck/neck-scale-horiz-incr': .08, 'torso/torso-vshape-incr': .35, 'armslegs/l-lowerarm-muscle-incr': .5, 'armslegs/l-upperarm-muscle-incr': .4, 'armslegs/l-hand-scale-incr': .10}
 class Rhea(Person):
-    SKIN = (('young_caucasian_female', .62), ('middleage_caucasian_female', .38)); TONE = TAN
+    SKIN = (('young_caucasian_female', .62), ('middleage_caucasian_female', .38)); TONE = TAN; MOLES = ((.047, -.062, .0009), (-.021, -.098, .0007), (-.055, .012, .0006), (.030, -.128, .0011))
     def __init__(s): super().__init__('rhea', 'female', ('young', 'old', .12), 'caucasian', 'maxmuscle', 'averageweight', FACE, 1.85)
     def features(s, c, h, ro, dirt, u, v, d, front, P, N, there, per, n1, size):
         red = d(0, -.038, .013, .012) * .8 + d(.042, -.035, .024, .016) * .75 + d(-.042, -.035, .024, .016) * .75 + d(0, .05, .05, .02) * .25; c = c * (1 - red[..., None] * np.array([.02, .15, .17]))   # sun on the nose and the cheeks

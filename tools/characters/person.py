@@ -42,6 +42,9 @@ def skin_mat(name, size, s, face=False):
 class Person(Figure):
     """somebody with a face. What is their own: SKIN (which painted skins, mixed how), TONE (the colour one sees), PALE (how light), DUST, SCALP, BROW (picture, colour), features() for what only this face has, hairline(), hair()"""
     PALE = .84; DUST = .42; SCALP = (.085, .060, .046); BROWS = 'eyebrow001'; BROW = (.045, .032, .024); LASHES = 'eyelashes01'; TEETH = 'teeth_base'
+    # for the skin and the eyes (skins.py, eyeballs.py): which bones the bare arms begin at; the colour a cheek has in the end (None: what TONE makes of the photographs); how deep the lines of the forehead and the eyes are (0 a child, 1 somebody of thirty-two, 2 old);
+    # moles (to her left, up from between the eyes, how wide, in metres); the eye: colour inside, outside, its dark ring (linear light), and whose lids (caucasian, asian, african)
+    SHOWS = ('wrist.R', 'upperarm02.L'); CHEEK = None; LINES = 1.; MOLES = (); EYE = dict(inner=(.230, .108, .036), outer=(.092, .038, .014), rim=(.030, .016, .010), race='caucasian')
     def __init__(s, *a, **k): super().__init__(*a, **k); s.eyes = np.array([s.J['eye.L'][0], s.J['eye.R'][0]])
     def ears(s):
         """which points of the body are ear"""
@@ -50,6 +53,12 @@ class Person(Figure):
             for k in H.shapes('ear-wing-incr'): Q = np.zeros_like(H.P0); H._shape(Q, k, 1.); d = np.linalg.norm(Q[:H.N], axis=1); e |= d > .30 * d.max()
             s._ear = e
         return s._ear
+    PLACES = (-54, -63.6, -74.4, -82.4, -115.5), 28.3     # under the nose, upper lip, between the lips, lower lip, chin (mm below the eyes), and how far out a corner of the mouth is, on the face skins.py was written for
+    def places(s, u, v):
+        """(u, v) in metres from between the eyes, stretched so that nose, mouth and chin lie where PLACES has them, whatever face it is. Needs s.L, the 68 places of a scanned head; without it nothing is changed"""
+        if not hasattr(s, 'L'): return u, v
+        m = s.eyes.mean(0); z = lambda *i: (np.mean([s.L[j][2] for j in i]) - m[2]) * 1000; w = [z(33), z(51), z(62, 66), z(57), z(8)]; mx = abs(s.L[48][0] - s.L[54][0]) * 500; W, cx = s.PLACES; v1 = v * 1000; k = smooth(-50, -60, v1); v2 = np.interp(v1, [w[4] - 100, *w[::-1], 0, 200], [W[4] - 100, *W[::-1], 0, 200]); x = np.abs(u) * 1000
+        return np.sign(u) * (x * (1 - k) + np.interp(x, [0, mx, mx + 18, 300], [0, cx, cx + 18, 300]) * k) / 1000, v2 / 1000
     def features(s, c, h, ro, dirt, u, v, d, front, P, N, there, per, n1, size): return c, h, ro, dirt
     def eye(s, a): return a
     def teeth(s, V): return V
@@ -62,10 +71,9 @@ class Person(Figure):
             if z == 'eyelashes': a = s.lash(a)
             if z == 'eyebrows': a[..., :3] = a[..., :3] * .30 + np.array(s.BROW); a[..., 3] = np.clip(a[..., 3] * 1.7, 0, 1)
             m = H.material(z, picture(z, a), r, alpha=al); p = H._mesh(z, s.to(V), Q, uv, [m]); H.bind(p, (s.w[rf] * np.abs(pw)[..., None]).sum(1), s.rig); s.parts.append(p)
-    def hands(s, bare=('wrist.R', 'upperarm02.L')):
+    def hands(s):
         """the skin that shows, from these bones down"""
-        C = s.X[s.q].mean(1)
-        for L in 'LR': a = s.bones(next(b for b in bare if b.endswith(L)))[s.q].mean(1) > .5; o = s.skin('hand_' + L, a, skin_mat('skin_hand_' + L, (1024, 1024), s), (1024, 1024))
+        for L in 'LR': a = s.bones(next(b for b in s.SHOWS if b.endswith(L)))[s.q].mean(1) > .5; o = s.skin('hand_' + L, a, skin_mat('skin_hand_' + L, (1024, 1024), s), (1024, 1024))
     def cordring(s, o):
         G = []; q = np.linspace(0, 2 * np.pi, 21); T = np.array([-.35, .55, -.75]); T /= np.linalg.norm(T); X = np.cross(T, [0, 0, 1.]); X /= np.linalg.norm(X); Y = np.cross(T, X)
         for t in np.linspace(-.008, .008, 20): rr = .0135 + .0014 * np.abs(np.cos(t / .016 * np.pi * 4)); G.append(o + T * t + np.cos(q)[:, None] * X * rr + np.sin(q)[:, None] * Y * rr)

@@ -1,4 +1,4 @@
-# Eyes: how games do it, and the new eyes (a test, only on Rhea)
+# Eyes: how games do it, and how they are made here
 
 "The eyes look kinda lifeless" (the owner). They were a photograph on a ball that never moved: no depth, nothing mirrored in the shade, no blink, always straight ahead.
 
@@ -17,8 +17,10 @@
 **Lids** ("If you need to, do research on eyelid animations", the owner). These pages could not be opened from here, only what a search says of them, so take the numbers as a starting point: the lower lid hardly rises in a blink, it slides 3 to 5 mm towards the nose (Doane 1980, as told in [a review of blinking](https://rua.ua.es/dspace/bitstream/10045/16281/3/RevisadoJMO2.pdf) or one like it); "soft eyes": the upper lid stays with the eye as it looks up and down, the lower one drops a little when it looks down ([SmartBody](https://smartbody.ict.usc.edu/HTML/documentation/SB/Configuring-Soft-Eyes_9306333.html), [Softimage](https://download.autodesk.com/global/docs/softimage2014/en_us/files/face_tune_eyes_TuningtheEyelids.htm)); the skin of the lid folds under when the eye opens ([Bermano and others 2015](https://studios.disneyresearch.com/wp-content/uploads/2019/03/EyeLidCapture_1.pdf)).
 
 ## How it is made here
-- `tools/characters/eyeballs.py <name>` measures the balls under the lids and writes `art/heroes/<name>/new/`: `eyes.json`, `eye_c.webp` (iris and white, painted by sums: `LOOK` holds each person's colours), `eye_o.webp` (what each spot of the ball sees between the lids), `lids.bin` (how the points of face and lashes go when she blinks, and which belong to the lower lid: seven numbers a point).
+- `tools/characters/eyeballs.py <name>` measures the balls under the lids and writes `art/heroes/<name>/new/`: `eyes.json`, `eye_c.webp` (iris and white, painted by sums: `EYE` in each person's script holds the colours; darker than one thinks, or they glow), `eye_o.webp` (what each spot of the ball sees between the lids), `lids.bin` (how the points of face and lashes go when she blinks, and which belong to the lower lid: seven numbers a point).
 - `LIDS=1 node tools/characters/game.mjs <name>` then packs `new/body.gz`: the same body, but round the eyes no point is left out. In the ordinary one too few are left, and a closing lid falls into pieces. After every change of the figure run `skins.py`, `eyeballs.py` and this again.
 - A closed lid is no fold any more: `skin2.js` takes the shadow of the fold off it as it closes (`vLi`).
 - `js/view/eyeball.js`: the ball and its light. `js/view/gaze.js`: how eyes move, sums only, `tests/gaze.mjs`.
+- A scanned face has narrower lids, and they are not always in the middle of the ball: `tilt` in `eyes.json` turns the ball so that straight ahead is where the iris stands right.
+- What of a person is written into a shader has to be in its `customProgramCacheKey`, or the second hero blinks with the first one's lids.
 - `whole.js` hangs the balls on the head, hides the old ones, and tells `Gaze` what she turns to: eyes first, then the head, and while it turns they stay on it.

@@ -9,7 +9,6 @@ import numpy as np; from mathutils import Vector; from mathutils.bvhtree import 
 import human as H
 PUPIL = .34      # how much of the iris the pupil takes in the picture
 WIDE = 1.12      # the picture of the ball goes this much further than the ball
-LOOK = {'rhea': dict(inner=(.230, .108, .036), outer=(.092, .038, .014), rim=(.030, .016, .010), race='caucasian'), 'idris': dict(inner=(.30, .20, .075), outer=(.135, .125, .055), rim=(.022, .018, .010), race='caucasian')}
 G = lambda V: np.stack([V[..., 0], V[..., 2], -V[..., 1]], -1)     # as the game has it: x to her left, y up, z ahead
 def ball(s):
     """the ball under the old eyes: middle, radius, how far the dome stands out, how wide the iris is (m)"""
@@ -75,7 +74,7 @@ def between(s, m, r, tree, n=96):
     return o
 EDGE = []     # the edges of the open lids, as sums of x (mm from the middle of the ball)
 if __name__ == '__main__':
-    name = sys.argv[sys.argv.index('--') + 1]; sp = importlib.util.spec_from_file_location(name, f'{R}/tools/characters/people/{name}.py'); mod = importlib.util.module_from_spec(sp); sp.loader.exec_module(mod); s = getattr(mod, name.capitalize())(); out = os.environ.get('OUT') or f'{R}/art/heroes/{name}/new'; os.makedirs(out, exist_ok=True); L = LOOK[name]
+    name = sys.argv[sys.argv.index('--') + 1]; sp = importlib.util.spec_from_file_location(name, f'{R}/tools/characters/people/{name}.py'); mod = importlib.util.module_from_spec(sp); sp.loader.exec_module(mod); s = getattr(mod, name.capitalize())(); out = os.environ.get('OUT') or f'{R}/art/heroes/{name}/new'; os.makedirs(out, exist_ok=True); L = s.EYE
     B = ball(s); X = G(s.X[:H.N]); T = np.concatenate([s.q[:, [0, 1, 2]], s.q[:, [0, 2, 3]]]); tree = BVHTree.FromPolygons(X.tolist(), T.tolist()); Pc = move(s.P, L['race'])
     O = [between(s, m, r, tree) for m, r, t in B]; pts = []; hq = s.q[s.bones('head')[s.q].mean(1) > .5]
     for a, b in [(finer(s, s.X[:H.N], hq), finer(s, s.X[:H.N] + s.to(Pc)[:H.N] - s.to(s.P)[:H.N], hq))] + [(s.to(H.proxy('eyelashes_' + s.LASHES, s.P)[0]), s.to(H.proxy('eyelashes_' + s.LASHES, Pc)[0]))]:
@@ -87,4 +86,5 @@ if __name__ == '__main__':
             k = a[:, 0] * sd > 0; x, y, z = ((a[k] - m) * 1000).T; X = np.clip(x, -13, 13); line = np.polyval(e[1][::-1], X); w = smooth(1.6, .2, y - line) * smooth(-13., -1.5, y - line) * smooth(17., 11., np.abs(x)) * (z > 4); low_[k] = w; b[k, 0] -= sd * .0028 * w * smooth(10., 1., sd * x)
         pts.append(np.hstack([a, b - a, low_[:, None]])); print('lids', len(a), 'furthest', round(np.linalg.norm(b - a, axis=1).max() * 1000, 1), 'mm', flush=True)
     np.concatenate(pts).astype('<f4').tofile(f'{out}/lids.bin'); save = lambda a, f, **o: Image.fromarray(np.round(np.clip(a, 0, 1) * 255).astype(np.uint8)).save(f'{out}/{f}.webp', method=6, **o)
-    save(np.hstack([iris(L), white()]) ** (1 / 2.2), 'eye_c', quality=92); save(np.hstack(O), 'eye_o', lossless=True); json.dump({'at': [np.round(m, 6).tolist() for m, r, t in B], 'r': round(float(np.mean([b[1] for b in B])), 6), 'top': round(float(np.mean([b[2] for b in B])), 6), 'iris': .0060, 'pupil': PUPIL, 'edge': EDGE, 'wide': WIDE}, open(f'{out}/eyes.json', 'w')); print(open(f'{out}/eyes.json').read())
+    mid = np.mean([(e[0][0] + e[1][0]) / 2 for e in EDGE]) + 1.64; tilt = round(float(np.arcsin(-mid / 1000 / B[0][1])), 4) if abs(mid) > .5 else 0     # where the iris has to stand to look straight ahead out of these lids (Rhea's eyes were right: a millimetre and a half above the middle)
+    save(np.hstack([iris(L), white()]) ** (1 / 2.2), 'eye_c', quality=92); save(np.hstack(O), 'eye_o', lossless=True); json.dump({'at': [np.round(m, 6).tolist() for m, r, t in B], 'r': round(float(np.mean([b[1] for b in B])), 6), 'top': round(float(np.mean([b[2] for b in B])), 6), 'iris': .0060, 'pupil': PUPIL, 'edge': EDGE, 'wide': WIDE, 'tilt': tilt}, open(f'{out}/eyes.json', 'w')); print(open(f'{out}/eyes.json').read())

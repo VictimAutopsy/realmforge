@@ -1,6 +1,6 @@
-# Skin: how games do it, and the new skin (a test, only on Rhea)
+# Skin: how games do it, and how it is made here
 
-The old skin is untouched (`js/view/skin.js`, `art/heroes/<name>/skin_*`). The new one is chosen in Settings › Skin and eyes (test), together with the new eyes (docs/eyes.md). Off is how everybody starts.
+Everybody whole has it since version 30 (the owner: "Yes, go ahead"), together with the new eyes (docs/eyes.md). The old skin is kept (`js/view/skin.js`, `art/heroes/<name>/skin_*`) and can be chosen in Settings › Skin and eyes; ask the owner before throwing it away.
 
 ## What was wrong with the old one
 - The face had 430 × 780 dots of a picture 2048 wide: the picture is laid out for the whole body. No pore fits into that; what looked rough was a photograph's noise turned into bumps.
@@ -22,4 +22,5 @@ The old skin is untouched (`js/view/skin.js`, `art/heroes/<name>/skin_*`). The n
 
 ## What cost time
 - No light from above in the shade and a face looks like clay. three.js gives skin no shine from the sky; `skin2.js` adds it. Not where hair grows: dark skin under hair turned grey.
+- A new person needs `CHEEK` (the colour a cheek ends up with), `LINES`, `MOLES` and `EYE` (`Person` in `person.py`); `places` stretches the face so that oily, red and lined places lie right on anybody. The photographs are of other people: without `CHEEK` Idris came out pale and yellow. Judge the colour in the game's light, not in the picture.
 - Scars and freckles are given by each person's own `features()`, made for the old skin: taken over at .8 of their strength, their bumps at .16.
