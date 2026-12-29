@@ -2,10 +2,10 @@
 import os, json, numpy as np, bpy, human as H, figure as Fg
 from figure import *
 from wear import *
-from hair import Groom, WIDE
+from hair import Groom, M
 from drape import drape, flat, pipe, grid
 import wear as We
-HAIR = (.345, .235, .172); CHAR = (.188, .181, .178); RUST = (.300, .095, .078); LINEN = (.50, .43, .335); LEA = (.190, .118, .078); WOOL = (.205, .178, .148); BRONZE = (.42, .31, .165); TEAL = np.array([.30, .52, .47])
+HAIR = (.330, .245, .190); CHAR = (.188, .181, .178); RUST = (.300, .095, .078); LINEN = (.50, .43, .335); LEA = (.190, .118, .078); WOOL = (.205, .178, .148); BRONZE = (.42, .31, .165); TEAL = np.array([.30, .52, .47])
 TAN = np.array([.815, .690, .590]); r_ = np.random.default_rng
 FACE = {'head/head-square': .10, 'head/head-oval': .45, 'chin/chin-prominent-incr': .12, 'chin/chin-bones-incr': .28, 'chin/chin-height-incr': .15, 'cheek/l-cheek-bones-incr': .55, 'cheek/l-cheek-volume-decr': .50, 'head/head-fat-decr': .25, 'nose/nose-hump-incr': .28, 'nose/nose-trans-out': .10, 'nose/nose-point-up': .1,
         'eyebrows/eyebrows-trans-down': .25, 'eyebrows/eyebrows-trans-forward': .25, 'eyes/l-eye-height2-decr': .28, 'eyes/l-eye-scale-incr': .34, 'mouth/mouth-scale-horiz-incr': .20, 'mouth/mouth-lowerlip-volume-incr': .35, 'mouth/mouth-upperlip-volume-incr': .30, 'mouth/mouth-angles-down': .04, 'neck/neck-scale-horiz-incr': .08, 'torso/torso-vshape-incr': .35, 'armslegs/l-lowerarm-muscle-incr': .5, 'armslegs/l-upperarm-muscle-incr': .4, 'armslegs/l-hand-scale-incr': .10}
@@ -68,30 +68,22 @@ class Rhea(Figure):
         C = s.X[s.q].mean(1)
         for L in 'LR': a = s.bones(f'wrist.{L}' if L == 'R' else f'upperarm02.{L}')[s.q].mean(1) > .5; o = s.skin('hand_' + L, a, skin_mat('skin_hand_' + L, (1024, 1024), s), (1024, 1024))
     def hair(s):
-        """every strand has its root in the skin (tools/characters/hair.py): swept from a parting, tied low, a few come loose"""
-        tie = s.J['head'][0] * [0, 1, 1] + [0, .098, .020]; g = Groom(s, s.hairline, tie, part=.014, colour=HAIR); g.cap()
-        g.grow(400, (0, 1), .50, .55, .001, cols=3, a=.93)                                                  # the full ones underneath, only where hair is thick
-        g.grow(110, (2, 3), .35, .40, ear=.030, a=.6); g.grow(520, (5, 5, 5, 6), .25, .10, part=(.45, .95), push=.5, free=0., ear=.022, a=.25, steps=9, roll=3.)   # close round the ear
-        g.grow(780, (1, 2, 2, 3), .78, 1.30, .0022, a=.90)                                                  # locks
-        g.grow(260, (3, 4, 4), .45, 1.1, .0015, a=.55, mid=.034); g.grow(300, (5, 5, 6), .40, 1., .002, a=.12, mid=.040)                                            # enough of them at the parting
-        g.grow(560, (3, 4, 4), .55, .9, .0015, a=.40, b=.95)                                                # it thins out towards the edge: fewer hairs, not shorter ones
-        g.grow(620, (5, 5, 6), .45, .7, .0015, a=.08, b=.80); g.grow(520, (5, 6, 6), .10, .30, .001, part=(.10, .40), a=.03, b=.55, steps=6, scale=.8)
-        g.grow(300, (4, 5, 6), .30, 1.6, .0065, part=(.5, 1.), a=.7, roll=40., steps=20)                              # single hairs out of line
-        # beside the face
-        A, B = (4, 5, 5, 6), (5, 6, 6)
-        g.strand([(-.018, .020, .066), (-.036, .000, .062), (-.056, .012, .036), (-.066, .026, .000), (-.068, .036, -.045), (-.060, .038, -.082)], 6, .0100, A); g.strand([(-.034, .024, .060), (-.050, .014, .050), (-.064, .026, .022), (-.071, .038, -.020), (-.074, .046, -.066)], 5, .0110, B); g.strand([(-.010, .016, .066), (-.020, -.006, .060), (-.040, .000, .040), (-.053, .012, .012), (-.058, .022, -.018)], 4, .0060, B)
-        g.strand([(.022, .020, .066), (.040, .002, .060), (.060, .016, .032), (.070, .030, -.006), (.073, .040, -.055), (.066, .040, -.100)], 6, .0100, A); g.strand([(.040, .028, .056), (.056, .020, .044), (.069, .034, .010), (.077, .046, -.034), (.080, .050, -.080)], 5, .0120, B); g.strand([(.012, .016, .066), (.022, -.004, .058), (.030, -.004, .040), (.034, -.002, .026)], 3, .0060, B)
-        for sd in (-1, 1): g.strand([(sd * .060, .118, .018), (sd * .074, .124, -.022), (sd * .079, .118, -.060), (sd * .080, .110, -.105)], 9, .0100, B)
-        s.tail(tie, g); hd = np.zeros(len(s.B)); hd[s.B.index('head')] = 1; bk = np.zeros(len(s.B)); bk[s.B.index('spine01')] = 1
-        def w(name, V): k = smooth(tie[2] - .02, tie[2] - .20, V[:, 2])[:, None] if name == 'tail' else np.zeros((len(V), 1)); return hd * (1 - k) + bk * k
-        g.done(w)
-    def tail(s, tie, g):
-        """bound low with a cord and otherwise left alone: uneven, over the back of her right shoulder, so that it is seen beside her neck from the front too"""
-        r = g.r; P, N, K = [], [], []; o = tie + [-.004, .008, .002]; u = np.linspace(0, 1, 14); G_ = [(r.uniform(0, 6.28), r.uniform(.2, 1), r.uniform(.8, 1.15), r.uniform(0, 6.28)) for _ in range(16)]; way = o + np.stack([-.092 * u ** 1.05, .020 * np.sin(np.minimum(u * 5, 1.57)) - .010 * u, .010 * np.sin(np.minimum(u * 7, 3.14)) - .2 * u ** 1.25], 1)
-        for i in range(260):
-            q_ = G_[i % 16]; big = i < 150; a = q_[0] + r.normal(0, .35); k = np.clip(q_[1] + r.normal(0, .15), .05, 1.1); ln = (.200 if big else r.uniform(.09, .215)) * q_[2] * r.uniform(.85, 1.06); w_ = r.uniform(.002, .007) * (1 if big else 2.); d = np.array([np.cos(a), .75 * np.sin(a), 0])
-            sp = .0085 + .024 * np.sin(np.minimum(u * 2.6, 2.1)) + (.004 * u if big else .022 * u); q = o + np.stack([-.092 * u ** 1.05, .020 * np.sin(np.minimum(u * 5, 1.57)) - .010 * u, .010 * np.sin(np.minimum(u * 7, 3.14)) - ln * u ** 1.25], 1) + d * (sp * k)[:, None] + np.stack([w_ * u * np.sin(u * 5 + q_[3]), .6 * w_ * u * np.sin(u * 4 + q_[3]), 0 * u], 1); q[0] = o + d * .007; q[:, 1] = np.maximum(q[:, 1], np.interp(q[:, 2], [1.40, 1.55, 1.64, 1.70], [.112, .098, .074, .0])); P.append(q); N.append(np.tile(d + [-.1, .15, .1], (14, 1))); K.append(r.choice((1, 2, 3)) if big else r.choice((3, 4, 5, 6)))
-        way[:, 1] = np.maximum(way[:, 1], np.interp(way[:, 2], [1.40, 1.55, 1.64, 1.70], [.112, .098, .074, .0])); g.tail_ = (o, way); K = np.array(K); g.put(P, N, WIDE[K] * r.uniform(.75, 1.05, len(K)), K, 2, 20., 'tail')
+        """every hair a strand of its own (tools/characters/hair.py): swept from a parting, tied low, a few come loose"""
+        tie = s.J['head'][0] * [0, 1, 1] + [0, .098, .040]; g = Groom(s, s.hairline, tie, part=.014, colour=HAIR); r = g.r; g.cap()
+        et, ef = g.EX[:,2].max(), g.EX[:,1].min(); burn=lambda p: smooth(ef+.012,ef-.004,p[:,1])*smooth(et+.022,et-.004,p[:,2])*(np.abs(p[:,0])>.045); keep=lambda p,l: r.random(len(p))>burn(p)*1.05
+        g.comb(20000, hi=.50, where=keep); g.comb(700, lo=.02, hi=.5, where=lambda p,l: (burn(p)>.35)&(g.Et.query(p)[0]>.012), part=(.08,.16), height=.003, push=.2, width=(.00006,.0001), levels=((60,.4,.1),), lift=.001); g.comb(3200, lo=.05, hi=.5, where=lambda p,l: (l<.95)&(np.abs(p[:,0]-.014)<.045)&(p[:,1]<g.m[1]+.06), height=.009)
+        g.comb(2200, lo=.02, hi=.22, where=lambda p,l: (l<.6)&(burn(p)<.4), part=(.12,.5), height=.004, width=(.00006,.00009), levels=((300,.4,.2),), lift=.002, tone=.15)
+        g.comb(340, height=.013, part=(.45,1.), lift=.006, frizz=.0006, levels=((90,.2,.2),), width=(.00008,.00012), tone=.1)
+        L=g.lock; near_=dict(root=.0045, spread=.0022, tip=.0006); thin=dict(root=.003, spread=.0016, tip=.0008, width=(.00009,.00013))
+        L([(-.020, .024, .066), (-.038, .004, .064), (-.058, .012, .038), (-.069, .024, .002), (-.071, .034, -.042), (-.062, .034, -.086)], 150, **near_); L([(-.036, .026, .060), (-.052, .014, .050), (-.067, .026, .020), (-.075, .038, -.020), (-.077, .044, -.062)], 45, **thin)
+        L([(.024, .024, .066), (.042, .004, .062), (.062, .016, .034), (.073, .028, -.004), (.076, .037, -.052), (.066, .036, -.104)], 170, **near_); L([(.030, .022, .064), (.050, .010, .054), (.068, .024, .022), (.078, .036, -.018), (.078, .042, -.074)], 60, **thin); L([(.044, .030, .055), (.060, .022, .040), (.073, .036, .006), (.081, .046, -.036), (.083, .050, -.080)], 30, **thin)
+        for sd in (-1, 1): L([(sd * .060, .118, .018), (sd * .074, .124, -.022), (sd * .080, .118, -.060), (sd * .078, .108, -.105)], 60, **thin)
+        # the tail: long, down to the small of her back (the owner: "longer hair like lara croft"). It falls back from the cord, lies on the armour between her shoulders and hangs straight from there
+        n = 10500; u = np.linspace(0, 1, M) ** 1.35; o = tie + [-.002, .008, .002]; K = 120; ck = r.integers(0, K, n); a = r.uniform(0, 6.283, K)[ck] + r.normal(0, .22, n); k = np.clip(np.sqrt(r.random(K))[ck] * .92 + r.normal(0, .09, n), .02, 1.1); ln = .53 * r.uniform(.84, 1.06, K)[ck] * np.where(r.random(n) < .16, r.uniform(.45, .9, n), r.uniform(.90, 1.02, n))
+        z = o[2] + .012 * np.sin(np.minimum(u * 16, 3.14)) - ln[:, None] * u; mid = np.interp(z, [1.15, 1.42, 1.50, 1.58, 1.65, 1.70, o[2]], [.121, .121, .114, .104, .096, .084, o[1]]); x = o[0] - .048 * smooth(0, .75, u)[None] + .010 * np.sin(u * 5.2)[None]; sp = (.0080 + .0290 * smooth(0, .22, u)) * (1 - .62 * smooth(.45, 1.02, u)); Q = np.stack([x + (np.cos(a) * k)[:, None] * sp, mid + .62 * (np.sin(a) * k)[:, None] * sp, z], -1)
+        w = g.wave(K, M, 3.0)[ck] * .0042 * u[None, :, None] ** .8 + g.wave(n, M, 2.6) * .0009 * u[None, :, None] ** .6; Q[..., 0] += w[..., 0]; Q[..., 1] += w[..., 1] * .7; Q[:, 0] = o + np.stack([np.cos(a), .75 * np.sin(a), 0 * a], 1) * .0085 * np.sqrt(k)[:, None]; back = np.interp(Q[..., 2], [1.10, 1.14, 1.22, 1.30, 1.38, 1.46, 1.54, 1.62, 1.66, 1.70], [.082, .056, .058, .075, .096, .095, .074, .062, .020, .0]); Q[..., 1] = np.maximum(Q[..., 1], back + .004 + k[:, None] * .004); Q[:, 1:] = ND.gaussian_filter1d(Q, .9, axis=1, mode='nearest')[:, 1:]; g.put_(Q, np.ones(n), r.uniform(.00010, .00015, n), r.normal(0, .09, K)[ck], 1.)
+        s.cordring(o); g.look(); g.write('rhea')
+    def cordring(s, o):
         G = []; q = np.linspace(0, 2 * np.pi, 21); T = np.array([-.35, .55, -.75]); T /= np.linalg.norm(T); X = np.cross(T, [0, 0, 1.]); X /= np.linalg.norm(X); Y = np.cross(T, X)
         for t in np.linspace(-.008, .008, 20): rr = .0135 + .0014 * np.abs(np.cos(t / .016 * np.pi * 4)); G.append(o + T * t + np.cos(q)[:, None] * X * rr + np.sin(q)[:, None] * Y * rr)
         I = np.arange(20 * 21).reshape(20, 21); F = np.stack([I[:-1, :-1], I[1:, :-1], I[1:, 1:], I[:-1, 1:]], -1).reshape(-1, 4); s.add('cord', np.array(G).reshape(-1, 3), F, np.zeros((420, 2)) + .5, s.cordmat(), bone='head')

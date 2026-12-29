@@ -1,0 +1,66 @@
+// Hair whose every strand is a curve of its own (tools/characters/strands.py makes the file). A strand is a ribbon that always turns to the eye. Hair is thinner than a dot of the screen. Leaving out dots at random looks like static (the owner saw it at once), so whole strands go instead: the finer they get, the fewer, each a dot wide and unbroken.
+// Light: single strands after Marschner, in Karis's short form. Between the strands: the number of hairs towards the sun is counted through a small volume of how dense the hair is (as Unreal, Frostbite and TressFX do in their ways),
+// so shade comes softly with depth, and light that went through other hair takes on its colour (after Zinke's dual scattering, much shortened).
+import * as THREE from 'three';
+const W = 2048, V = `
+uniform highp sampler2D uP; uniform sampler2D uS; uniform highp sampler3D uD; uniform vec4 uK; uniform vec3 uLo, uHi, uSun; uniform mat4 uHead, uTail; uniform vec2 uView;
+varying vec3 vT; varying vec4 vH; varying vec3 vK;
+vec4 pt(int s, int k) { int i = s * int(uK.x) + k; return texelFetch(uP, ivec2(i % ${W}, i / ${W}), 0); }
+vec3 bend(vec3 p, float w) { vec3 q = uLo + p * (uHi - uLo); return mix((uHead * vec4(q, 1.)).xyz, (uTail * vec4(q, 1.)).xyz, w); }
+float dn(vec3 p) { return textureLod(uD, p, 0.).r * uK.z; }
+`,
+  MOVE = `int hs = gl_InstanceID, hk = int(position.y), hl = int(uK.x) - 1; vec4 ha = texelFetch(uS, ivec2(hs % ${W}, hs / ${W}), 0), h1 = pt(hs, hk); float hu = position.y / float(hl), hw = ha.a * smoothstep(.08, .5, hu);
+vec3 hp = bend(h1.xyz, hw), hq = bend(pt(hs, max(hk - 1, 0)).xyz, hw), hr = bend(pt(hs, min(hk + 1, hl)).xyz, hw), ht = normalize(hr - hq + 1e-7); mat3 vm = mat3(viewMatrix); vec3 hv = (viewMatrix * vec4(hp, 1.)).xyz, tv = vm * ht;
+bool ort = projectionMatrix[3][3] == 1.; vec3 side = cross(tv, ort ? vec3(0., 0., 1.) : -normalize(hv)); side = normalize(side + vec3(1e-6)); float dot1 = 2. / (projectionMatrix[1][1] * uView.y) * (ort ? 1. : -hv.z), wd = ha.r * uK.w * uView.x * (hu > .7 ? mix(1., .35, (hu - .7) / .3) : 1.), wr = max(wd, dot1 * uK.y), hk0 = fract(float(hs) * .61803399 + .13), hcov = clamp(wd / wr * 1.5, 0., 1.); wr *= 1. - smoothstep(hcov - .12, hcov + .001, hk0 * .999 * step(hcov, .999));`;
+const F = `
+varying vec3 vT; varying vec4 vH; varying vec3 vK; uniform vec4 uL; uniform vec3 uC, uAf; vec3 hT; vec3 hC; float hI, hO, hN;
+float hG(float b, float t) { return exp(-.5 * t * t / (b * b)) / (2.5066 * b); }
+float hF(float c) { return .0465 + .9535 * pow(1. - c, 5.); }
+vec3 hairBy(vec3 L, vec3 E, vec3 N) {
+  float sL = clamp(dot(hT, L), -1., 1.), sV = clamp(dot(hT, E), -1., 1.), cD = max(cos(.5 * abs(asin(sV) - asin(sL))), .05), VoL = dot(E, L); vec3 Lp = L - sL * hT, Vp = E - sV * hT;
+  float cP = dot(Lp, Vp) * inversesqrt(dot(Lp, Lp) * dot(Vp, Vp) + 1e-4), cH = sqrt(clamp(.5 + .5 * cP, 0., 1.)), j = (hI - .5) * .10, b0 = uL.x * uL.x * (.8 + .4 * hI), n = hN, open = exp(-n * uL.w), b1 = b0 + .05 * min(n, 6.); vec3 S = vec3(0.), R = vec3(0.);
+  float sa = -.0698, sh = 2. * sa * (.9976 * cH * sqrt(max(1. - sV * sV, 0.)) + sa * sV); R += uL.y * hG(b1 * 1.414 * max(cH, .25), sL + sV - sh + j) * .25 * cH * hF(sqrt(clamp(.5 + .5 * VoL, 0., 1.)));
+  { float n1 = 1.19 / cD + .36 * cD, a = 1. / n1, h = cH * (1. + a * (.6 - .8 * cP)), f = hF(cD * sqrt(clamp(1. - h * h, 0., 1.))); R += uL.z * hG(b1 * .5 + .04, sL + sV - .035 + j) * exp(-3.65 * cP - 3.98) * (1. - f) * (1. - f) * pow(hC, vec3(.5 * sqrt(max(1. - h * h * a * a, 0.)) / cD)); }
+  { float f = hF(cD * .5); R += uL.y * 1.5 * hG(b1 * 2., sL + sV - .14 + j) * exp(17. * cP - 16.78) * (1. - f) * (1. - f) * f * pow(hC, vec3(.8 / cD)); }
+  vec3 through = pow(uAf, vec3(n)), K = normalize(mix(normalize(E - hT * sV + 1e-4), N, .4)); float cT = sqrt(max(1. - sL * sL, 0.)), wrap = clamp((dot(K, L) + .6) / 2.56, 0., 1.);
+  S = R * open + hC * RECIPROCAL_PI * cT * (.35 + .65 * wrap * 1.6) * through; return max(S, 0.); }
+void RE_Direct_Hair(const in IncidentLight d, const in vec3 P, const in vec3 N, const in vec3 E, const in vec3 cc, const in PhysicalMaterial m, inout ReflectedLight o) { o.directDiffuse += d.color * hairBy(d.direction, E, N); }
+void RE_IndirectDiffuse_Hair(const in vec3 I, const in vec3 P, const in vec3 N, const in vec3 E, const in vec3 cc, const in PhysicalMaterial m, inout ReflectedLight o) { float s = dot(hT, E); vec3 c = pow(hC, vec3(1. + .35 * (1. - hO))); o.indirectDiffuse += I * (.22 + .78 * hO) * (RECIPROCAL_PI * c * (1.05 + .3 * hI) + .008 * (1. - s * s) * hO); }
+void RE_IndirectSpecular_Hair(const in vec3 rad, const in vec3 I, const in vec3 cr, const in vec3 P, const in vec3 N, const in vec3 E, const in vec3 cc, const in PhysicalMaterial m, inout ReflectedLight o) { o.indirectSpecular += rad * .03 * hO * hO; }
+#undef RE_Direct
+#define RE_Direct RE_Direct_Hair
+#undef RE_IndirectDiffuse
+#define RE_IndirectDiffuse RE_IndirectDiffuse_Hair
+#undef RE_IndirectSpecular
+#define RE_IndirectSpecular RE_IndirectSpecular_Hair
+`;
+
+/** the hair in a file. sun: the light with the shadow. q: how many of the strands (the fewer, the wider). look: rough, shine, through, how fast shade comes, af: what is left of light after one more hair */
+export class Strands {
+  constructor(buf, { sun = null, q = 1, rough = .36, shine = 1, through = 1, shade = .55, af = [.92, .895, .87], colour = null } = {}) {
+    const d = new DataView(buf); if (d.getUint32(0) !== 0x52464841) throw new Error('not a hair file'); const l = d.getUint32(4, true), h = this.h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 8, l))), { n, m } = h, T = n * m, hgt = Math.ceil(T / W); let o = 8 + l;
+    const pos = new Uint16Array(buf.slice(o, o += T * 6)), ao = new Uint8Array(buf, o, T); o += T; const at = new Uint8Array(buf, o, n * 4); o += n * 4; const [gx, gy, gz] = h.grid, vol = new Uint8Array(buf, o, gx * gy * gz), f = new Float32Array(W * hgt * 4);
+    for (let i = 0; i < T; i++) { f[i * 4] = pos[i * 3] / 65535; f[i * 4 + 1] = pos[i * 3 + 1] / 65535; f[i * 4 + 2] = pos[i * 3 + 2] / 65535; f[i * 4 + 3] = ao[i] / 255; }
+    const P = new THREE.DataTexture(f, W, hgt, THREE.RGBAFormat, THREE.FloatType), sh = Math.ceil(n / W), sd = new Uint8Array(W * sh * 4); sd.set(at); const S = new THREE.DataTexture(sd, W, sh), D = new THREE.Data3DTexture(vol, gx, gy, gz); D.format = THREE.RedFormat; D.minFilter = D.magFilter = THREE.LinearFilter; D.unpackAlignment = 1; P.needsUpdate = S.needsUpdate = D.needsUpdate = true;
+    const g = new THREE.InstancedBufferGeometry(), v = [], ix = []; for (let k = 0; k < m; k++) { v.push(-1, k, 0, 1, k, 0); if (k < m - 1) { const a = k * 2; ix.push(a, a + 1, a + 3, a, a + 3, a + 2); } } g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(v.length), 3)); g.setIndex(ix); this.n = n; this.sun = sun;
+    const u = this.u = { uP: { value: P }, uS: { value: S }, uD: { value: D }, uK: { value: new THREE.Vector4(m, 1, h.most, h.wide) }, uLo: { value: new THREE.Vector3(...h.lo) }, uHi: { value: new THREE.Vector3(...h.hi) }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uHead: { value: new THREE.Matrix4() }, uTail: { value: new THREE.Matrix4() }, uView: { value: new THREE.Vector2(1, 800) },
+      uL: { value: new THREE.Vector4(rough, shine, through, shade) }, uC: { value: new THREE.Color(...(colour || h.colour)) }, uAf: { value: new THREE.Vector3(...af) } };
+    const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1 }); mat.onBeforeCompile = s => { Object.assign(s.uniforms, u);
+      s.vertexShader = V + s.vertexShader.replace('#include <beginnormal_vertex>', '\n' + MOVE + `
+vec3 g0 = h1.xyz, gs = uHi - uLo, ge = .006 / gs; float d0 = dn(g0); vec3 gr = vec3(dn(g0 + vec3(ge.x, 0., 0.)) - dn(g0 - vec3(ge.x, 0., 0.)), dn(g0 + vec3(0., ge.y, 0.)) - dn(g0 - vec3(0., ge.y, 0.)), dn(g0 + vec3(0., 0., ge.z)) - dn(g0 - vec3(0., 0., ge.z))); vec3 objectNormal = normalize(mat3(uHead) * (-gr) / uK.z * 8. + (hp - cameraPosition) * -.05 + 1e-5);
+vec3 sl = transpose(mat3(uHead)) * uSun / gs; float cn = 0., st = .0015; for (int i = 0; i < 9; i++) { float s0 = st; st *= 1.45; cn += dn(g0 + sl * (s0 + st) * .5) * (st - s0); }
+vT = tv; vH = vec4(h1.w, 0., cn, 1.); vK = vec3(ha.g * 2. - 1., hu, ha.b);`).replace('#include <begin_vertex>', 'vec3 transformed = hp + transpose(vm) * side * position.x * wr * .5;')
+        .replace('#include <shadowmap_vertex>', '#if NUM_DIR_LIGHT_SHADOWS > 0\nworldPosition.xyz += uSun * .05;\n#endif\n#include <shadowmap_vertex>');
+      s.fragmentShader = s.fragmentShader.replace('#include <lights_physical_pars_fragment>', '#include <lights_physical_pars_fragment>\n' + F)
+        .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
+hT = normalize(vT); hI = vK.z; hO = vH.x; hN = vH.z; float tone = vK.x; hC = clamp(uC * exp(tone * 1.1) * mix(vec3(.72), vec3(1.12, 1.07, 1.02), smoothstep(0., .8, vK.y)), 0., 1.); hC = mix(hC, hC * vec3(1.10, 1., .88), clamp(tone * 1.5 + .2, 0., 1.));`)
+        .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize(vNormal), nonPerturbedNormal = normal;'); }; mat.customProgramCacheKey = () => 'strands';
+    const dm = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide, depthPacking: THREE.RGBADepthPacking }); dm.onBeforeCompile = s => { Object.assign(s.uniforms, u, { uView: this.uShadow }); s.vertexShader = V + s.vertexShader.replace('#include <begin_vertex>', MOVE + 'vec3 transformed = hp + transpose(vm) * side * position.x * wr * .5;'); };
+    this.uShadow = { value: new THREE.Vector2(1, 2048) }; const o3 = this.mesh = new THREE.Mesh(g, mat); o3.customDepthMaterial = dm; o3.frustumCulled = false; o3.castShadow = o3.receiveShadow = true; o3.matrixAutoUpdate = false; this.many(q);
+  }
+  many(q) { this.mesh.geometry.instanceCount = Math.max(1, Math.round(this.n * q)); this.u.uView.value.x = this.uShadow.value.x = q ** -.7; }
+  /** binds it to a loaded figure that still stands as it was made */
+  wear(root) { root.updateMatrixWorld(true); this.b = [this.h.head, this.h.tail].map(n => { const b = root.getObjectByName(n); return [b, b.matrixWorld.clone().invert()]; }); return this; }
+  /** once a picture, after the bones have moved. height: how many dots high the picture is */
+  before(height) { const u = this.u; [u.uHead, u.uTail].forEach((x, i) => x.value.multiplyMatrices(this.b[i][0].matrixWorld, this.b[i][1])); u.uView.value.y = height; if (this.sun) { u.uSun.value.setFromMatrixPosition(this.sun.matrixWorld); u.uSun.value.sub(new THREE.Vector3().setFromMatrixPosition(this.sun.target.matrixWorld)).normalize(); this.uShadow.value.y = this.sun.shadow.mapSize.y; } }
+}
