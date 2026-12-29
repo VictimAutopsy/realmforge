@@ -14,13 +14,14 @@ class Idris(Person):
         """millimetres from between the eyes: to the side, up, back. Stretched so that nose, lips and chin lie where the numbers below have them, whatever face it is"""
         m = s.eyes.mean(0); x, v, y = np.abs(P[..., 0] - m[0]) * 1000, (P[..., 2] - m[2]) * 1000, (P[..., 1] - m[1]) * 1000; M = s.MARK; w = [(s.X[i][2] - m[2]) * 1000 for i in M['at']]; mx = abs(s.X[M['mouth']][0] - m[0]) * 1000; k = smooth(-50, -60, v); v = np.interp(v, [w[4] - 100, *w[::-1], 0, 200], [M['v'][4] - 100, *M['v'][::-1], 0, 200]); return x * (1 - k) + np.interp(x, [0, mx, mx + 18, 300], [0, M['x'], M['x'] + 18, 300]) * k, v, y
     def beard(s, P):
-        """0 to 1, how thick it grows: full on chin and jaw, a few hairs on the cheek, a tuft under the lip; upper(): a thin moustache with a gap in its middle. A little uneven, never in spots, and never on a lip"""
-        x, v, y = s.seen(P); f = P.reshape(-1, 3); n = noise3(f, .012, 31, 3).reshape(x.shape); top = np.interp(y, [-34, -20, 0, 15, 30, 49, 60, 70], [-95, -91, -84, -72, -57, -40, -20, -4]); top = np.where(y < -12, np.interp(x, [0, 10, 18, 26, 33, 40], [-101, -99, -91, -81, -69, -58]), top) + 3 * n
-        cheek = smooth(5, -7, v - top); full = smooth(8, -26, v - top); under = smooth(-8, 5, v - np.interp(y, [-20, 20, 45, 62, 90], [-128, -128, -116, -100, -80])); jaw = cheek * (.45 + .55 * full) * under * smooth(80, 66, y) * smooth(-1.6, .4, .9 - n * .9)
-        tuft = smooth(10, 5, x - .55 * (v + 84.5)) * smooth(-83.5, -86, v) * smooth(-101, -95, v) * (y < 0)
-        no = smooth(.0045, .0110, cKDTree(s.X[:H.N][s.ears()]).query(f)[0].reshape(x.shape)); return np.clip(np.maximum(jaw, tuft * .8) * no, 0, 1)
+        """0 to 1, how thick it grows: full on chin and jaw, fewer and fewer up the cheek, beside the mouth up to the moustache, a tuft under the lip. A little uneven (the Bible), without edges and without holes, and never on a lip"""
+        x, v, y = s.seen(P); f = P.reshape(-1, 3); n = noise3(f, .015, 31, 2).reshape(x.shape); top = np.interp(y, [-34, -20, 0, 15, 30, 49, 60, 70], [-95, -91, -80, -66, -52, -36, -16, 0]); top = np.where(y < -12, np.interp(x, [0, 10, 18, 26, 32, 40], [-99, -96, -88, -78, -66, -58]), top) + 2.5 * n
+        cheek = smooth(9, -20, v - top) ** 1.4; under = smooth(-16, 6, v - np.interp(y, [-20, 20, 45, 62, 90], [-128, -128, -116, -100, -80])); jaw = cheek * under * smooth(84, 62, y) * (.86 + .14 * np.clip(n * 1.5, -1, 1)); lip = smooth(-1.5, -4.5, v - np.interp(x, [0, 8, 15, 22, 29, 31, 33], [-83.0, -82.5, -80.4, -76.5, -71.5, -66, -40]) * (y < 0) - 0 * v)
+        tuft = smooth(11, 3, x - .4 * (v + 86)) * smooth(-84.5, -87, v) * smooth(-104, -96, v) * (y < 0) * .75
+        no = smooth(.0045, .0110, cKDTree(s.X[:H.N][s.ears()]).query(f)[0].reshape(x.shape)); return np.clip(np.maximum(jaw * np.where(y < 0, lip, 1), tuft) * no, 0, 1)
     def upper(s, P):
-        x, v, y = s.seen(P); lo = np.interp(x, [0, 6, 14, 22, 28, 33, 38], [-62.4, -61.8, -62.9, -65.6, -68.6, -76, -84]); hi = np.interp(x, [0, 8, 16, 25, 33, 38], [-55.5, -54.2, -56, -60, -65, -69]); mo = smooth(-.4, 1.4, v - lo) * smooth(1.8, -2., v - hi) * smooth(40, 33, x) * (.55 + .45 * smooth(.5, 5, x)) * (y < 8); return np.clip(mo * 1.2, 0, 1)
+        """his moustache: thinner under the nose, past the corners of the mouth down into the beard"""
+        x, v, y = s.seen(P); lo = np.interp(x, [0, 6, 14, 22, 28, 33, 38], [-63.2, -62.8, -63.6, -66.4, -69.8, -77, -86]); hi = np.interp(x, [0, 8, 16, 25, 33, 38], [-56, -54.6, -55.5, -59, -64, -69]); return np.clip(smooth(-.2, 1.6, v - lo) * smooth(2.0, -3.0, v - hi) * smooth(42, 32, x) * (.40 + .60 * smooth(1, 8, x)) * (y < 8), 0, 1)
     def brow(s, P):
         """along the brow of the scanned face"""
         x, v, y = s.seen(P); mid, bx = s.browline(x); t = (x - bx[0]) / (bx[4] - bx[0]); th = np.interp(t, [-.12, .06, .30, .62, .85, 1.10], [2.4, 4.1, 4.5, 3.8, 2.4, .8]); return smooth(1.0, -.8, np.abs(v - mid) - th) * smooth(-.13, .05, t) * smooth(1.12, .98, t) * (.35 + .65 * smooth(-.05, .30, t)) * (y < 25)
@@ -30,10 +31,10 @@ class Idris(Person):
         """the hairs of his face, each one of them: (places, widths). The skin has the same ones drawn on it"""
         if not hasattr(s, '_fa'):
             m = s.eyes.mean(0); sg = lambda p: np.sign(p[:, 0] - m[0])
-            def down(p): x, v, y = s.seen(p); lip = smooth(-80, -70, v) * (y < 6); return np.stack([sg(p) * (x * .012 + (.35 + .055 * np.minimum(x, 26)) * lip), -.25 + 0 * x, -1. + 0 * x], 1) + np.stack([0 * x, .7 * smooth(20, 60, y), 0 * x], 1) * .6
+            def down(p): x, v, y = s.seen(p); c = smooth(-92, -100, v) * smooth(30, 10, y); lip = smooth(-82, -72, v) * (y < 6); return np.stack([sg(p) * ((.10 + .006 * x) * lip + .02 * np.minimum(x, 30) * lip - .22 * c * np.minimum(x / 15, 1)), .55 * smooth(10, 55, y) - .30 * c, -1. + .35 * lip], 1)    # from the ear down and forward along the jaw's edge, on the chin together, on the lip outwards
             def out(p): x, v, y = s.seen(p); mid = s.browline(x)[0]; return np.stack([sg(p) * np.interp(x, [7, 14, 26], [.25, .8, 1.]), 0 * x, np.interp(x, [7, 14, 30, 57], [1., .55, .10, -.45]) - .10 * (v - mid)], 1)
-            ln = lambda p: (lambda x, v, y: .0030 + .0022 * smooth(-88, -108, v) * smooth(45, 5, y))(*s.seen(p)); s._fa = [stubble(s, 21000, s.beard, down, ln, (.00007, .00011), .26, 5, .20), None, stubble(s, 2300, s.brow, out, (.0045, .0072), (.00005, .00009), .07, 6, .08)]
-            s._fa[1] = stubble(s, 2600, s.upper, down, (.0028, .0046), (.00006, .00010), .20, 8, .14)
+            def ln(p): x, v, y = s.seen(p); return .0045 + .0050 * smooth(-90, -112, v) * smooth(45, 0, y) + .0012 * smooth(-84, -96, v)
+            s._fa = [stubble(s, 95, s.beard, down, ln, (.00011, .00016), .42, 5), stubble(s, 110, s.upper, down, lambda p: .0058 + 0 * p[:, 0], (.00010, .00014), .30, 8, .12), stubble(s, 170, s.brow, out, lambda p: .0066 + 0 * p[:, 0], (.00007, .00011), .10, 6, .07, (6, .35), .05)]; print('beard, lip, brows:', [len(a[0]) for a in s._fa])
         return s._fa
     def lash(s, a): a[int(a.shape[0] * .525):, :, 3] *= .30; return a   # the lower ones: a man's are hardly seen
     def teeth(s, V): return V + [0, .006, -.075]   # his mouth is shut: they would show as white dots between the lips
@@ -49,9 +50,9 @@ class Idris(Person):
         t = np.clip((-z - 40) / 32, 0, 1); crease(x - (19 + 15 * t ** 1.15), 1.6, .16, smooth(-38, -44, z) * smooth(-76, -64, z) * (y < 12) * front)
         # lips: hardly redder than he is, darker above, without a line round them
         up = np.interp(x, [0, 2.5, 7, 17, 28], [-66.4, -65.8, -65.4, -67.6, -70.6]); lo = np.interp(x, [0, 8, 15, 22, 28.5], [-82.8, -82.0, -79.6, -75.8, -71.2]); lip = smooth(-1.1, .9, up - z) * smooth(-1.4, 1.0, z - lo) * smooth(30, 27, x) * (y < -4); top = smooth(-.8, .6, z - np.interp(x, [0, 8, 15, 22, 28.5], [-74.6, -74.0, -73.0, -71.8, -70.8])); co = np.array([.560, .365, .318]) * (1 - top[..., None]) + np.array([.560, .365, .318]) * .97 * top[..., None]; g = noise3(q * [1, .05, .12], .0011, 61, 2).reshape(x.shape)
-        ro = ro - .10 * lip      # their colour is the one of the photographed skin
+        c = mul(c, lip * .6, (.90, .83, .84)); ro = ro - .04 * lip      # their colour is the one of the photographed skin
         ro = ro - .10 * d(0, -.030, .010, .022) - .06 * d(0, .045, .035, .02) - .05 * two(.036, -.018, .012, .008) + .03 * no
-        for (Q, w), dark in zip(s.facial(), (0, 0, .50) if BARE else (.34, .36, .50)): a, b = stubbled(P, there, Q); c = mul(c, b * .50, (.52, .52, .54)); c = c * (1 - a[..., None] * dark) + np.array([.115, .085, .070]) * a[..., None] * dark; ro = ro + .10 * a
+        for (Q, w), dark in zip(s.facial(), (0, 0, .5) if BARE else (.6, .5, .5)): b = stubbled(P, there, Q); c = mul(c, b * dark, (.62, .62, .66)); ro = ro + .06 * b
         return c, h, ro, dirt * .5 * (1 - lip) * (1 - .8 * two(.032, 0, .022, .013))
     def hairline(s, P):
         """1 where hair grows, on the scalp"""
@@ -66,9 +67,12 @@ class Idris(Person):
         return np.clip(o, 0, 1)
     def hair(s):
         """black hair in loose waves, drawn back and tied low behind his head, high over the skull; the tied end is a bunch of curls, and round the face a good many have got away"""
-        if BARE: g = Groom(s, s.hairline, s.eyes.mean(0) + [0, .143, -.022], part=-.006, colour=HAIR, points=48); g.under = (s.WARM * [.60, .60, .62]) ** 2.2; g.short(*s.facial()[2], .04); g.look(); g.write('idris'); return
-        tie = s.eyes.mean(0) + [0, .143, -.022]; g = Groom(s, s.hairline, tie, part=-.006, colour=HAIR, points=48); r = g.r; u = g.uu; g.under = (s.WARM * [.60, .60, .62]) ** 2.2; g.cap(); wave = lambda turn, size, locks, own=.10, start=.045, up=.35: dict(turn=turn, size=size, locks=locks, own=own, start=start, up=up, end=True)
+        if BARE: g = Groom(s, s.hairline, s.eyes.mean(0) + [0, .143, -.022], part=-.006, colour=HAIR, points=48); g.short(*s.facial()[2], .04); g.look(); g.write('idris'); return
+        tie = s.eyes.mean(0) + [0, .143, -.022]; g = Groom(s, s.hairline, tie, part=-.006, colour=HAIR, points=48); r = g.r; u = g.uu; g.cap(); wave = lambda turn, size, locks, own=.10, start=.045, up=.35: dict(turn=turn, size=size, locks=locks, own=own, start=start, up=up, end=True)
         g.comb(7000, hi=.50, height=.0100, relief=.0026, rise=.030, levels=((110, .85, .05), (700, .70, .05)), frizz=.00012, curl=wave(.090, .0058, 84, .06, .06, .20)); g.comb(7600, hi=.45, height=.0150, relief=.0046, rise=.026, levels=((64, .90, .05), (420, .76, .05)), frizz=.00010, curl=wave(.086, .0090, 58, .05, .06, .20)); g.comb(3600, lo=.02, hi=.4, where=lambda p, l: l < .8, height=.006, relief=.002, levels=((160, .75, .05),), curl=wave(.110, .0030, 160))
+        g.calm()
+        # where it begins: short fine hairs lying the same way, or the forehead ends in a line as if it were cut out
+        fine = lambda p: smooth(.02, .30, s.hairline(p)) * smooth(1., .7, s.hairline(p)); e = stubble(s, 120, fine, lambda p: tie - p, lambda p: .011 + 0 * p[:, 0], (.00006, .00010), .22, 9, .10, (5, .4), .10); print('along the hair line:', len(e[0]))
         # what is tied
         n = 4600; K = 62; ck = np.sort(r.integers(0, K, n)); a = r.uniform(0, 6.283, K); b = r.random(K) ** .5; D = np.stack([np.cos(a) * b * .62, .40 + np.sin(a) * b * .42, -.75 + 0 * a], 1); D /= np.linalg.norm(D, axis=1, keepdims=True); ln = r.uniform(.070, .112, K); o = tie + [0, .006, -.004]
         Q = o + (D[ck] * ln[ck][:, None])[:, None] * u[None, :, None]; Q[..., 1] += (.020 * np.sin(np.pi * np.minimum(u * 1.5, 1)))[None]; Q[..., 2] += (.014 * np.sin(np.pi * np.minimum(u * 1.8, 1)))[None]; Q = Q + (r.normal(0, .0021, (n, 1, 3)) * np.sin(np.pi * np.minimum(u * 1.1, 1))[None, :, None]); Q[:, 0] = o + r.normal(0, .0045, (n, 3)) * [1, .4, 1]; Q = g.curl(Q, .036, .0072, own=.12, start=.018, seed=5, of=ck); g.put_(Q, r.uniform(.80, 1., n), r.uniform(.00010, .00015, n), r.normal(0, .08, K)[ck])
@@ -79,7 +83,7 @@ class Idris(Person):
              ([(-.028, .050, .087), (-.045, .018, .076), (-.058, .004, .056), (-.065, .008, .030), (-.067, .014, .004)], 30), ([(-.044, .062, .077), (-.065, .040, .061), (-.076, .032, .036), (-.080, .036, .004), (-.081, .040, -.034)], 32)]
         for i, (p, k) in ((0, L[0]), (3, L[3]), (4, L[4])): lose(p, k // 2, size=.0030, seed=20 + i)
         for i, x in enumerate((-.058, -.036, -.014, .012, .034, .056)): lose([(x, .128, -.034), (x * 1.15, .140, -.058), (x * 1.25, .134, -.086 - .006 * (i % 3))], 36, .040, .0050, 40 + i)
-        for Q, w in s.facial(): g.short(Q, w, .04)
+        for Q, w in (*s.facial(), e): g.short(Q, w, .04)
         s.cordring(o + [0, -.004, .002]); g.look(); g.write('idris')
 class Kit(Dress):
     """the kit of a Wayfarer, after the outfit in the concept picture: a canvas coat worn soft, in layers that lie over each other like a folded map, every edge with the same copper-red row of scallops; brown leather; copper; the ochre scarf over his left shoulder. What is cloth has really been let fall (drape.py)"""
