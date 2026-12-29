@@ -1,12 +1,12 @@
 Where the motions in moves.bin come from. Cut and put onto our own bones by tools/motion/bake.mjs; tools/motion/clips.mjs says which take each one is.
 
-Recorded with real people (standing, walking, jogging, running, sprinting, setting off, stopping, turning, rolling)
+Recorded with real people (standing, walking, jogging, running, sprinting, setting off, stopping, turning, rolling, all blows with the sword)
   Carnegie Mellon University Graphics Lab Motion Capture Database, mocap.cs.cmu.edu. In their words, as the conversion's READMEFIRST quotes them: "This data is free for use in research and commercial projects worldwide."
   It is here as part of a game; the recordings by themselves are not for sale.
   "The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217."
   As .bvh files by Bruce Hahne, who places no restrictions of his own on them; fetched from github.com/una-dinosauria/cmu-mocap
 
-Made by hand (two-handed blows, guard, drawing, being hit, falling, getting up)
+Made by hand (standing ready, guard, drawing, being hit, falling, getting up)
   Mesh2Motion, github.com/Mesh2Motion/mesh2motion-app. CC0 1.0
 
 Looked at and NOT used, because they may not be used in anything that is sold: Ubisoft LAFAN1 (CC BY-NC-ND), Bandai Namco Research motion dataset (CC BY-NC).
