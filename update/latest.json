@@ -1,14 +1,13 @@
 {
  "v": 1,
- "n": 27,
+ "n": 28,
  "shell": 1,
  "notes": [
-  "First person is made anew for Rhea and Idris. Nothing is missing any more: look down and there are chest, arms, legs and boots, and his or her own shadow on the ground.",
-  "Every blow, block, shot and drink has a movement of its own for this view, made to be seen from there. Hands stay on the weapon and arms on the shoulders.",
-  "Weapon and hands no longer vanish into walls and trees, they sway with the steps, and you see the next arrow come from the quiver onto the string.",
-  "You see a little less wide in first person, so arms and blades are no longer stretched. \"How wide you see\" in the settings changes it."
+  "Rhea and Idris stand like people when nothing happens. The weight is on one leg, the arms hang loose, and after a while they shift, put a hand on the belt or look around.",
+  "Their feet stay where they are while they do it, and they walk off from any of it without a jerk.",
+  "Rhea's leg no longer comes through her skirt when she stands or walks."
  ],
- "at": "2db58884ee829ac434e5c87956da75d04d5c11f4",
+ "at": "6dc08e087c607c06f21c120e515a0adfa98a8ad4",
  "files": {
   "art/heroes/idris/body.gz": {
    "bytes": 1711235,
@@ -79,8 +78,8 @@
    "sha256": "06879b64ce8524c7389ca86304ba0cfab0c26803f4fcd063b35f66a10618d151"
   },
   "art/heroes/rhea/body.gz": {
-   "bytes": 1430612,
-   "sha256": "40ba7bfc41cf1e7f951a65990806203173324d08954a96a22d33d5d7f217f0eb"
+   "bytes": 1434509,
+   "sha256": "e28e3cb133b099b0fea6b2007b82571704d1f4edb629e29e255a7a14313b0a9a"
   },
   "art/heroes/rhea/eyebrows.webp": {
    "bytes": 19650,
@@ -651,8 +650,8 @@
    "sha256": "e4ca6c1aeeea7780c95ced547c6d9925723da55f3a7426c05bc4b09dd0f050ea"
   },
   "js/version.js": {
-   "bytes": 9144,
-   "sha256": "1c4b562c0e1d5dcc7e5d9b06c65579644dc3facd92457868f1a7ef5a6581d52d"
+   "bytes": 9502,
+   "sha256": "0935d9346016addf83311736b775cac464dfed90de05c8c63f919593b6a9ecc1"
   },
   "js/view/archer.js": {
    "bytes": 10482,
@@ -703,8 +702,8 @@
    "sha256": "0abb26754c6cb5bd2e1a58b2a2c0ab6142a302cad16fc777864d2824c4850e7c"
   },
   "js/view/motion.js": {
-   "bytes": 31529,
-   "sha256": "754421402006b17eb5c93a6f92e3a62bcdbba8e9897509a6dd42049e244ff4b6"
+   "bytes": 31982,
+   "sha256": "e87b2311b8082b325e63c25e4da37c3b46e211a55036613c99848ec51e0acb32"
   },
   "js/view/moves.js": {
    "bytes": 27163,
@@ -717,6 +716,10 @@
   "js/view/pose.js": {
    "bytes": 22618,
    "sha256": "448dcfc8f3c870a12cca143c802f6c1f53683ee667b5fb63dc26191320efffaf"
+  },
+  "js/view/rest.js": {
+   "bytes": 7113,
+   "sha256": "74e0ad5329ed44a3f45557b665a8b25ec0b2378ca1a5532bc0eb09245ad63b13"
   },
   "js/view/rig.js": {
    "bytes": 22556,
