@@ -42,4 +42,5 @@ fi
 bash tools/characters/packs.sh
 
 if [ -d .tools/node/node_modules/three ]; then say "three.js is there"; else mkdir -p .tools/node; echo '{"private":true}' > .tools/node/package.json; npm install --silent --no-audit --no-fund --ignore-scripts --prefix .tools/node "three@$THREE"; say "three.js $THREE is in .tools/node"; fi
+[ -d .tools/node/node_modules/meshoptimizer ] || npm install --silent --no-audit --no-fund --ignore-scripts --no-save --prefix .tools/node "three@$THREE" "meshoptimizer@1"   # for game.mjs: fewer triangles
 bash tools/characters/mpfb.sh || say "MPFB is not there. Characters can be made from assets_src/base without it"

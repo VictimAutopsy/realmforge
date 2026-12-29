@@ -1,7 +1,7 @@
 // Hair whose every strand is a curve of its own (tools/characters/strands.py makes the file). A strand is a ribbon that always turns to the eye. Hair is thinner than a dot of the screen. Leaving out dots at random looks like static (the owner saw it at once), so whole strands go instead: the finer they get, the fewer, each a dot wide and unbroken.
 // Light: single strands after Marschner, in Karis's short form. Between the strands: the number of hairs towards the sun is counted through a small volume of how dense the hair is (as Unreal, Frostbite and TressFX do in their ways),
 // so shade comes softly with depth, and light that went through other hair takes on its colour (after Zinke's dual scattering, much shortened).
-import * as THREE from 'three'; import { Sway } from './sway.js';
+import * as THREE from '../lib/three.module.min.js'; import { Sway } from './sway.js';
 const W = 2048, V = `
 uniform highp sampler2D uP; uniform sampler2D uS; uniform highp sampler3D uD; uniform vec4 uK; uniform vec3 uLo, uHi, uSun; uniform mat4 uHead; uniform highp sampler2D uG; uniform vec3 uSway, uMid; uniform vec2 uView;
 varying vec3 vT; varying vec4 vH; varying vec3 vK;
@@ -46,7 +46,7 @@ export class Strands {
     const pos = new Uint16Array(buf.slice(o, o += T * 6)), ao = new Uint8Array(buf, o, T); o += T; const at = new Uint8Array(buf.slice(o, o += n * 4)); const [gx, gy, gz] = h.grid, vol = new Uint8Array(buf, o, gx * gy * gz), rear = h.back ? new Uint8Array(buf, o + gx * gy * gz, h.back.grid[0] * h.back.grid[1]) : null, f = new Float32Array(W * hgt * 4);
     for (let i = 0; i < T; i++) { f[i * 4] = pos[i * 3] / 65535; f[i * 4 + 1] = pos[i * 3 + 1] / 65535; f[i * 4 + 2] = pos[i * 3 + 2] / 65535; f[i * 4 + 3] = ao[i] / 256; } this.rear = rear; const guide = this.guides(f, at);
     const P = new THREE.DataTexture(f, W, hgt, THREE.RGBAFormat, THREE.FloatType), sh = Math.ceil(n / W), sd = new Uint8Array(W * sh * 4); sd.set(at); const S = new THREE.DataTexture(sd, W, sh), D = new THREE.Data3DTexture(vol, gx, gy, gz); D.format = THREE.RedFormat; D.minFilter = D.magFilter = THREE.LinearFilter; D.unpackAlignment = 1; P.needsUpdate = S.needsUpdate = D.needsUpdate = true;
-    const g = new THREE.InstancedBufferGeometry(), v = [], ix = []; for (let k = 0; k < m; k++) { v.push(-1, k, 0, 1, k, 0); if (k < m - 1) { const a = k * 2; ix.push(a, a + 1, a + 3, a, a + 3, a + 2); } } g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(v.length), 3)); g.setIndex(ix); this.n = n; this.sun = sun;
+    const g = new THREE.InstancedBufferGeometry(), v = [], ix = []; for (let k = 0; k < m; k++) v.push(-1, k, 0, 1, k, 0); this.part = [0, 1, 2, 3].map(e => { const from = ix.length; for (let k = 0; e && k < m - 1; k += e) { const a = k * 2, b = Math.min(m - 1, k + e) * 2; ix.push(a, a + 1, b + 1, a, b + 1, b); } return [from, ix.length - from]; }); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(v.length), 3)); g.setIndex(ix); this.n = n; this.sun = sun;
     const u = this.u = { uP: { value: P }, uS: { value: S }, uD: { value: D }, uK: { value: new THREE.Vector4(m, 1, h.most, h.wide) }, uLo: { value: new THREE.Vector3(...h.lo) }, uHi: { value: new THREE.Vector3(...h.hi) }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uHead: { value: new THREE.Matrix4() }, uG: { value: guide }, uSway: { value: new THREE.Vector3() }, uMid: { value: new THREE.Vector3() }, uView: { value: new THREE.Vector2(1, 800) },
       uL: { value: new THREE.Vector4(rough, shine, through, shade) }, uC: { value: new THREE.Color(...(colour || h.colour)) }, uAf: { value: new THREE.Vector3(...af) } };
     const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1 }); mat.onBeforeCompile = s => { Object.assign(s.uniforms, u);
@@ -62,7 +62,8 @@ hT = normalize(vT); hI = vK.z; hO = vH.x; hN = vH.z; float tone = vK.x; hC = cla
     const dm = new THREE.MeshDepthMaterial({ side: THREE.DoubleSide, depthPacking: THREE.RGBADepthPacking }); dm.onBeforeCompile = s => { Object.assign(s.uniforms, u, { uView: this.uShadow }); s.vertexShader = V + s.vertexShader.replace('#include <begin_vertex>', MOVE + 'vec3 transformed = hp + transpose(vm) * side * position.x * wr * .5;'); };
     this.uShadow = { value: new THREE.Vector2(1, 2048) }; const o3 = this.mesh = new THREE.Mesh(g, mat); o3.customDepthMaterial = dm; o3.frustumCulled = false; o3.castShadow = o3.receiveShadow = true; o3.matrixAutoUpdate = false; this.many(q);
   }
-  many(q) { this.mesh.geometry.instanceCount = Math.max(1, Math.round(this.n * q)); this.u.uView.value.x = this.uShadow.value.x = q ** -.7; }
+  /** q: how many of the strands. each: only every second or third point of them, for far off */
+  many(q, each = 1) { this.mesh.geometry.setDrawRange(...this.part[each]); this.mesh.geometry.instanceCount = Math.max(1, Math.round(this.n * q)); this.u.uView.value.x = this.uShadow.value.x = q ** -.7; }
   /** which guide a strand of the tail goes with, and where along it each of its points lies */
   guides(f, at) {
     const { n, m, lo, hi, line, girth: wide, back } = this.h; if (!line) { const t = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; }
