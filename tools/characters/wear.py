@@ -110,11 +110,11 @@ class Atlas:
     """keeps the drawings until all pieces are there, then puts them into one picture"""
     def __init__(s, fig, side=4096): s.f = fig; s.side = side; s.L = []
     def put(s, name, sh, chart, step=.004, off=0., keep=.5, bone=None, only=None, back=0., soft=.0022, wt=None, lift=None, near=6, fold=0., shade=1.):
-        """lays a drawing on a chart. step: how fine the net is, keep: how much of it stays, back: closed behind with that thickness"""
+        """lays a drawing on a chart. step: how fine the net is, keep: how much of it stays, back: closed behind with that thickness, fold: how much its folds are worn light on their ridges and dirty in their depth"""
         if fold:
             G_ = chart.G[:, :-1] if chart.closed else chart.G; f_ = 0
             for sg in (1.2, 3.): b_ = np.stack([ND.gaussian_filter(G_[..., k], sg, mode=('nearest', 'wrap' if chart.closed else 'nearest')) for k in range(3)], -1); f_ = f_ + ((G_ - b_) * (chart.N[:, :-1] if chart.closed else chart.N)).sum(-1) / .0014 / sg
-            f_ = np.concatenate([f_, f_[:, :1]], 1) if chart.closed else f_; f_ = ND.map_coordinates(np.clip(f_, -1.2, 1.2), [np.interp(sh.v, chart.v, np.arange(len(chart.v))), np.interp(sh.u, chart.u, np.arange(len(chart.u)))], order=1); sh.c = np.clip(sh.c * (1 + fold * np.where(f_ > 0, .22 * f_, .42 * f_))[..., None], 0, 1)
+            f_ = np.concatenate([f_, f_[:, :1]], 1) if chart.closed else f_; f_ = ND.map_coordinates(np.clip(f_, -1.2, 1.2) if s.f.name == 'rhea' else np.tanh(ND.gaussian_filter(f_, 1.) * .30), [np.interp(sh.v, chart.v, np.arange(len(chart.v))), np.interp(sh.u, chart.u, np.arange(len(chart.u)))], order=1); sh.c = np.clip(sh.c * (1 + fold * (np.where(f_ > 0, .22 * f_, .42 * f_) if s.f.name == 'rhea' else np.where(f_ > 0, .07 * f_, .15 * f_)))[..., None], 0, 1)      # only a hint: light and `dusk` do the rest. Painted dark as well, deep pleats were black shapes with straight edges
         per = sh.per; whole = chart.closed and abs(sh.box[0] - chart.u[0]) < 1e-4 and abs(sh.box[1] - chart.u[-1]) < 1e-4
         if whole:   # where both ends meet they have to be alike
             e = np.minimum(np.arange(sh.size[1]), np.arange(sh.size[1])[::-1]) / per; k = .5 * smooth(.030, 0, e)[None]
@@ -138,12 +138,16 @@ class Atlas:
         for p in s.L:
             if not p['shade']: continue
             sh = p['sh']; st = .009; nv = max(int((sh.box[3] - sh.box[2]) / st), 3); nu = max(int((sh.box[1] - sh.box[0]) / st), 3); vv, uu = np.meshgrid(np.linspace(sh.box[2], sh.box[3], nv), np.linspace(sh.box[0], sh.box[1], nu), indexing='ij'); P, N = p['chart'].at(uu, vv); hh = ND.map_coordinates(ND.gaussian_filter(sh.h, 3), [(vv - sh.box[2]) * sh.per - .5, (uu - sh.box[0]) * sh.per - .5], order=1, mode='nearest'); P = P + N * (hh + p['off'] + .0025)[..., None]
-            t = np.cross(N, [.3, .8, .52]); t /= np.linalg.norm(t, axis=-1, keepdims=True) + 1e-9; b = np.cross(N, t); A = np.zeros((nv, nu))
+            t = np.cross(N, [.3, .8, .52]); t /= np.linalg.norm(t, axis=-1, keepdims=True) + 1e-9; b = np.cross(N, t); A = np.zeros((nv, nu)); own = BVHTree.FromPolygons(p['V'].tolist(), p['F'].tolist()) if s.f.name != 'rhea' else None      # the piece itself is coarser than its drawing and spans the depth of a fold: what lies under it there would come out black, with edges like its triangles
             for i in range(nv):
                 for j in range(nu):
                     o_ = Vector(P[i, j]); k = 0.
+                    if own:
+                        n_ = Vector(N[i, j]); at, no_, _, _ = own.ray_cast(o_ - n_ * .003, n_, .025)
+                        if at is not None and no_.dot(n_) > .2: o_ = at + n_ * .0025
                     for d in (D[:, :1] * t[i, j] + D[:, 1:2] * b[i, j] + D[:, 2:] * N[i, j]).tolist(): h_ = cast(o_, d, far)[3]; k += 1 if h_ is None else h_ / far * .8
                     A[i, j] = k / rays
+            if p['name'] == 'tails': A = ND.grey_closing(A, (7, 1))      # where both halves of a coat just touch, single places are inside the other one
             A = ND.gaussian_filter(A, .8); A = ND.map_coordinates(A, [(sh.v - sh.box[2]) / (sh.box[3] - sh.box[2]) * (nv - 1), (sh.u - sh.box[0]) / (sh.box[1] - sh.box[0]) * (nu - 1)], order=1); k = (1 - .72 * p['shade'] * (1 - smooth(.05, .82, A)))[..., None]
             # light goes to and fro in the folds of light cloth and takes its colour (Jimenez 2016, for the shade of games): without it an ivory coat looks smeared with soot. Rhea's was painted before
             if s.f.name != 'rhea': a = np.clip(sh.c, 0, 1) ** 2.2; k = np.maximum(k, (((2.0404 * a - .3324) * k - 4.7951 * a + .6417) * k + 2.7552 * a + .6903) * k) ** (1 / 2.2)

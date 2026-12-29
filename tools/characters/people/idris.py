@@ -215,7 +215,7 @@ class Kit(Dress):
         p.tint((.36, .295, .215), .30 * smooth(y0 + .10, y1, p.v) * smooth(-1., 1., p.noise(.03, 8, 3))); p.age(.35, .35); A.put('wraps', p, ch.out(.0035, 1.2), .006, wt=w, keep=.6, back=.003)
         H_ = .100; t = np.linspace(-.12, 1, 18); o = np.where(t < 0, .006 + .012 * np.sqrt(np.clip(1 - (t / .12) ** 2, 0, 1)), .018 + .012 * t); rows = [ch.out(0, 2.6).at(ch.u, np.full(len(ch.u), max(.004 + (abs(x) * .04 if x < 0 else x * H_), .001))) for x in t]; G = np.stack([P + N * q for (P, N), q in zip(rows, o)]); G[:, :, 2] += np.where(t < 0, .010 * np.sqrt(np.clip(1 - ((t + .06) / .06) ** 2, 0, 1)), 0)[:, None]; G = G + np.stack([P * 0 + N * (.0035 * np.sin(ch.u / U * 5 * np.pi + 1) * max(x, 0))[:, None] for (P, N), x in zip(rows, t)]); G[:, -1] = G[:, 0]; c = Chart(G, ch.u, t * H_); p = Sheet((-U, U, -.012, H_), 1500, 87); leather(p, np.array(d.LEA) * [1.06, 1.08, 1.08], .003, 0); cut = H_ - .010 - .010 * np.abs(p.noise(.022, 3, 2)) - .040 * smooth(.011, 0, np.abs(np.abs(p.u) - U * .42) + .10 * np.clip(H_ - p.v - .045, 0, 1)); e = sdf(p.v < cut, p.per); p.on = e > 0; p.dark(.3, smooth(.002, 0, e)); st = (np.abs(p.v - .012) < .0007) & (np.sin(p.u * 2 * np.pi / .008) > -.3); p.tint(d.LINE, st * .7); p.age(.45, .65); A.put('boot_cuff', p, c, .0065, wt=w, keep=.6, back=.003, fold=.5)
 def build():
-    s = Idris(); bare = ('lowerarm01.R', 'lowerarm01.L'); on = os.environ.get('ONLY', 'head hair hands dress').split()
+    s = Idris(); bare = ('upperarm02.R', 'upperarm02.L'); on = os.environ.get('ONLY', 'head hair hands dress').split()
     for k in ('head', 'hair', 'hands'):
         if k in on: s.hands(bare) if k == 'hands' else getattr(s, k)()
     if 'dress' in on: d = Kit(s); d.A.close()
