@@ -1,0 +1,7 @@
+{"who": ["male", "young", "caucasian", "averagemuscle", "averageweight"], "tall": 1.80, "soft": 1.4, "most": 0.8, "least": {"eyebrows-trans": 0.35, "l-eye-height2": 0.7, "l-eye-push1": 0.4, "l-eye-push2": 0.4},
+ "fixed": {"macrodetails/african-male-young": 0.25, "macrodetails/caucasian-male-young": -0.25, "macrodetails/universal-male-young-averagemuscle-averageweight": -0.35, "macrodetails/universal-male-young-averagemuscle-minweight": 0.35},
+ "points": [["pupil",0,32,1], ["inner",0,16.0,1], ["inner",1,-3.0,1], ["outer",0,51,1.6], ["outer",1,-0.6,1.8], ["lid_up",1,5.0,3], ["lid_low",1,-5.8,4], ["alar",0,17.8,1.5], ["alar",1,-42,0.6], ["tip",1,-41,1], ["tip",2,13.4,1.5], ["base",1,-53,1.5],
+  ["mouth",0,27.8,1], ["mouth",1,-69.6,1.5], ["mouth",2,-17,0.5], ["bow",1,-64,1.5], ["bow",0,5.5,0.7], ["lip_top",1,-65.2,1.5], ["lip_line",1,-71.8,1.5], ["lip_low",1,-81.2,1.5], ["chin",1,-111.5,1.5], ["brow",1,14.5,1.5], ["brow",2,-9,1]],
+ "wide": 6.5, "exact": [[6834,null,-5.5],[6831,null,-6.0],[6828,null,-6.0],[6825,null,-5.2],[6820,null,-3.8],[6814,null,-2.0],[11484,null,2.8],[11465,null,4.7],[11467,null,3.9],[11469,null,1.5],[7215,6.4,-64.4],[7056,17.8,-41.3],[11941,27.8,-69.3]],
+ "width": [[0,62.5,1], [-19,64.5,1], [-38,62.5,1.2], [-56,57.5,1.2], [-75,52,1.2], [-93,39.5,1]],
+ "profile": [[60,-8,0.6], [36,-3,0.8], [14,-1.5,1], [2,-6.5,1.2], [-10,0.5,1.2], [-19,5.8,1.2], [-63,-0.8,1.6], [-76,-4.2,1.6], [-85,-9.8,1], [-103,-10.3,1.2]]}

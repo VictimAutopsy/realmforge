@@ -3,7 +3,7 @@
 import os, json, numpy as np, bpy, human as H, figure as Fg
 from figure import *
 from wear import *
-from hair import Groom, M
+from hair import Groom, M, stubble, stubbled
 from drape import drape, flat, pipe, grid
 import wear as We
 LINEN = (.50, .43, .335); r_ = np.random.default_rng
@@ -53,11 +53,13 @@ class Person(Figure):
     def features(s, c, h, ro, dirt, u, v, d, front, P, N, there, per, n1, size): return c, h, ro, dirt
     def eye(s, a): return a
     def teeth(s, V): return V
+    def lash(s, a): return a
     def head(s):
         hd = s.bones('head'); C = s.X[s.q].mean(1); n = s.J['neck01'][0]; keep = (hd[s.q].mean(1) > .5) | ((C[:, 2] > n[2] - .035) & (np.abs(C[:, 0]) < .11) & (s.bones('upperarm01.L', 'upperarm01.R')[s.q].mean(1) < .05)); o = s.skin('head', keep, skin_mat('skin_head', (2048, 2048), s, True), (2048, 2048))
-        for n, x, r, al in (('eyes_high-poly', 'eyes_brown', .17, True), ('eyebrows_' + s.BROWS, 'eyebrows_' + s.BROWS, .75, True), ('eyelashes_' + s.LASHES, 'eyelashes_' + s.LASHES, .7, True), ('teeth_teeth_base', 'teeth_teeth_base', .3, False)):
+        for n, x, r, al in (q for q in (('eyes_high-poly', 'eyes_brown', .17, True), ('eyebrows_' + (s.BROWS or ''), 'eyebrows_' + (s.BROWS or ''), .75, True), ('eyelashes_' + s.LASHES, 'eyelashes_' + s.LASHES, .7, True), ('teeth_teeth_base', 'teeth_teeth_base', .3, False)) if q[0] != 'eyebrows_'):
             V, Q, uv, rf, pw = H.proxy(n, s.P); V = s.teeth(V) if n.startswith('teeth') else V; a = H.read(f'{H.A}textures/{x}.png'); z = n.split('_')[0]
             if z == 'eyes': a[..., :3] = s.eye(a[..., :3])
+            if z == 'eyelashes': a = s.lash(a)
             if z == 'eyebrows': a[..., :3] = a[..., :3] * .30 + np.array(s.BROW); a[..., 3] = np.clip(a[..., 3] * 1.7, 0, 1)
             m = H.material(z, picture(z, a), r, alpha=al); p = H._mesh(z, s.to(V), Q, uv, [m]); H.bind(p, (s.w[rf] * np.abs(pw)[..., None]).sum(1), s.rig); s.parts.append(p)
     def hands(s, bare=('wrist.R', 'upperarm02.L')):

@@ -3,7 +3,7 @@
 // so shade comes softly with depth, and light that went through other hair takes on its colour (after Zinke's dual scattering, much shortened).
 import * as THREE from '../lib/three.module.min.js'; import { Sway } from './sway.js';
 const W = 2048, V = `
-uniform highp sampler2D uP; uniform sampler2D uS; uniform highp sampler3D uD; uniform vec4 uK; uniform vec3 uLo, uHi, uSun; uniform mat4 uHead; uniform highp sampler2D uG; uniform vec3 uSway, uMid; uniform vec2 uView;
+uniform highp sampler2D uP; uniform sampler2D uS; uniform highp sampler3D uD; uniform vec4 uK; uniform vec3 uLo, uHi, uSun; uniform mat4 uHead; uniform highp sampler2D uG; uniform vec3 uSway, uMid; uniform vec2 uView; uniform float uShort;
 varying vec3 vT; varying vec4 vH; varying vec3 vK;
 vec4 pt(int s, int k) { int i = s * int(uK.x) + k; return texelFetch(uP, ivec2(i % ${W}, i / ${W}), 0); }
 vec3 rot(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
@@ -13,9 +13,11 @@ vec3 bend(vec4 h, float a, float u) { vec3 q = uLo + h.xyz * (uHi - uLo); int k 
   vec3 p = (uHead * vec4(q, 1.)).xyz; if (k > 60) { vec3 d = uSway * u * u, n = normalize(p - uMid); p += d - n * min(dot(d, n), 0.); } return p; }
 float dn(vec3 p) { return textureLod(uD, p, 0.).r * uK.z; }
 `,
-  MOVE = `int hs = gl_InstanceID, hk = int(position.y), hl = int(uK.x) - 1; vec4 ha = texelFetch(uS, ivec2(hs % ${W}, hs / ${W}), 0), h1 = pt(hs, hk); float hu = position.y / float(hl), hw = fract(h1.w);
-vec3 hp = bend(h1, ha.a, hu), hq = bend(pt(hs, max(hk - 1, 0)), ha.a, hu), hr = bend(pt(hs, min(hk + 1, hl)), ha.a, hu), ht = normalize(hr - hq + 1e-7); mat3 vm = mat3(viewMatrix); vec3 hv = (viewMatrix * vec4(hp, 1.)).xyz, tv = vm * ht;
-bool ort = projectionMatrix[3][3] == 1.; vec3 side = cross(tv, ort ? vec3(0., 0., 1.) : -normalize(hv)); side = normalize(side + vec3(1e-6)); float dot1 = 2. / (projectionMatrix[1][1] * uView.y) * (ort ? 1. : -hv.z), wd = ha.r * uK.w * uView.x * (hu > .7 ? mix(1., .35, (hu - .7) / .3) : 1.), wr = max(wd, dot1 * uK.y), hk0 = fract(float(hs) * .61803399 + .13), hfin = clamp(wd / dot1, 0., 1.), hcov = clamp(1.5 * pow(wd / wr, ha.a > .235 && ha.a < .511 ? .82 : .68), 0., 1.); wr *= 1. - smoothstep(hcov - .12, hcov + .001, hk0 * .999 * step(hcov, .999));`;
+  MOVE = `int hs = gl_InstanceID, hk = int(position.y), hl = int(uK.x) - 1; vec4 ha = texelFetch(uS, ivec2(hs % ${W}, hs / ${W}), 0), h1 = pt(hs, hk); float hu = position.y / float(hl), hw = fract(h1.w); int k0 = 0, k1 = hl; bool few = ha.a > .12 && ha.a < .2;
+/* beard and brows: many short hairs of six points in one strand. Each begins in the skin and ends in a point, both without any width, so nothing is seen of the way from one to the next */
+if (few) { int e = hk % 6; k0 = hk - e; k1 = k0 + 5; hu = float(e) / 5.; }
+vec3 hp = bend(h1, ha.a, hu), hq = bend(pt(hs, max(hk - 1, k0)), ha.a, hu), hr = bend(pt(hs, min(hk + 1, k1)), ha.a, hu), ht = normalize(hr - hq + 1e-7); mat3 vm = mat3(viewMatrix); vec3 hv = (viewMatrix * vec4(hp, 1.)).xyz, tv = vm * ht;
+bool ort = projectionMatrix[3][3] == 1.; vec3 side = cross(tv, ort ? vec3(0., 0., 1.) : -normalize(hv)); side = normalize(side + vec3(1e-6)); float dot1 = 2. / (projectionMatrix[1][1] * uView.y) * (ort ? 1. : -hv.z), wd = ha.r * uK.w * uView.x * (hu > .7 ? mix(1., .35, (hu - .7) / .3) : 1.), wr = max(wd, dot1 * uK.y), hk0 = fract(float(hs) * .61803399 + .13), hfin = clamp(wd / dot1, 0., 1.), hcov = clamp(1.5 * pow(wd / wr, ha.a > .235 && ha.a < .511 ? .82 : .68), 0., 1.); wr *= 1. - smoothstep(hcov - .12, hcov + .001, hk0 * .999 * step(hcov, .999)); if (few) wr *= (hk == k0 || hk == k1) ? 0. : uShort;`;
 const F = `
 varying vec3 vT; varying vec4 vH; varying vec3 vK; uniform vec4 uL; uniform vec3 uC, uAf; vec3 hT; vec3 hC; float hI, hO, hN;
 float hG(float b, float t) { return exp(-.5 * t * t / (b * b)) / (2.5066 * b); }
@@ -47,7 +49,7 @@ export class Strands {
     for (let i = 0; i < T; i++) { f[i * 4] = pos[i * 3] / 65535; f[i * 4 + 1] = pos[i * 3 + 1] / 65535; f[i * 4 + 2] = pos[i * 3 + 2] / 65535; f[i * 4 + 3] = ao[i] / 256; } this.rear = rear; const guide = this.guides(f, at);
     const P = new THREE.DataTexture(f, W, hgt, THREE.RGBAFormat, THREE.FloatType), sh = Math.ceil(n / W), sd = new Uint8Array(W * sh * 4); sd.set(at); const S = new THREE.DataTexture(sd, W, sh), D = new THREE.Data3DTexture(vol, gx, gy, gz); D.format = THREE.RedFormat; D.minFilter = D.magFilter = THREE.LinearFilter; D.unpackAlignment = 1; P.needsUpdate = S.needsUpdate = D.needsUpdate = true;
     const g = new THREE.InstancedBufferGeometry(), v = [], ix = []; for (let k = 0; k < m; k++) v.push(-1, k, 0, 1, k, 0); this.part = [0, 1, 2, 3].map(e => { const from = ix.length; for (let k = 0; e && k < m - 1; k += e) { const a = k * 2, b = Math.min(m - 1, k + e) * 2; ix.push(a, a + 1, b + 1, a, b + 1, b); } return [from, ix.length - from]; }); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(v.length), 3)); g.setIndex(ix); this.n = n; this.sun = sun;
-    const u = this.u = { uP: { value: P }, uS: { value: S }, uD: { value: D }, uK: { value: new THREE.Vector4(m, 1, h.most, h.wide) }, uLo: { value: new THREE.Vector3(...h.lo) }, uHi: { value: new THREE.Vector3(...h.hi) }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uHead: { value: new THREE.Matrix4() }, uG: { value: guide }, uSway: { value: new THREE.Vector3() }, uMid: { value: new THREE.Vector3() }, uView: { value: new THREE.Vector2(1, 800) },
+    const u = this.u = { uP: { value: P }, uS: { value: S }, uD: { value: D }, uK: { value: new THREE.Vector4(m, 1, h.most, h.wide) }, uLo: { value: new THREE.Vector3(...h.lo) }, uHi: { value: new THREE.Vector3(...h.hi) }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uHead: { value: new THREE.Matrix4() }, uG: { value: guide }, uSway: { value: new THREE.Vector3() }, uMid: { value: new THREE.Vector3() }, uView: { value: new THREE.Vector2(1, 800) }, uShort: { value: 1 },
       uL: { value: new THREE.Vector4(rough, shine, through, shade) }, uC: { value: new THREE.Color(...(colour || h.colour)) }, uAf: { value: new THREE.Vector3(...af) } };
     const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1 }); mat.onBeforeCompile = s => { Object.assign(s.uniforms, u);
       s.vertexShader = V + s.vertexShader.replace('#include <beginnormal_vertex>', '\n' + MOVE + `
@@ -63,7 +65,7 @@ hT = normalize(vT); hI = vK.z; hO = vH.x; hN = vH.z; float tone = vK.x; hC = cla
     this.uShadow = { value: new THREE.Vector2(1, 2048) }; const o3 = this.mesh = new THREE.Mesh(g, mat); o3.customDepthMaterial = dm; o3.frustumCulled = false; o3.castShadow = o3.receiveShadow = true; o3.matrixAutoUpdate = false; this.many(q);
   }
   /** q: how many of the strands. each: only every second or third point of them, for far off */
-  many(q, each = 1) { this.mesh.geometry.setDrawRange(...this.part[each]); this.mesh.geometry.instanceCount = Math.max(1, Math.round(this.n * q)); this.u.uView.value.x = this.uShadow.value.x = q ** -.7; }
+  many(q, each = 1) { this.u.uShort.value = each > 1 ? 0 : 1; /* the skin has every one of them drawn on it: that is enough from there */ this.mesh.geometry.setDrawRange(...this.part[each]); this.mesh.geometry.instanceCount = Math.max(1, Math.round(this.n * q)); this.u.uView.value.x = this.uShadow.value.x = q ** -.7; }
   /** which guide a strand of the tail goes with, and where along it each of its points lies */
   guides(f, at) {
     const { n, m, lo, hi, line, girth: wide, back } = this.h; if (!line) { const t = new THREE.DataTexture(new Float32Array(4), 1, 1, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; }

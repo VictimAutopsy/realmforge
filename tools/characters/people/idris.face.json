@@ -1,0 +1,214 @@
+{
+"macrodetails/african-male-young": 0.25,
+"macrodetails/caucasian-male-young": -0.25,
+"macrodetails/universal-male-young-averagemuscle-averageweight": -0.35,
+"macrodetails/universal-male-young-averagemuscle-minweight": 0.35,
+"nose/nose-base-up": 0.39,
+"nose/nose-curve-convex": 0.55,
+"nose/nose-flaring-incr": 0.37,
+"nose/nose-greek-incr": 0.41,
+"nose/nose-hump-incr": 0.1,
+"nose/nose-point-down": 0.07,
+"nose/nose-scale-depth-decr": 0.25,
+"nose/nose-scale-horiz-incr": 0.41,
+"nose/nose-septumangle-decr": 0.22,
+"nose/nose-trans-forward": 0.46,
+"nose/nose-width3-incr": 0.48,
+"mouth/mouth-angles-up": 0.8,
+"mouth/mouth-lowerlip-height-incr": 0.04,
+"mouth/mouth-lowerlip-volume-incr": 0.56,
+"mouth/mouth-lowerlip-middle-down": 0.13,
+"mouth/mouth-scale-depth-decr": 0.52,
+"mouth/mouth-scale-horiz-incr": 0.62,
+"mouth/mouth-scale-vert-decr": 0.6,
+"mouth/mouth-trans-backward": 0.63,
+"mouth/mouth-trans-down": 0.1,
+"mouth/mouth-upperlip-height-incr": 0.37,
+"mouth/mouth-upperlip-volume-incr": 0.19,
+"mouth/mouth-upperlip-middle-down": 0.25,
+"mouth/mouth-philtrum-volume-decr": 0.22,
+"chin/chin-bones-decr": 0.04,
+"chin/chin-height-decr": 0.54,
+"chin/chin-prognathism-incr": 0.07,
+"chin/chin-prominent-incr": 0.12,
+"chin/chin-width-incr": 0.13,
+"eyes/l-eye-corner1-up": 0.8,
+"eyes/l-eye-corner2-up": 0.8,
+"eyes/l-eye-height2-incr": 0.47,
+"eyes/l-eye-height3-decr": 0.04,
+"eyes/l-eye-push1-out": 0.4,
+"eyes/l-eye-push2-out": 0.16,
+"eyes/l-eye-scale-incr": 0.8,
+"eyes/l-eye-trans-out": 0.8,
+"forehead/forehead-nubian-decr": 0.34,
+"forehead/forehead-scale-vert-decr": 0.38,
+"forehead/forehead-trans-forward": 0.75,
+"head/head-scale-depth-decr": 0.13,
+"head/head-scale-horiz-decr": 0.58,
+"head/head-scale-vert-decr": 0.26,
+"eyebrows/eyebrows-trans-forward": 0.35,
+"eyebrows/eyebrows-trans-up": 0.35,
+"pull": {
+"at": [
+6834,
+50,
+6831,
+47,
+6828,
+44,
+6825,
+41,
+6820,
+36,
+6814,
+30,
+11484,
+4866,
+11465,
+4847,
+11467,
+4849,
+11469,
+4851,
+7215,
+456,
+7056,
+287,
+11941,
+5338
+],
+"by": [
+[
+0.0,
+0.00145,
+0.0
+],
+[
+-0.0,
+0.00146,
+0.0
+],
+[
+-0.0,
+-0.00453,
+0.0
+],
+[
+0.0,
+-0.00456,
+0.0
+],
+[
+-0.0,
+0.01375,
+0.0
+],
+[
+0.0,
+0.01381,
+0.0
+],
+[
+0.0,
+0.00796,
+0.0
+],
+[
+-0.0,
+0.00777,
+0.0
+],
+[
+-0.0,
+0.01958,
+0.0
+],
+[
+0.0,
+0.0196,
+0.0
+],
+[
+0.0,
+0.01269,
+0.0
+],
+[
+-0.0,
+0.01275,
+0.0
+],
+[
+0.0,
+0.00175,
+0.0
+],
+[
+-0.0,
+0.00176,
+0.0
+],
+[
+0.0,
+0.00578,
+0.0
+],
+[
+-0.0,
+0.00577,
+0.0
+],
+[
+-0.0,
+0.00114,
+0.0
+],
+[
+0.0,
+0.00113,
+0.0
+],
+[
+0.0,
+-0.00466,
+0.0
+],
+[
+-0.0,
+-0.00465,
+0.0
+],
+[
+-0.02079,
+0.00488,
+0.0
+],
+[
+0.02079,
+0.00488,
+0.0
+],
+[
+0.00132,
+-0.01721,
+0.0
+],
+[
+-0.00132,
+-0.01721,
+0.0
+],
+[
+0.00678,
+0.00733,
+0.0
+],
+[
+-0.00678,
+0.00733,
+0.0
+]
+],
+"wide": 0.06289
+}
+}

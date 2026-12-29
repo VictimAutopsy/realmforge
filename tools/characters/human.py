@@ -8,6 +8,12 @@ D = np.stack([(TA[c + 'lo'].astype('u2') | (TA[c + 'hi'].astype('u2') << 8)).ast
 def shapes(part=''): return sorted(k for k in TM['targets'] if part in k)
 def _shape(P, k, w):
     o, n, s = TM['targets'][k]; ix = np.cumsum(TA['idx'][o:o + n].astype('i8')); np.add.at(P, ix, np.cumsum(D[o:o + n].astype('i8'), 0).astype('i2') * s * w)
+def pull(P, w):
+    """the last touch by likeness.py: single points brought exactly where they belong, what lies round them goes along. The balls of the eyes stay where they are. w: at (points), by (how far), wide (how far it reaches)"""
+    c = P[w['at']].copy(); b = np.array(w['by']); go = np.ones(len(P), bool); ref = proxy('eyes_high-poly', P)[3]; go[np.unique(ref)] = False
+    for n in ('eye.L', 'eye.R'):
+        for e in ('head', 'tail'): go[BM['joints'][next(q for q in BM['bones'] if q['name'] == n)[e]]] = False
+    i = np.nonzero(go)[0]; i = i[(np.linalg.norm(P[i] - c.mean(0), axis=1) < 3.)]; d = np.linalg.norm(P[i][:, None] - c[None], axis=2); P[i] += np.exp(-(d / w['wide']) ** 2) @ b
 def shape(sex, age, race, muscle, weight, more):
     """age: child, young, old, or (one, other, how far between). more: names from shapes(), each with its strength; what begins with l- goes for both sides"""
     P = P0.copy()
@@ -15,6 +21,7 @@ def shape(sex, age, race, muscle, weight, more):
         _shape(P, f'macrodetails/{race}-{sex}-{a}', w); _shape(P, f'macrodetails/universal-{sex}-{a}-{muscle}-{weight}', w); k = f'macrodetails/proportions/{sex}-{a}-{muscle}-{weight}-idealproportions'
         if k in TM['targets']: _shape(P, k, .5 * w)
     for k, w in more.items():
+        if k == 'pull': pull(P, w); continue
         _shape(P, k, w)
         if '/l-' in k: _shape(P, k.replace('/l-', '/r-'), w)
     return P

@@ -1,48 +1,82 @@
 # Idris Vale, the Wayfarer, after the words of the owner's Bible (there is no painting of him): 27, 5'11, long limbs and narrow shoulders, warm brown skin, black curls that escape a loose tie, green-brown eyes, narrow cheeks, an uneven beard.
 # Ivory travel cloth that overlaps like folded maps, copper with a scallop that repeats, an ochre scarf tied to one side, wrapped boots, two fingers in leather for the string, the arrow case lying across the small of his back
 from person import *
-HAIR = (.175, .135, .115); IVORY = np.array([.640, .545, .415]); DEEP = np.array([.455, .385, .285]); OCHRE = np.array([.580, .345, .105]); INK = np.array([.235, .170, .120]); COPPER = (.60, .350, .230)
-FACE = {'macrodetails/african-male-young': .45, 'macrodetails/caucasian-male-young': -.45, 'macrodetails/universal-male-young-averagemuscle-averageweight': -.35, 'macrodetails/universal-male-young-averagemuscle-minweight': .35,
-        'head/head-oval': .45, 'head/head-scale-horiz-decr': .15, 'head/head-fat-decr': .45, 'cheek/l-cheek-bones-incr': .45, 'cheek/l-cheek-volume-decr': .65, 'chin/chin-bones-incr': .15, 'chin/chin-width-decr': .20, 'chin/chin-height-incr': .10, 'nose/nose-hump-incr': .30, 'nose/nose-width2-decr': .15, 'nose/nose-point-down': .10,
-        'eyebrows/eyebrows-trans-forward': .20, 'eyebrows/eyebrows-angle-up': .15, 'eyes/l-eye-height2-decr': .12, 'eyes/l-eye-scale-incr': .22, 'mouth/mouth-scale-horiz-incr': .25, 'mouth/mouth-angles-up': .35, 'mouth/mouth-laugh-lines-in': .25, 'mouth/mouth-lowerlip-volume-incr': .15,
+HAIR = (.150, .130, .122); IVORY = np.array([.640, .545, .415]); DEEP = np.array([.455, .385, .285]); OCHRE = np.array([.580, .345, .105]); INK = np.array([.235, .170, .120]); COPPER = (.60, .350, .230)
+# his face: idris.like.json holds the measures of the concept picture the owner picked (face A), likeness.py found the shapes for them. Only the body is set by hand
+FACE = {**json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'idris.face.json'))), 'mouth/mouth-laugh-lines-in': .20,
         'torso/torso-vshape-decr': .15, 'torso/torso-scale-horiz-decr': .35, 'armslegs/l-upperarm-shoulder-muscle-decr': .35, 'armslegs/l-lowerarm-scale-vert-incr': .25, 'armslegs/l-upperarm-scale-vert-incr': .20, 'armslegs/l-hand-fingers-length-incr': .30, 'armslegs/lowerlegs-height-incr': .30, 'neck/neck-scale-vert-incr': .20, 'neck/neck-scale-horiz-decr': .10}
 class Idris(Person):
-    SKIN = (('young_african_male', .45), ('young_caucasian_male', .35), ('young_asian_male', .20)); TONE = np.array([.735, .665, .600]); PALE = 1.02; DUST = .20; SCALP = (.060, .044, .036); BROWS = 'eyebrow008'; BROW = (.030, .022, .018)
+    SKIN = (('young_african_male', .25), ('young_caucasian_male', .50), ('young_asian_male', .25)); TONE = np.array([.735, .690, .640]); PALE = 1.; DUST = .12; SCALP = (.060, .044, .036); BROWS = None; WARM = np.array([.700, .532, .438])
     def __init__(s): super().__init__('idris', 'male', 'young', 'caucasian', 'averagemuscle', 'averageweight', FACE, 1.80)
+    def seen(s, P): m = s.eyes.mean(0); return np.abs(P[..., 0] - m[0]) * 1000, (P[..., 2] - m[2]) * 1000, (P[..., 1] - m[1]) * 1000   # millimetres from between the eyes: to the side, up, back
     def beard(s, P):
-        """0 to 1: where it grows. Along the jaw, on the chin and the lip; thin on the cheeks, and with a bare spot or two: it is uneven, and he knows it"""
-        m = s.eyes.mean(0); x = np.abs(P[..., 0] - m[0]); v = P[..., 2] - m[2]; y = P[..., 1] - m[1]; n = noise3(P.reshape(-1, 3), .011, 31, 3).reshape(P.shape[:-1]); n2 = noise3(P.reshape(-1, 3), .022, 33, 2).reshape(P.shape[:-1])
-        top = np.interp(x, [0, .012, .022, .030, .045, .058, .070], [-.088, -.088, -.080, -.074, -.062, -.044, -.020]); under = np.interp(y, [-.02, .03, .06, .09], [-.142, -.135, -.115, -.085]); side = smooth(.072, .060, y)
-        jaw = smooth(.004, -.007, v - top + .004 * n) * smooth(-.008, .006, v - under + .003 * n) * side; lip = smooth(.034, .026, x + .002 * n) * smooth(-.069, -.066, v) * smooth(-.050, -.056, v) * (1 - .75 * smooth(.0035, .001, x)); lip = lip * (y < .03)
-        thin = .35 + .65 * np.clip(smooth(.055, .020, x) + smooth(-.095, -.110, v), 0, 1); return np.clip(np.maximum(jaw * thin * (1 - .8 * smooth(.35, 1.1, n2)), lip * .85), 0, 1)
+        """0 to 1, how thick it grows: full on chin and jaw, a few hairs on the cheek, a tuft under the lip; upper(): a thin moustache with a gap in its middle. A little uneven, never in spots, and never on a lip"""
+        x, v, y = s.seen(P); f = P.reshape(-1, 3); n = noise3(f, .012, 31, 3).reshape(x.shape); top = np.interp(y, [-34, -20, 0, 15, 30, 49, 60, 70], [-97, -95, -92, -85, -73, -55, -28, -10]); top = np.where(y < -12, np.where(x < 10, -101, np.interp(x, [10, 17, 26, 34], [-99, -92, -84, -80])), top) + 3 * n
+        cheek = smooth(3, -4, v - top); full = smooth(8, -26, v - top); under = smooth(-8, 5, v - np.interp(y, [-20, 20, 45, 62, 90], [-128, -128, -116, -100, -80])); jaw = cheek * (.14 + .86 * full) * under * smooth(80, 66, y) * smooth(-1.6, .4, .9 - n * .9)
+        tuft = smooth(11, 5, x + .5 * (v + 85)) * smooth(-84.5, -86.5, v) * (y < 0)
+        return np.clip(np.maximum(jaw, tuft * .8), 0, 1)
+    def upper(s, P):
+        x, v, y = s.seen(P); edge = np.interp(x, [0, 4, 9, 18, 27, 34], [-62.5, -61.5, -61.8, -64.5, -68.5, -80]); mo = smooth(-.3, 1.6, v - edge) * smooth(2.2, -1.5, v - np.interp(x, [0, 8, 16, 25, 34], [-56.5, -55, -57, -62.5, -73])) * smooth(33, 21, x) * (.30 + .70 * smooth(1, 5, x)) * (y < 6); return np.clip(mo * 1.2, 0, 1)
+    def brow(s, P):
+        x, v, y = s.seen(P); lo = np.interp(x, [7, 12, 24, 36, 47, 57], [8.4, 8.8, 10.8, 13.0, 13.4, 10.4]); hi = np.interp(x, [7, 12, 24, 36, 47, 57], [13.0, 15.4, 17.8, 19.6, 18.0, 12.0]); return smooth(-.9, .9, v - lo) * smooth(.9, -.9, v - hi) * smooth(7, 12, x) * smooth(58, 50, x) * (.55 + .45 * smooth(9, 20, x)) * (y < 20)
+    def facial(s):
+        """the hairs of his face, each one of them: (places, widths). The skin has the same ones drawn on it"""
+        if not hasattr(s, '_fa'):
+            m = s.eyes.mean(0); sg = lambda p: np.sign(p[:, 0] - m[0])
+            def down(p): x, v, y = s.seen(p); lip = smooth(-80, -70, v) * (y < 6); return np.stack([sg(p) * (x * .012 + .9 * lip), -.25 + 0 * x, -1. + 0 * x], 1) + np.stack([0 * x, .7 * smooth(20, 60, y), 0 * x], 1) * .6
+            def out(p): x, v, y = s.seen(p); mid = np.interp(x, [7, 24, 36, 57], [11, 14.3, 16.3, 11.2]); return np.stack([sg(p) * np.interp(x, [7, 14, 26], [.25, .8, 1.]), 0 * x, np.interp(x, [7, 14, 30, 57], [1., .55, .10, -.45]) - .10 * (v - mid)], 1)
+            ln = lambda p: (lambda x, v, y: .0028 + .0040 * smooth(-88, -108, v) * smooth(45, 5, y) + .0012 * (v > -75) * (y < 6))(*s.seen(p)); s._fa = [stubble(s, 14000, s.beard, down, ln, (.00006, .00010), .30, 5), None, stubble(s, 2000, s.brow, out, (.0050, .0085), (.00006, .00010), .16, 6, .12)]
+            s._fa[1] = stubble(s, 2100, s.upper, down, (.0036, .0062), (.00006, .00010), .26, 8, .22)
+        return s._fa
+    def lash(s, a): a[int(a.shape[0] * .525):, :, 3] *= .30; return a   # the lower ones: a man's are hardly seen
+    def teeth(s, V): return V + [0, .006, 0]   # his mouth is shut: they would show as white dots in its corners
     def features(s, c, h, ro, dirt, u, v, d, front, P, N, there, per, n1, size):
-        red = d(0, -.038, .013, .012) * .6 + d(.042, -.035, .024, .016) * .5 + d(-.042, -.035, .024, .016) * .5; c = c * (1 - red[..., None] * np.array([.0, .09, .11]))
-        sh = d(.032, -.013, .020, .008) + d(-.032, -.013, .020, .008); c = c * (1 - sh[..., None] * np.array([.10, .12, .10])); ro -= .14 * d(0, -.030, .010, .022) + .09 * d(0, .045, .035, .02); lip = d(0, -.077, .024, .008); ro -= .10 * lip
-        b = s.beard(P); c = c * (1 - .42 * b[..., None] * np.array([.85, .95, 1.])); ro += .06 * b; dirt = dirt * .25 * (1 - .8 * (d(.032, 0, .022, .013) + d(-.032, 0, .022, .013))) * (1 - .7 * lip); return c, h, ro, dirt
+        x, z, y = s.seen(P); q = P.reshape(-1, 3); k = there & (x > 25) & (x < 45) & (z > -45) & (z < -20) & (front > .3); c = c * (s.WARM / c[k].mean(0)); mul = lambda c, m, a: c * (1 - m[..., None] * (1 - np.array(a))); no = noise3(q, .006, 51, 3).reshape(x.shape); two = lambda a, b, e, f: d(a, b, e, f) + d(-a, b, e, f)
+        c = mul(c, d(0, .045, .045, .022), (1.02, 1.01, .94)); c = mul(c, np.clip(d(0, -.034, .012, .014) * .8 + two(.038, -.036, .020, .015) * .7 + d(0, -.100, .016, .010) * .4, 0, 1), (1.01, .90, .87)); ear = smooth(.012, .004, cKDTree(s.X[:H.N][s.ears()]).query(q)[0].reshape(x.shape)); c = mul(c, ear, (1., .88, .84))   # blood under the skin: nose, cheeks, ears; the forehead is yellower
+        c = mul(c, two(.030, -.015, .016, .0055), (.96, .93, .93)); c = mul(c, two(.017, .004, .007, .008), (.86, .82, .80)); c = mul(c, two(.031, .008, .018, .004), (.95, .92, .91)); c = c * (1 + .022 * no[..., None])                                                                                     # tired eyes, the hollow beside the nose, the lid
+        fr = spots(P, there, per, np.clip(two(.034, -.022, .018, .013) + d(0, -.018, .012, .012), 0, 1) * .45); c = mul(c, fr, (.86, .77, .70))
+        # lines that stay when one has laughed and squinted a lot. Narrow, and very shallow
+        def crease(e, w, deep, m): nonlocal c, h; g = np.exp(-(e / w) ** 2) * m; c = mul(c, g * deep, (.80, .74, .70)); h = h - g * deep * .00016
+        for z0, a, l in ((40, .5, 30), (48, .7, 36), (56, .4, 28)): crease(z - z0 - 2.2 * np.cos(x / 16) - .8 * noise3(q * [1, 0, 0], .011, z0, 2).reshape(x.shape), .7, a * .55, smooth(l, l * .5, x) * front)
+        for a in (-.42, -.05, .34): e = (z + 1.5) - (x - 49) * a - .02 * (x - 49) ** 2; crease(e, .45, .45, smooth(49.5, 52, x) * smooth(63, 55, x) * (y < 45))
+        t = np.clip((-z - 40) / 32, 0, 1); crease(x - (19 + 15 * t ** 1.15), 1.6, .55, smooth(-38, -44, z) * smooth(-76, -64, z) * (y < 12) * front)
+        # lips: hardly redder than he is, darker above, without a line round them
+        up = np.interp(x, [0, 3, 8.5, 18, 27], [-65.0, -64.6, -64.9, -67.6, -71.]); lo = np.interp(x, [0, 8, 15, 21, 27], [-81.6, -80.8, -78.2, -74.6, -71.2]); lip = smooth(-1.1, .9, up - z) * smooth(-1.4, 1.0, z - lo) * smooth(28, 25, x) * (y < -6); top = smooth(-72.4, -71., z); co = np.array([.600, .380, .325]) * (1 - top[..., None]) + np.array([.490, .310, .262]) * top[..., None]; g = noise3(q * [1, .05, .12], .0011, 61, 2).reshape(x.shape)
+        c = c * (1 - .72 * lip[..., None]) + co * (1 + .05 * g[..., None]) * .72 * lip[..., None]; h = h - lip * .00003 * np.clip(g, 0, 2); ro = ro - .13 * lip
+        ro = ro - .10 * d(0, -.030, .010, .022) - .06 * d(0, .045, .035, .02) - .05 * two(.036, -.018, .012, .008) + .03 * no
+        for (Q, w), dark in zip(s.facial(), (.66, .66, .80)): a, b = stubbled(P, there, Q); c = mul(c, b * .34, (.60, .62, .64)); c = c * (1 - a[..., None] * dark) + np.array([.115, .085, .070]) * a[..., None] * dark; ro = ro + .10 * a
+        return c, h, ro, dirt * .5 * (1 - lip) * (1 - .8 * two(.032, 0, .022, .013))
     def hairline(s, P):
         """1 where hair grows, on the scalp"""
-        m = s.eyes.mean(0); x = P[..., 0] - m[0]; X = np.abs(x); Y = P[..., 1] - m[1]; Z = P[..., 2] - m[2]; top = .062 + .006 * smooth(.012, .035, X) - .22 * np.clip(X - .040, 0, 1) - .7 * np.clip(X - .056, 0, 1)
-        f = Z - top + np.clip(Y - .045, 0, .2) * 1.15; side = np.minimum(Y - np.interp(Z, [-.034, -.018, 0, .02, .045, .066], [.078, .064, .056, .046, .032, .018]), Z + .030); side = np.where(Z < .010, np.minimum(side, .079 - Y), side); f = np.maximum(f, np.where(X > .046, side, -1.))
+        m = s.eyes.mean(0); x = P[..., 0] - m[0]; X = np.abs(x); Y = P[..., 1] - m[1]; Z = P[..., 2] - m[2]; top = .069 + .004 * smooth(.004, .022, X) - .35 * np.clip(X - .030, 0, 1) - .7 * np.clip(X - .050, 0, 1)
+        f = Z - top + np.clip(Y - .045, 0, .2) * 1.15; side = np.minimum(Y - np.interp(Z, [-.034, -.018, 0, .02, .045, .066], [.076, .063, .056, .046, .032, .018]), Z + .034); side = np.where(Z < .010, np.minimum(side, .079 - Y), side); f = np.maximum(f, np.where(X > .046, side, -1.))
         n = noise3(P.reshape(-1, 3), .008, 9, 2).reshape(P.shape[:-1]); return smooth(-.006, .012, f + .0035 * n) * (Z > -.062 - .010 * smooth(.03, 0, X))
     def eye(s, a):
         """green-brown, lighter in a ring outside, and a thin dark edge. Not luminous (the Bible's word)"""
         g = a.mean(2); sat = a.max(2) - a.min(2); on = ND.binary_fill_holes(ND.binary_closing((ND.gaussian_filter(sat, 2) > .16) | (g < .25), iterations=4)); on = ND.binary_opening(on, iterations=6); iris = ND.gaussian_filter(on.astype(float), 2); gl = ND.binary_dilation(on & (sat < .12) & (g > .5), iterations=5); gg = ND.gaussian_filter(np.where(gl, np.median(g[on]), g), 1.); lo, hi = np.percentile(gg[on], 4), np.percentile(gg[on], 97); t = np.clip((gg - lo) / (hi - lo), 0, 1)
         r = np.zeros(on.shape); lab, k = ND.label(on)
         for i in range(1, k + 1): e = ND.distance_transform_edt(lab == i); r = np.where(lab == i, 1 - e / e.max(), r)
-        c = np.array([.34, .215, .10]) * (1 - smooth(.35, .62, r))[..., None] + np.array([.25, .27, .13]) * smooth(.35, .62, r)[..., None]; c = c * (1 + .55 * smooth(.60, .76, r) * (1 - smooth(.86, .97, r)))[..., None] * (1 - .60 * smooth(.88, 1., r))[..., None]; return a * (1 - iris[..., None]) * .88 + iris[..., None] * (.015 + t[..., None] ** 1.05 * c)
+        c = np.array([.34, .205, .095]) * (1 - smooth(.35, .62, r))[..., None] + np.array([.265, .245, .125]) * smooth(.35, .62, r)[..., None]; c = c * (1 + .50 * smooth(.60, .76, r) * (1 - smooth(.86, .97, r)))[..., None] * (1 - .60 * smooth(.88, 1., r))[..., None]; a = a * (1 - iris[..., None]) * np.array([.90, .865, .84]) + iris[..., None] * (.015 + t[..., None] ** 1.05 * c); Y, X = np.mgrid[:on.shape[0], :on.shape[1]]; k_ = np.ones(on.shape)
+        for i in range(1, k + 1):   # the shade of the lid lies on the ball: without it an eye looks like glass
+            y, x = np.nonzero(lab == i); R = (len(y) / np.pi) ** .5
+            if R < on.shape[0] * .05: continue
+            q = np.hypot(X - x.mean(), Y - y.mean()) < R * 2.7; b, e = (y.mean() - Y) / R, np.abs(X - x.mean()) / R; k_ = np.where(q, (1 - .55 * smooth(.0, 1.15, b)) * (1 - .22 * smooth(1., 2.1, e)) * (1 - .15 * smooth(.6, 1.2, -b)), k_)
+        return a * k_[..., None]
     def hair(s):
-        """black curls, drawn back and tied loosely behind; many have got away"""
-        tie = s.J['head'][0] * [0, 1, 1] + [0, .108, .062]; g = Groom(s, s.hairline, tie, part=-.012, colour=HAIR, points=36); r = g.r; g.cap(); soft = dict(turn=.040, size=.0036, locks=260, own=.28)
-        g.comb(13500, hi=.50, height=.017, relief=.0034, levels=((170, .70, .08), (800, .55, .05)), curl=soft); g.comb(2200, lo=.02, hi=.4, where=lambda p, l: l < .8, height=.008, relief=.002, levels=((300, .6, .1),), curl=dict(turn=.040, size=.0026, locks=200, own=.3))
-        # what is tied: a short bunch of curls behind the head
-        n = 5400; K = 80; u = g.uu; ck = r.integers(0, K, n); th = np.arccos(1 - 2 * r.random(K) * .92); ph = r.uniform(0, 6.283, K); D = np.stack([np.cos(ph) * np.sin(th) * .80, .62 + .55 * np.cos(th), np.sin(ph) * np.sin(th) * .80 - .22], 1); D /= np.linalg.norm(D, axis=1, keepdims=True); ln = r.uniform(.060, .100, K)
-        o = tie + [0, .004, 0]; Q = o + (D[ck] * ln[ck][:, None])[:, None] * u[None, :, None] ** .9; Q[..., 2] -= .030 * u[None] ** 2.2 * (ln[ck] / .10)[:, None]; Q = Q + r.normal(0, .0022, (n, 1, 3)) * u[None, :, None]; Q[:, 0] = o + r.normal(0, .006, (n, 3)) * [1, .4, 1]; Q = g.curl(Q, .030, .0068, own=.16, start=.015, seed=5, of=ck); g.put_(Q, r.uniform(.80, 1., n), r.uniform(.00010, .00015, n), r.normal(0, .08, K)[ck])
-        # what has got away: single curls at the forehead, the temples, the nape
-        def lose(pts, n, turn=.031, size=.0062, seed=1):
-            pts = g.m + np.array(pts); b = line(pts, g.M); q = np.repeat(b[None], n, 0) + r.normal(0, .0016, (n, 1, 3)) * (1 - .5 * u[None, :, None]); q = g.curl(q, turn, size, locks=1, own=.14, start=.012, seed=seed); a_ = [g.near(x[0]) for x in q]; q[:, 0] = [p - m_ * .0006 for p, m_ in a_]; q = np.array([[g.shell(p, .0022 * min(1, j / 4)) for j, p in enumerate(k)] for k in q]); q[:, 1:] = ND.gaussian_filter1d(q, .7, axis=1, mode='nearest')[:, 1:]; g.put_(q, r.uniform(.75, 1., n), r.uniform(.00009, .00014, n), .05, .4)
-        for i, (p, k) in enumerate((([(-.018, .020, .066), (-.030, .000, .066), (-.040, -.004, .044), (-.044, .000, .022)], 60), ([(-.030, .026, .062), (-.050, .010, .056), (-.062, .012, .030), (-.066, .020, .004), (-.064, .022, -.016)], 70), ([(.012, .018, .066), (.024, -.004, .064), (.032, -.008, .046)], 44), ([(.034, .026, .062), (.052, .010, .054), (.064, .014, .024), (.070, .022, -.010), (.068, .024, -.034)], 80), ([(-.052, .040, .046), (-.070, .034, .024), (-.076, .040, -.010), (-.075, .044, -.040)], 60), ([(.056, .042, .044), (.074, .038, .016), (.079, .044, -.016)], 50), ([(.004, .024, .068), (-.002, .000, .074), (-.012, -.010, .060), (-.016, -.010, .046)], 36))): lose(p, k, seed=20 + i)
-        for i, x in enumerate((-.050, -.022, .012, .040)): lose([(x, .150, -.030), (x * 1.1, .158, -.052), (x * 1.15, .150, -.078)], 40, seed=40 + i)
-        g.whiskers(9500, s.beard, lambda p: np.stack([(p[:, 0] - g.m[0]) * 3, 0 * p[:, 0] + .1, 0 * p[:, 0] - 1.], 1), (.0030, .0062), (.00005, .00008), .1, .38); s.cordring(o); g.look(); g.write('idris')
+        """black hair in loose waves, drawn back and tied low behind his head, high over the skull; the tied end is a bunch of curls, and round the face a good many have got away"""
+        tie = s.eyes.mean(0) + [0, .143, -.022]; g = Groom(s, s.hairline, tie, part=-.006, colour=HAIR, points=48); r = g.r; u = g.uu; g.cap(); wave = lambda turn, size, locks, own=.10, start=.045: dict(turn=turn, size=size, locks=locks, own=own, start=start, up=.35)
+        g.comb(6800, hi=.50, height=.0125, relief=.0034, levels=((110, .85, .05), (700, .70, .05)), frizz=.00015, curl=wave(.105, .0050, 120, .07, .08)); g.comb(5600, hi=.50, height=.0215, relief=.0062, levels=((60, .90, .05), (420, .74, .05)), frizz=.00015, curl=wave(.098, .0080, 60, .06, .09)); g.comb(1700, lo=.02, hi=.4, where=lambda p, l: l < .8, height=.010, relief=.003, levels=((160, .75, .05),), curl=wave(.080, .0036, 160))
+        # what is tied
+        n = 4600; K = 62; ck = np.sort(r.integers(0, K, n)); a = r.uniform(0, 6.283, K); b = r.random(K) ** .5; D = np.stack([np.cos(a) * b * .62, .40 + np.sin(a) * b * .42, -.75 + 0 * a], 1); D /= np.linalg.norm(D, axis=1, keepdims=True); ln = r.uniform(.070, .112, K); o = tie + [0, .006, -.004]
+        Q = o + (D[ck] * ln[ck][:, None])[:, None] * u[None, :, None]; Q[..., 1] += (.020 * np.sin(np.pi * np.minimum(u * 1.5, 1)))[None]; Q[..., 2] += (.014 * np.sin(np.pi * np.minimum(u * 1.8, 1)))[None]; Q = Q + (r.normal(0, .0021, (n, 1, 3)) * np.sin(np.pi * np.minimum(u * 1.1, 1))[None, :, None]); Q[:, 0] = o + r.normal(0, .0045, (n, 3)) * [1, .4, 1]; Q = g.curl(Q, .036, .0072, own=.12, start=.018, seed=5, of=ck); g.put_(Q, r.uniform(.80, 1., n), r.uniform(.00010, .00015, n), r.normal(0, .08, K)[ck])
+        def lose(pts, n, turn=.058, size=.0036, seed=1):
+            pts = g.m + np.array(pts); b = line(pts, g.M); q = np.repeat(b[None], n, 0) + r.normal(0, .0015, (n, 1, 3)) * (1 - .45 * u[None, :, None]); q = g.curl(q, turn, size, locks=1, own=.12, start=.018, seed=seed); a_ = [g.near(x[0]) for x in q]; q[:, 0] = [p - m_ * .0006 for p, m_ in a_]; q = np.array([[g.shell(p, .0026 * min(1, j / 4)) for j, p in enumerate(k)] for k in q]); q[:, 1:] = ND.gaussian_filter1d(q, .7, axis=1, mode='nearest')[:, 1:]; g.put_(q, r.uniform(.72, 1., n), r.uniform(.00009, .00014, n), .05, .4)
+        L = [([(.034, .020, .070), (.050, .004, .066), (.062, .004, .044), (.068, .010, .018), (.070, .018, -.012), (.072, .024, -.036)], 74), ([(.022, .016, .074), (.038, -.004, .072), (.050, -.006, .054), (.057, .000, .034), (.058, .004, .018)], 46), ([(.050, .034, .058), (.068, .026, .044), (.078, .030, .016), (.082, .036, -.016), (.084, .040, -.050)], 66), ([(.058, .052, .044), (.080, .048, .026), (.090, .052, -.004), (.090, .056, -.034)], 48), ([(.010, .016, .077), (.020, -.008, .082), (.030, -.016, .070), (.036, -.014, .056)], 30),
+             ([(-.030, .020, .071), (-.047, .004, .068), (-.060, .002, .046), (-.066, .010, .018), (-.066, .016, -.004)], 70), ([(-.046, .032, .060), (-.066, .024, .048), (-.077, .028, .020), (-.081, .034, -.012), (-.083, .040, -.040)], 64), ([(-.056, .050, .046), (-.079, .046, .028), (-.089, .050, -.004), (-.091, .056, -.040)], 50), ([(-.018, .016, .075), (-.034, -.004, .074), (-.046, -.006, .058), (-.053, -.002, .040)], 40)]
+        for i, (p, k) in enumerate(L): lose(p, k, seed=20 + i)
+        for i, x in enumerate((-.058, -.036, -.014, .012, .034, .056)): lose([(x, .128, -.034), (x * 1.15, .140, -.058), (x * 1.25, .134, -.086 - .006 * (i % 3))], 36, .040, .0050, 40 + i)
+        for Q, w in s.facial(): g.short(Q, w, .04)
+        s.cordring(o + [0, -.004, .002]); g.look(); g.write('idris')
 class Kit(Dress):
     """the kit of a Wayfarer, one set: cloth that is folded away like a map and shows its creases, each layer a little shorter than the one below; brown leather on every edge; copper, always with the same row of scallops. Cut close: narrow above, tapering round the hips"""
     WORN = 'trousers coat tails under belts quiver scarf arms boots'; LEA = (.225, .132, .078); WOOL = (.175, .152, .128); METAL = COPPER; name = 'copper'
