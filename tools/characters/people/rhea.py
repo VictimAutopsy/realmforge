@@ -109,12 +109,12 @@ class Dress:
         for f in os.environ.get('WORN', 'trousers skirt tabard sash belts torso arms shoulders boots').split(): getattr(d, f)()
         d.metal()
     def v(d, z): return d.z0 - z
-    def wt(d, P): return d.s.weigh(P, 12)
+    def wt(d, P): return d.s.weigh(P, 12, soft=True)
     def only(d, P, *b): w = np.zeros((len(P), len(d.s.B))); k = smooth(1.28, 1.44, P[..., 2]); w[:, d.s.B.index(b[0])] = 1 - k; w[:, d.s.B.index(b[1])] = k; return w
     def mix(d, P, L, k): w = np.zeros((len(P), len(d.s.B))); w[:, d.s.B.index(f'shoulder01.{L}')] = 1 - k; w[:, d.s.B.index(f'upperarm01.{L}')] = k; return w
-    def legs(d, P):
+    def legs(d, P, wide=.07):
         """hangs from the hips; lower down it goes a little with the leg that is nearer"""
-        s = d.s; k = .62 * smooth(1.02, .70, P[:, 2]); l = smooth(-.07, .07, P[:, 0]); w = np.zeros((len(P), len(s.B))); w[:, s.B.index('spine05')] = 1 - k; w[:, s.B.index('upperleg01.L')] = k * l; w[:, s.B.index('upperleg01.R')] = k * (1 - l); return w
+        s = d.s; k = .62 * smooth(1.02, .70, P[:, 2]); l = smooth(-wide, wide, P[:, 0]); w = np.zeros((len(P), len(s.B))); w[:, s.B.index('spine05')] = 1 - k; w[:, s.B.index('upperleg01.L')] = k * l; w[:, s.B.index('upperleg01.R')] = k * (1 - l); return w
     # the same everywhere
     def key(d, c, at, size, turns, turn, lab=None, fill=None):
         """a square spiral of the Firstborn, cut in, dust in the cut"""
@@ -149,7 +149,7 @@ class Dress:
             p = Sheet((-U, U, 0, vr[-1]), 1250, 71 + sd); weave(p, WOOL, .0013); sm = np.abs(p.u - sd * U * .5); groove(p, sm, .0018, .0010); p.dark(.4, smooth(.002, 0, sm))
             for x in (.004,): st = (np.abs(sm - x) < .0005) & (np.sin(p.v * 2 * np.pi / .006) > -.3); p.tint((.40, .34, .25), st * .7)
             m = p.inside([(-.052, vk - .085), (.052, vk - .085), (.060, vk - .070), (.058, vk + .050), (.046, vk + .064), (-.046, vk + .064), (-.058, vk + .050), (-.060, vk - .070)]); e = sdf(m, p.per); k = smooth(-.0004, .0006, e); p.tint(np.array(LEA) * .95 * (1 + .06 * p.noise(.02, 5))[..., None], k); y = (p.v - vk) / .0215; f = np.abs(y - np.floor(y) - .5) * 2; p.h += k * (.0014 + .0026 * np.sqrt(np.clip(1 - f ** 3, 0, 1)) * smooth(.004, .010, e)); p.dark(.4, k * smooth(.86, 1, f) * smooth(.004, .010, e)); st = (np.abs(e - .0035) < .0006) & (np.sin((p.u + p.v) * 2 * np.pi / .006) > -.3); p.tint((.46, .39, .28), st * .8); p.r = np.where(m, .68, p.r); p.tint((.36, .30, .23), .20 * smooth(.45, .66, p.v) + .22 * k * smooth(.045, 0, np.hypot(p.u, p.v - vk)))
-            A.put('trousers', p, d.leg[L], .0085, wt=lambda P, u, v: s.weigh(P, 12), keep=.55, soft=.003, fold=.6)
+            A.put('trousers', p, d.leg[L], .0085, wt=lambda P, u, v: s.weigh(P, 12, soft=True), keep=.55, soft=.003, fold=.6)
     def skirt(d):
         """the coat below the belt: two halves that hang close, open in front, behind and at the hips, every edge bound in leather"""
         s, A = d.s, d.A; top = d.v(1.10); hem = .352; d.sk = sk = hang(d.tun, top, .60, .20, .003, .018); U = d.U; u = np.linspace(.0, U, 58); v = np.linspace(0, .37, 48); G = sk.at(*np.meshgrid(u, v))[0]; G[:, 0, 0] = 0; G[:, -1, 0] = 0; pin = np.zeros(G.shape[:2]); pin[:3] = 1; pin[:, 0] = np.maximum(pin[:, 0], .25); pin[:, -1] = np.maximum(pin[:, -1], .25)
@@ -167,7 +167,7 @@ class Dress:
             p = Sheet((-w, w, 0, ln), 1500, sd); weave(p, RUST, .0013, .035); tip = ln - .012 - .062 * np.abs(p.u) / w; e = np.minimum(w - .001 - np.abs(p.u), (tip - p.v) * .86); p.on = e > .0004 * p.noise(.004, 3, 2); low = p.v > ln - .075 - .062 * np.abs(p.u) / w * 0; side = (w - .001 - np.abs(p.u)) < (tip - p.v) * .86; hi = .020; meander(p, (e - .0075) / hi, np.where(side, p.v, p.u + .5), hi, (.50, .43, .33), np.array(RUST) * .62)
             for q0 in (.0060, .0290): k = smooth(.0011, .0006, np.abs(e - q0)); p.tint(TEAL * .72, k * .9); p.h += .0004 * k
             soil(p, tip - p.v); soil(p, tip - p.v - .03, .05 * smooth(.2, 1.6, p.noise(.035, 97, 3))); p.dark(.35, smooth(.05, 0, p.v)); d.key(p, (0, ln - .135), .052, 3, np.pi / 4, None) if 0 else None; q = spiral(p, (0, ln - .150), .062, 3); k = smooth(.0032, .0024, q); p.tint((.50, .43, .33), k * .92); p.h += .0005 * k; st = np.sin(p.v * 2 * np.pi / .0022); p.c *= (1 + .10 * k * st)[..., None]
-            A.put('tabard', p, ch, .0075, wt=lambda P, u, v: d.legs(P), keep=.7, back=.0022, fold=.9, soft=.0028)
+            A.put('tabard', p, ch, .0075, wt=lambda P, u, v: d.legs(P, .22), keep=.7, back=.0022, fold=.9, soft=.0028)
     def sash(d):
         """a length of the same red, wound tight under the belt: pressed together it lies in folds"""
         A = d.A; U = d.U; z1, z0 = 1.182, 1.086; H_ = z1 - z0; ch = d.ex_().out(.0025, 1.5); p = Sheet((-U, U, 0, H_), 1700, 21); weave(p, RUST, .0013, .035)
@@ -224,7 +224,7 @@ class Dress:
         """left and right alike: a quilted sleeve to above the elbow, linen, a clay plate on the forearm, wrapped palms"""
         s, A = d.s, d.A
         for sd, L in ((1, 'L'), (-1, 'R')):
-            ch = d.armc(L); el, wr, kn = d.el, d.wr, ch.v[-1]; U = ch.u[-1]; w = lambda P, u=0, v=0: s.weigh(P, 10); fore = lambda P, u=0, v=0: s.weigh(P, 6, (f'lowerarm01.{L}', f'lowerarm02.{L}'))
+            ch = d.armc(L); el, wr, kn = d.el, d.wr, ch.v[-1]; U = ch.u[-1]; w = lambda P, u=0, v=0: s.weigh(P, 10, soft=True); fore = lambda P, u=0, v=0: s.weigh(P, 6, (f'lowerarm01.{L}', f'lowerarm02.{L}'))
             e = el - .050; sl = ch.out(.0095, 2.); sl = Chart(sl.G + sl.N * (.004 * smooth(e - .05, e, sl.v))[:, None, None], sl.u, sl.v); p = Sheet((-U, U, 0, e + .001), 1250, 11 + (sd > 0)); quilt(p, CHAR, .026); bind(p, e - p.v, .0095, LEA); A.put('sleeve', p, sl, .008, wt=w, keep=.6, back=.005)
             p = Sheet((-U, U, e - .018, wr + .012), 1700, 12); bandage(p, LINEN, .030, .4 * sd, 1); p.age(.35, .15); A.put('linen', p, ch.out(.0030, 1.), .006, wt=w, keep=.55)
             g = Sheet((-.060, .060, el + .045, wr - .006), 2300, 13); y0, y1 = g.box[2:]; lab = d.clay(g, [([(-.030, y0 + .002), (.030, y0 + .002), (.054, y0 + .026), (.056, y0 + .080), (.042, y1 - .010), (.022, y1 - .002), (-.022, y1 - .002), (-.042, y1 - .010), (-.056, y0 + .080), (-.054, y0 + .026)], .002, 't')], 5, (.58, .51, .40), th=.008); d.key(g, (0, (y0 + y1) / 2 - .002), .040, 3, 0., lab); g.age(.5, .6); A.put('vambrace', g, ch.out(.0070, 2.5), .0040, keep=.5, bone=f'lowerarm02.{L}', back=.006, soft=.0012)
@@ -260,13 +260,17 @@ class Dress:
         v = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(G[:, n // 2], axis=0), axis=1))]); U = np.linalg.norm(np.diff(G[20], axis=0), axis=1).sum() / 2; left = Chart(G, an / np.pi * U, v); va = float(v[np.argmin(np.abs(G[:, n // 2, 2] - .128))]); vt = float(v[np.argmin(np.abs(G[:, n // 2, 1] - (cy - .150)))]); out = np.array([[x - w * 1.0, y] for x, y, w in [(q[0], (q[3] if q[4] < .03 else q[3]), q[5]) for q in T if q[4] < .030]]); 
         o1 = np.array([(q[0], q[3], q[5]) for q in T if q[4] < .035 or q[2] < .05]); o1 = np.concatenate([[[o1[0, 0], cy + .056, .016], [o1[0, 0], cy + .052, .029]], o1]); o1 = o1[np.argsort(-o1[:, 1])]; ol = np.concatenate([o1[:, :2] + np.stack([o1[:, 2], 0 * o1[:, 2]], 1), (o1[:, :2] - np.stack([o1[:, 2], 0 * o1[:, 2]], 1))[::-1]]); ol = np.concatenate([ol, ol[:1]]); L_ = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(ol, axis=0), axis=1))]); tt = np.linspace(0, L_[-1], 97); ol = np.stack([np.interp(tt, L_, ol[:, k]) for k in (0, 1)], 1)[:-1]; ol = np.stack([ND.gaussian_filter1d(ol[:, k], 1.6, mode='wrap') for k in (0, 1)], 1); nr = np.roll(ol, -1, 0) - np.roll(ol, 1, 0); nr = np.stack([-nr[:, 1], nr[:, 0]], 1); nr /= np.linalg.norm(nr, axis=1, keepdims=True); ce = ol.mean(0); nr = nr if ((ol - ce) * nr).sum(1).mean() > 0 else -nr
         pr = [(-.012, .0215), (.0035, .0215), (.0050, .0195), (.0050, .013), (.0035, .012), (.0045, .010), (.0045, .001), (.0025, .0), (-.03, .0)]; S_ = np.array([np.concatenate([ol + nr * a, np.full((96, 1), b)], 1) for a, b in pr]); S_ = np.concatenate([S_, S_[:, :1]], 1); vs = np.concatenate([[0], np.cumsum([np.hypot(a2 - a1, b2 - b1) for (a1, b1), (a2, b2) in zip(pr[:-1], pr[1:])])]); so = Chart(S_, tt - tt[-1] / 2, vs); so = so if (so.N[3] * np.concatenate([nr, nr[:1]])[:, [0, 1, 1]] * [1, 1, 0]).sum(1).mean() > 0 else Chart(S_[:, ::-1], so.u, vs)
+        def toes(w, P):
+            """boot and sole bend at the ball of the foot, all in one: one bone for all toes"""
+            b = s.J[f'toe2-1.{L}'][0]; k = smooth(b[1] + .030, b[1] - .022, P[:, 1]) * (P[:, 2] < .12); i, j = s.B.index(f'toe2-1.{L}'), s.B.index(f'foot.{L}'); w = w.copy(); w[:, i] = w[:, j] * k; w[:, j] *= 1 - k; return w
+        def only_foot(P): w = np.zeros((len(P), len(s.B))); w[:, s.B.index(f'foot.{L}')] = 1; return toes(w, P)
         for sd, L in ((1, 'L'), (-1, 'R')):
-            ch = left if sd > 0 else mirror(left); w = lambda P, u=0, v=0: s.weigh(P, 6, (f'lowerleg01.{L}', f'lowerleg02.{L}', f'foot.{L}')); p = Sheet((-U, U, 0, v[-1]), 1500, 80); D = np.array(LEA) * .92
+            ch = left if sd > 0 else mirror(left); w = lambda P, u=0, v=0: toes(s.weigh(P, 6, (f'lowerleg01.{L}', f'lowerleg02.{L}', f'foot.{L}')), P); p = Sheet((-U, U, 0, v[-1]), 1500, 80); D = np.array(LEA) * .92
             for k_, (y, a) in enumerate(((va - .052, .0016), (va - .030, .0026), (va - .008, .0030), (va + .014, .0022))): y_ = y + .010 * np.cos(p.u / U * np.pi) * (1 if k_ % 2 else -1) + .004 * p.noise(.05, k_, 2); p.h -= a * np.exp(-((p.v - y_) / .0045) ** 2) * smooth(U * .8, U * .4, np.abs(p.u)); p.h += a * .8 * np.exp(-((p.v - y_ - .010) / .006) ** 2) * smooth(U * .8, U * .4, np.abs(p.u))
             leather(p, D, .003, 0); cap = p.v - vt - .012 * (p.u / U * 2) ** 2; k = smooth(-.0004, .0006, cap); p.h += .0016 * k; p.tint(D * .82, k * .7); vam = np.minimum(p.v - va + .004, U * .60 - np.abs(p.u)); k2 = smooth(-.0004, .0006, vam); p.h += .0012 * k2
             for q in (cap, vam): stt = (np.abs(q - .0035) < .0006) & (np.sin((p.u + p.v) * 2 * np.pi / .006) > -.3); p.tint((.46, .39, .28), stt * .8); p.dark(.4, smooth(.0012, 0, np.abs(q)))
             bind(p, p.v, .012, np.array(LEA) * .8); p.tint((.36, .30, .23), .30 * smooth(va, vt, p.v) * smooth(-1., 1., p.noise(.03, 8, 3)) + .30 * smooth(U * .55, U * .9, np.abs(p.u)) * smooth(va - .02, va + .05, p.v)); p.age(.35, .45); A.put('boot', p, ch, .0065, wt=w, keep=.55, back=0.)
-            p = Sheet((so.u[0], so.u[-1], 0, vs[-1]), 1500, 83); p.c[:] = np.array([.105, .080, .062]); p.c *= (1 + .10 * p.noise(.01, 1))[..., None]; stt = (np.abs(p.v - .0125) < .0008) & (np.sin(p.u * 2 * np.pi / .007) > -.2); p.tint((.46, .39, .28), stt * .8); p.tint((.36, .30, .23), .35 * smooth(.022, .032, p.v)); A.put('sole', p, so if sd > 0 else mirror(so), .0045, bone=f'foot.{L}', keep=.7)
+            p = Sheet((so.u[0], so.u[-1], 0, vs[-1]), 1500, 83); p.c[:] = np.array([.105, .080, .062]); p.c *= (1 + .10 * p.noise(.01, 1))[..., None]; stt = (np.abs(p.v - .0125) < .0008) & (np.sin(p.u * 2 * np.pi / .007) > -.2); p.tint((.46, .39, .28), stt * .8); p.tint((.36, .30, .23), .35 * smooth(.022, .032, p.v)); A.put('sole', p, so if sd > 0 else mirror(so), .0045, wt=lambda P, u, v: only_foot(P), keep=.7)
             # the plate before the shin
             gv = Chart(ch.out(.0065, 1.5).G, ch.u, ch.v); y0, y1 = .012, va - .050; gw = .056; g = Sheet((-gw, gw, y0, y1), 2300, 85); lab = d.clay(g, [([(-.030, y0 + .010), (0, y0 + .002), (.030, y0 + .010), (gw - .004, y0 + .036), (gw - .006, y0 + .110), (.034, y1 - .012), (0, y1 - .002), (-.034, y1 - .012), (-gw + .006, y0 + .110), (-gw + .004, y0 + .036)], .002, 't')], 7, (.58, .51, .40), th=.008); d.key(g, (0, y0 + .066), .046, 3, 0., lab); g.age(.55, .6); shin = f'lowerleg02.{L}'; A.put('greave', g, gv, .0042, keep=.5, bone=f'lowerleg01.{L}', back=.006, soft=.0012); G2 = ch.out(.0060, 1.2); G2 = Chart(G2.G + G2.N * (.0100 * smooth(.066, .050, np.abs(G2.u)))[None, :, None], G2.u, G2.v)
             for y in (y0 + .034, y1 - .038): d.strap('greave_strap', G2, (-U, U, y - .0105, y + .0105), w, .001, buckle=sd * .066)

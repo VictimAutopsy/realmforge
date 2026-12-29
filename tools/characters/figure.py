@@ -5,6 +5,7 @@ from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from scipy import ndimage as ND
 from scipy.spatial import cKDTree
+from scipy.sparse import coo_matrix, diags
 from PIL import Image
 PK = H.R + '/assets_src/packs/'
 def smooth(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
@@ -67,10 +68,27 @@ class Figure:
         s.q = H.F[(H.F < N).all(1)]; s.qu = H.FU[(H.F < N).all(1)]; s.tree = cKDTree(s.X[:N]); s.parts = []
         s.bvh = BVHTree.FromPolygons(s.X[:N].tolist(), [[i for i in dict.fromkeys(f)] for f in s.q.tolist()])
     def bones(s, *n): return s.w[:, H.under(*n)].sum(1)
-    def weigh(s, V, near=6, only=None):
-        """what moves with which bone, from the skin next to it. only: these bones"""
-        d, i = s.tree.query(V, near); k = 1 / (d + 1e-3) ** 2; k /= k.sum(1, keepdims=True); w = (s.w[i] * k[..., None]).sum(1)
-        if only is not None: m = np.zeros(len(s.B)); m[[s.B.index(b) for b in only]] = 1; w = w * m + 1e-9 * m; w /= w.sum(1, keepdims=True)
+    def soft_(s, turns=22):
+        """the weights cloth takes: in the armpits and between the legs, where a point on the arm lies right beside one on the ribs, they pass over into each other across the skin, or the cloth tears there as soon as an arm goes up"""
+        if getattr(s, 'wc', None) is None:
+            n = len(s.w); q = np.concatenate([s.q[:, [0, 1]], s.q[:, [1, 2]], s.q[:, [2, 3]], s.q[:, [3, 0]]]); q = q[q[:, 0] != q[:, 1]]; M = coo_matrix((np.ones(2 * len(q)), (np.r_[q[:, 0], q[:, 1]], np.r_[q[:, 1], q[:, 0]])), (n, n)).tocsr(); M = diags(1 / np.maximum(np.asarray(M.sum(1)).ravel(), 1)) @ M
+            w = s.w.copy(); up = {b['name']: b['parent'] for b in H.BM['bones']}
+            for L in 'LR': b = f'breast.{L}'; w[:, s.B.index(up[b])] += w[:, s.B.index(b)]; w[:, s.B.index(b)] = 0
+            at = lambda b: s.J[b][0]; pit = [at(f'upperarm01.{L}') * .8 + at('spine02') * .2 for L in 'LR']; hip = [(at('upperleg01.L') + at('upperleg01.R')) / 2]; d = np.min([np.linalg.norm(s.X[:n] - c, axis=1) for c in pit + hip], 0); k = np.clip((.21 - d) / .07, 0, 1)[:, None]; k = k * k * (3 - 2 * k) * .6
+            for _ in range(turns): w = w * (1 - k) + (M @ w) * k
+            s.wc = w / w.sum(1, keepdims=True)
+        return s.wc
+    def weigh(s, V, near=6, only=None, soft=False):
+        """what moves with which bone, from the skin next to it. only: these bones; what goes by another one is given to the next of these above it (toes to the foot). Left out, only a hair of nothing remains and it hangs on all of them alike: so the toe caps of her boots once hung on her shins"""
+        d, i = s.tree.query(V, near); k = 1 / (d + 1e-3) ** 2; k /= k.sum(1, keepdims=True); w = ((s.soft_() if soft else s.w)[i] * k[..., None]).sum(1)
+        if only is not None:
+            up = {b['name']: b['parent'] for b in H.BM['bones']}; r = np.zeros_like(w)
+            for j, b in enumerate(s.B):
+                while b and b not in only: b = up[b]
+                if b: r[:, s.B.index(b)] += w[:, j]
+            t = r.sum(1); lost = t < .05
+            if lost.any(): c = np.stack([s.J[b].mean(0) for b in only]); k = np.argmin(np.linalg.norm(V[lost][:, None] - c[None], axis=2), 1); r[lost] = 0; r[np.nonzero(lost)[0], [s.B.index(only[a]) for a in k]] = 1
+            w = r / r.sum(1, keepdims=True)
         return w
     def add(s, name, V, F, uv, mat, w=None, bone=None, smooth_=True, which=None, nrm=None):
         """uv: one for each corner of each face, or one for each point"""
