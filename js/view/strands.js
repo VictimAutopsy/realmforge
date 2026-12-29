@@ -4,7 +4,7 @@
 import * as THREE from '../lib/three.module.min.js'; import { Sway } from './sway.js';
 const W = 2048, V = `
 uniform highp sampler2D uP; uniform sampler2D uS; uniform highp sampler3D uD; uniform vec4 uK; uniform vec3 uLo, uHi, uSun; uniform mat4 uHead; uniform highp sampler2D uG; uniform vec3 uSway, uMid; uniform vec2 uView; uniform float uShort;
-varying vec3 vT; varying vec4 vH; varying vec3 vK;
+varying vec3 vT; varying vec4 vH; varying vec3 vK; varying float vU;
 vec4 pt(int s, int k) { int i = s * int(uK.x) + k; return texelFetch(uP, ivec2(i % ${W}, i / ${W}), 0); }
 vec3 rot(vec4 q, vec3 v) { return v + 2. * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 /* the tail: g: which guide, s: where along it. A strand goes with the middle one and the one on its side */
@@ -17,9 +17,11 @@ float dn(vec3 p) { return textureLod(uD, p, 0.).r * uK.z; }
 /* beard and brows: many short hairs of six points in one strand. Each begins in the skin and ends in a point, both without any width, so nothing is seen of the way from one to the next */
 if (few) { int e = hk % 6; k0 = hk - e; k1 = k0 + 5; hu = float(e) / 5.; }
 vec3 hp = bend(h1, ha.a, hu), hq = bend(pt(hs, max(hk - 1, k0)), ha.a, hu), hr = bend(pt(hs, min(hk + 1, k1)), ha.a, hu), ht = normalize(hr - hq + 1e-7); mat3 vm = mat3(viewMatrix); vec3 hv = (viewMatrix * vec4(hp, 1.)).xyz, tv = vm * ht;
-bool ort = projectionMatrix[3][3] == 1.; vec3 side = cross(tv, ort ? vec3(0., 0., 1.) : -normalize(hv)); side = normalize(side + vec3(1e-6)); float dot1 = 2. / (projectionMatrix[1][1] * uView.y) * (ort ? 1. : -hv.z), wd = ha.r * uK.w * uView.x * (hu > .7 ? mix(1., .35, (hu - .7) / .3) : 1.), wr = max(wd, dot1 * uK.y), hk0 = fract(float(hs) * .61803399 + .13), hfin = clamp(wd / dot1, 0., 1.), hcov = clamp(1.5 * pow(wd / wr, ha.a > .235 && ha.a < .511 ? .82 : .68), 0., 1.); wr *= 1. - smoothstep(hcov - .12, hcov + .001, hk0 * .999 * step(hcov, .999)); if (few) wr *= (hk == k0 || hk == k1) ? 0. : uShort;`;
+bool ort = projectionMatrix[3][3] == 1.; vec3 side = cross(tv, ort ? vec3(0., 0., 1.) : -normalize(hv)); side = normalize(side + vec3(1e-6)); float dot1 = 2. / (projectionMatrix[1][1] * uView.y) * (ort ? 1. : -hv.z), wd = ha.r * uK.w * uView.x * (hu > .7 ? mix(1., .35, (hu - .7) / .3) : 1.), wr = max(wd, dot1 * uK.y), hk0 = fract(float(hs) * .61803399 + .13), hfin = clamp(wd / dot1, 0., 1.), hcov = clamp(1.5 * pow(wd / wr, ha.a > .235 && ha.a < .511 ? .82 : .68), 0., 1.); float wr0 = wr; wr *= 1. - smoothstep(hcov - .12, hcov + .001, hk0 * .999 * step(hcov, .999)); 
+/* on a face a hair lies on the skin: thinner than a dot it is drawn a dot wide and as much paler, towards the skin, instead of being left out. Leaving out whole ones made a beard of black strokes, "weird" to the owner */
+vU = 1.; if (few) { vU = clamp(1.25 * wd / wr0, 0., 1.); wr = wr0 * ((hk == k0 || hk == k1) ? 0. : uShort); }`;
 const F = `
-varying vec3 vT; varying vec4 vH; varying vec3 vK; uniform vec4 uL; uniform vec3 uC, uAf; vec3 hT; vec3 hC; float hI, hO, hN;
+varying vec3 vT; varying vec4 vH; varying vec3 vK; varying float vU; uniform vec4 uL; uniform vec3 uC, uAf, uUnder; vec3 hT; vec3 hC; float hI, hO, hN;
 float hG(float b, float t) { return exp(-.5 * t * t / (b * b)) / (2.5066 * b); }
 float hF(float c) { return .0465 + .9535 * pow(1. - c, 5.); }
 vec3 hairBy(vec3 L, vec3 E, vec3 N) {
@@ -30,8 +32,8 @@ vec3 hairBy(vec3 L, vec3 E, vec3 N) {
   { float f = hF(cD * .5); R += uL.y * 1.5 * hG(b1 * 2., sL + sV - .14 + j) * exp(17. * cP - 16.78) * (1. - f) * (1. - f) * f * pow(hC, vec3(.8 / cD)); }
   vec3 through = pow(uAf, vec3(n)), K = normalize(mix(normalize(E - hT * sV + 1e-4), N, .4)); float cT = sqrt(max(1. - sL * sL, 0.)), wrap = clamp((dot(K, L) + .6) / 2.56, 0., 1.);
   S = R * open + hC * RECIPROCAL_PI * cT * (.35 + .65 * wrap * 1.6) * through; return max(S, 0.); }
-void RE_Direct_Hair(const in IncidentLight d, const in vec3 P, const in vec3 N, const in vec3 E, const in vec3 cc, const in PhysicalMaterial m, inout ReflectedLight o) { o.directDiffuse += d.color * hairBy(d.direction, E, N); }
-void RE_IndirectDiffuse_Hair(const in vec3 I, const in vec3 P, const in vec3 N, const in vec3 E, const in vec3 cc, const in PhysicalMaterial m, inout ReflectedLight o) { float s = dot(hT, E); vec3 c = pow(hC, vec3(1. + .35 * (1. - hO))); o.indirectDiffuse += I * (.22 + .78 * hO) * (RECIPROCAL_PI * c * (1.05 + .3 * hI) + .008 * (1. - s * s) * hO); }
+void RE_Direct_Hair(const in IncidentLight d, const in vec3 P, const in vec3 N, const in vec3 E, const in vec3 cc, const in PhysicalMaterial m, inout ReflectedLight o) { o.directDiffuse += d.color * mix(uUnder * RECIPROCAL_PI * clamp(dot(N, d.direction), 0., 1.), hairBy(d.direction, E, N), vU); }
+void RE_IndirectDiffuse_Hair(const in vec3 I, const in vec3 P, const in vec3 N, const in vec3 E, const in vec3 cc, const in PhysicalMaterial m, inout ReflectedLight o) { float s = dot(hT, E); vec3 c = pow(hC, vec3(1. + .35 * (1. - hO))); o.indirectDiffuse += I * mix(uUnder * RECIPROCAL_PI, (.22 + .78 * hO) * (RECIPROCAL_PI * c * (1.05 + .3 * hI) + .008 * (1. - s * s) * hO), vU); }
 void RE_IndirectSpecular_Hair(const in vec3 rad, const in vec3 I, const in vec3 cr, const in vec3 P, const in vec3 N, const in vec3 E, const in vec3 cc, const in PhysicalMaterial m, inout ReflectedLight o) { o.indirectSpecular += rad * .03 * hO * hO; }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Hair
@@ -49,7 +51,7 @@ export class Strands {
     for (let i = 0; i < T; i++) { f[i * 4] = pos[i * 3] / 65535; f[i * 4 + 1] = pos[i * 3 + 1] / 65535; f[i * 4 + 2] = pos[i * 3 + 2] / 65535; f[i * 4 + 3] = ao[i] / 256; } this.rear = rear; const guide = this.guides(f, at);
     const P = new THREE.DataTexture(f, W, hgt, THREE.RGBAFormat, THREE.FloatType), sh = Math.ceil(n / W), sd = new Uint8Array(W * sh * 4); sd.set(at); const S = new THREE.DataTexture(sd, W, sh), D = new THREE.Data3DTexture(vol, gx, gy, gz); D.format = THREE.RedFormat; D.minFilter = D.magFilter = THREE.LinearFilter; D.unpackAlignment = 1; P.needsUpdate = S.needsUpdate = D.needsUpdate = true;
     const g = new THREE.InstancedBufferGeometry(), v = [], ix = []; for (let k = 0; k < m; k++) v.push(-1, k, 0, 1, k, 0); this.part = [0, 1, 2, 3].map(e => { const from = ix.length; for (let k = 0; e && k < m - 1; k += e) { const a = k * 2, b = Math.min(m - 1, k + e) * 2; ix.push(a, a + 1, b + 1, a, b + 1, b); } return [from, ix.length - from]; }); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(v.length), 3)); g.setIndex(ix); this.n = n; this.sun = sun;
-    const u = this.u = { uP: { value: P }, uS: { value: S }, uD: { value: D }, uK: { value: new THREE.Vector4(m, 1, h.most, h.wide) }, uLo: { value: new THREE.Vector3(...h.lo) }, uHi: { value: new THREE.Vector3(...h.hi) }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uHead: { value: new THREE.Matrix4() }, uG: { value: guide }, uSway: { value: new THREE.Vector3() }, uMid: { value: new THREE.Vector3() }, uView: { value: new THREE.Vector2(1, 800) }, uShort: { value: 1 },
+    const u = this.u = { uP: { value: P }, uS: { value: S }, uD: { value: D }, uK: { value: new THREE.Vector4(m, 1, h.most, h.wide) }, uLo: { value: new THREE.Vector3(...h.lo) }, uHi: { value: new THREE.Vector3(...h.hi) }, uSun: { value: new THREE.Vector3(0, 1, 0) }, uHead: { value: new THREE.Matrix4() }, uG: { value: guide }, uSway: { value: new THREE.Vector3() }, uMid: { value: new THREE.Vector3() }, uView: { value: new THREE.Vector2(1, 800) }, uShort: { value: 1 }, uUnder: { value: new THREE.Color(...(h.under || [.35, .2, .13])) },
       uL: { value: new THREE.Vector4(rough, shine, through, shade) }, uC: { value: new THREE.Color(...(colour || h.colour)) }, uAf: { value: new THREE.Vector3(...af) } };
     const mat = new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 1 }); mat.onBeforeCompile = s => { Object.assign(s.uniforms, u);
       s.vertexShader = V + s.vertexShader.replace('#include <beginnormal_vertex>', '\n' + MOVE + `

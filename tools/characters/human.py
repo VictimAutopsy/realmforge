@@ -7,6 +7,7 @@ BM, BA = pack('base.pack'); TM, TA = pack('targets.pack'); P0 = BA['positions'].
 D = np.stack([(TA[c + 'lo'].astype('u2') | (TA[c + 'hi'].astype('u2') << 8)).astype('i2') for c in 'xyz'], 1)
 def shapes(part=''): return sorted(k for k in TM['targets'] if part in k)
 def _shape(P, k, w):
+    if k.startswith('own/'): P += OWN[k]() * w; return
     o, n, s = TM['targets'][k]; ix = np.cumsum(TA['idx'][o:o + n].astype('i8')); np.add.at(P, ix, np.cumsum(D[o:o + n].astype('i8'), 0).astype('i2') * s * w)
 def pull(P, w):
     """the last touch by likeness.py: single points brought exactly where they belong, what lies round them goes along. The balls of the eyes stay where they are. w: at (points), by (how far), wide (how far it reaches)"""
@@ -14,6 +15,10 @@ def pull(P, w):
     for n in ('eye.L', 'eye.R'):
         for e in ('head', 'tail'): go[BM['joints'][next(q for q in BM['bones'] if q['name'] == n)[e]]] = False
     i = np.nonzero(go)[0]; i = i[(np.linalg.norm(P[i] - c.mean(0), axis=1) < 3.)]; d = np.linalg.norm(P[i][:, None] - c[None], axis=2); P[i] += np.exp(-(d / w['wide']) ** 2) @ b
+def _narrow(s):
+    """the face alone narrower (1: by a tenth) or wider, from the temples to the mouth: the head behind the ears stays. MakeHuman only has both together"""
+    B = P0.copy(); _shape(B, 'macrodetails/caucasian-male-young', 1.); e = B[BM['joints'][next(q for q in BM['bones'] if q['name'] == 'eye.L')['head']]].mean(0) * [0, 1, 1]; X = (B - e) * 1800 / np.ptp(B[:N, 1]); st = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1)); o = np.zeros_like(B); o[:, 0] = s * .10 * B[:, 0] * st(-88, -48, X[:, 2]) * st(52, 14, X[:, 1]) * st(-92, -58, X[:, 1]) * st(16, 44, np.abs(X[:, 0])); return o
+OWN = {'own/face-narrow-incr': lambda: _narrow(-1), 'own/face-narrow-decr': lambda: _narrow(1)}
 def shape(sex, age, race, muscle, weight, more):
     """age: child, young, old, or (one, other, how far between). more: names from shapes(), each with its strength; what begins with l- goes for both sides"""
     P = P0.copy()
