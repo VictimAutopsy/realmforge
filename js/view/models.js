@@ -1,7 +1,7 @@
 // Who is who. Shapes made for being told apart from far away and from behind; colours from the bible's palette.
 import { THREE, mat, rbox, mesh, group, lump, merge, M4, PAL, CITY, reseed, rr } from './kit.js';
 import { Person } from './rig.js';
-import { MOVES } from '../sim/data.js'; import { Whole, have } from './whole.js';
+import { MOVES } from '../sim/data.js'; import { Whole, have } from './whole.js'; import { horizon } from './bow.js';
 const S = (r, sx = 1, sy = 1, sz = 1) => { const g = new THREE.SphereGeometry(r, 18, 14); g.scale(sx, sy, sz); return g; }, cyl = (a, b, h, n = 12) => new THREE.CylinderGeometry(a, b, h, n), dark = mat(0x1c1a1a), cone = (r, h, n = 8) => new THREE.ConeGeometry(r, h, n);
 const IVORY = 0xd9cbb0, TERRA = 0xb4603f, CHAR = 0x3a3a40, RUST = 0x8c3a2b, BRONZE = 0xa67c42, OLIVE = 0x57513d, LEATH = 0x6b4a32, BLUE = 0x3f5f86, GOLDG = 0xffc861;
 const bronze = mat(BRONZE, { metal: .55, rough: .42 }), leather = mat(LEATH), steel = mat(0x8d8f93, { metal: .5, rough: .45 }), stone = mat(0x8e8b86, { rough: .7, scale: 5 });
@@ -219,6 +219,6 @@ function bake(P) {
 }
 export function build(kind) { reseed(31 + kind.length * 7); if (PEOPLE[kind]) return bake(PEOPLE[kind]()); const P = make(kind); return CITY.on && P instanceof Person ? bake(P) : P; }
 function make(kind) {
-  return kind === 'rift' ? have('rhea')?.im ? new Whole('rhea', blade) : rhea() : kind === 'way' ? idris() : kind === 'thread' ? lyra() : kind === 'enforcer' || kind === 'soldier' ? crown({ heavy: true, hold: 'mace' }) : kind === 'marksman' ? crown({ hold: 'xbow' }) : kind === 'rootbound' ? rootbound() : kind === 'hound' ? new Hound() : kind === 'guardian' ? new Guardian()
+  return kind === 'rift' ? have('rhea')?.im ? new Whole('rhea', blade) : rhea() : kind === 'way' ? have('idris')?.im ? new Whole('idris', P => { horizon(P, tinted); P.quiver = { at: [-.345, 1.170, -.165], dir: [.985, -.165, 0] }; P.back = [-.085, .02, -.195]; }) : idris() : kind === 'thread' ? lyra() : kind === 'enforcer' || kind === 'soldier' ? crown({ heavy: true, hold: 'mace' }) : kind === 'marksman' ? crown({ hold: 'xbow' }) : kind === 'rootbound' ? rootbound() : kind === 'hound' ? new Hound() : kind === 'guardian' ? new Guardian()
     : kind === 'marrow' ? folk({ cloth: 0x6b5a6e, hood: 0xd8ceb8, hair: 0x77706a, skin: 0xa87656, wide: 1.1, skirt: .75 }) : kind === 'ada' ? folk({ cloth: 0x4c6a68, hair: 0x5a2f1c, bun: true, size: .9, skirt: .6, more: (P, k) => P.pel.add(mesh(rbox(.2 * k, .24 * k, .08 * k, .02), leather, .2 * k, -.05, 0), mesh(rbox(.16 * k, .2 * k, .05 * k, .01), mat(PAL.parch), .21 * k, .02, .02)) }) : folk({ cloth: 0x7b6a4e, hair: 0x3b2c20, hood: 0x6a5a45 });
 }

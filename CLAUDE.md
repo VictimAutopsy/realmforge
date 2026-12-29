@@ -29,6 +29,7 @@ A co-op fantasy action game after the owner's Game Bible (not in this repository
   Buttons and keys are asked for through `set.pad` and `set.keys`, never by number; only Menu (9), Escape and the menus themselves are fixed.
 
 ## Making characters (the owner's rule, 28 December)
+**First a concept picture the owner has picked, then the model.** Idris was built from words alone, and the owner saw at once that his face was wrong. The picture is only looked at: the model itself is still made by script.
 **Every character, and every change to one, is made by a script that runs in Blender without a window** (`blender -b --python …`), and nobody exports what has not been looked at. No AI model generators. There is one way in, and it does this by itself:
 
     bash tools/characters/setup.sh          # once on a fresh computer: Blender 4.5 LTS and MPFB into .tools/, the CC0 human into assets_src/base/, three.js for the check. None of it is in the repository
