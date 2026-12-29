@@ -1,0 +1,2 @@
+// how long something takes, in ms, at its quickest. Many checks run side by side, so a slow turn says nothing about the game: over the limit, it waits a little and measures again, for up to half a minute. Something that is really too slow stays too slow
+export async function quickest(run, limit) { let c = Infinity; for (let k = 0; k < 12; k++) { if (k) await new Promise(r => setTimeout(r, 2500)); for (let i = 0; i < 10; i++) { const t = performance.now(); run(); c = Math.min(c, performance.now() - t); } if (c < limit) break; } return c; }
