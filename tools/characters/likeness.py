@@ -22,11 +22,13 @@ def main(f):
         for i, k in enumerate((a, b)):
             H._shape(q[i], k, 1.); ('/l-' in k) and H._shape(q[i], k.replace('/l-', '/r-'), 1.)
         D.append(q)
-    el = ears(); ed = ED[~(el[ED].any(1))]; mm = L['tall'] * 1000 / (y1 - y0); top = [i for i in MID if (base[i, 1] - y0) * mm > L['tall'] * 1000 - 330]; me = ed[np.isin(ed, top).all(1)]; use = lambda w: base + sum((q[1] * x if x > 0 else q[0] * -x) for x, q in zip(w, D))
+    el = ears(); mid = np.array(MID); ed = ED[~(el[ED].any(1))]; mm = L['tall'] * 1000 / (y1 - y0); top = [i for i in MID if (base[i, 1] - y0) * mm > L['tall'] * 1000 - 330]; me = ed[np.isin(ed, top).all(1)]; use = lambda w: base + sum((q[1] * x if x > 0 else q[0] * -x) for x, q in zip(w, D))
     def seen(w):
         P = use(w); k = L['tall'] * 1000 / (P[:N, 1].max() - P[:N, 1].min()); e = P[EYE].mean(0); X = (P[:N] - e * [0, 1, 1]) * k; o = {'pupil': (e[0] * k, 0, 0)}; o.update({n: X[i] for n, i in POINTS.items()}); b = X[POINTS['base'], 2]
         def cut(E, h, ax, ok): A, B = X[E[:, 0]], X[E[:, 1]]; m = ((A[:, 1] - h) * (B[:, 1] - h) <= 0) & (np.abs(A[:, 1] - B[:, 1]) > 1e-6); t = (h - A[m, 1]) / (B[m, 1] - A[m, 1]); q = A[m] + (B[m] - A[m]) * t[:, None]; q = q[ok(q)]; return q[:, ax].max()
         r = []
+        for n, v, g in L['skull']:   # a picture from ahead says nothing of these, and without them the fit squashes the head to please the face (it once cut off three centimetres, and the owner saw a flat head)
+            q = X[~el]; m = X[mid]; r.append((f'skull {n}', dict(top=X[:, 1].max(), wide=2 * np.abs(q[(q[:, 1] > 20) & (q[:, 1] < 80), 0]).max(), long=m[(m[:, 1] > 8) & (m[:, 1] < 45), 2].max() - m[m[:, 1] > -30, 2].min())[n], v, g))
         for n, ax, v, g in L['points']: r.append((f'{n} {"xyz"[ax]}', o[n][ax] - (b if ax == 2 else 0), v, g))
         for h, v, g in L['width']: r.append((f'width at {h}', cut(ed, h, 0, lambda q, h=h: q[:, 2] > (-25 if h < -80 else -75)), v, g))
         for h, v, g in L['profile']: r.append((f'profile at {h}', cut(me, h, 2, lambda q: q[:, 2] > 5) - b, v, g))
