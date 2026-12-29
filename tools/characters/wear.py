@@ -144,7 +144,10 @@ class Atlas:
                     o_ = Vector(P[i, j]); k = 0.
                     for d in (D[:, :1] * t[i, j] + D[:, 1:2] * b[i, j] + D[:, 2:] * N[i, j]).tolist(): h_ = cast(o_, d, far)[3]; k += 1 if h_ is None else h_ / far * .8
                     A[i, j] = k / rays
-            A = ND.gaussian_filter(A, .8); A = ND.map_coordinates(A, [(sh.v - sh.box[2]) / (sh.box[3] - sh.box[2]) * (nv - 1), (sh.u - sh.box[0]) / (sh.box[1] - sh.box[0]) * (nu - 1)], order=1); sh.c = sh.c * (1 - .72 * p['shade'] * (1 - smooth(.05, .82, A)))[..., None]
+            A = ND.gaussian_filter(A, .8); A = ND.map_coordinates(A, [(sh.v - sh.box[2]) / (sh.box[3] - sh.box[2]) * (nv - 1), (sh.u - sh.box[0]) / (sh.box[1] - sh.box[0]) * (nu - 1)], order=1); k = (1 - .72 * p['shade'] * (1 - smooth(.05, .82, A)))[..., None]
+            # light goes to and fro in the folds of light cloth and takes its colour (Jimenez 2016, for the shade of games): without it an ivory coat looks smeared with soot. Rhea's was painted before
+            if s.f.name != 'rhea': a = np.clip(sh.c, 0, 1) ** 2.2; k = np.maximum(k, (((2.0404 * a - .3324) * k - 4.7951 * a + .6417) * k + 2.7552 * a + .6903) * k) ** (1 / 2.2)
+            sh.c = sh.c * k
     def close(s):
         """packs the drawings, makes the pictures and the pieces"""
         s.dusk()
